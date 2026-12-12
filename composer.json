@@ -15,7 +15,8 @@
         "laravel/fortify": "^1.45.0",
         "laravel/framework": "^13.17",
         "laravel/tinker": "^3.0",
-        "laravel/wayfinder": "^0.1.14"
+        "laravel/wayfinder": "^0.1.14",
+        "stancl/tenancy": "dev-master#6b9721ce581c8723fff513e7f440dd29012f834c"
     },
     "require-dev": {
         "fakerphp/faker": "^1.24",
@@ -113,6 +114,10 @@
             "php-http/discovery": true
         }
     },
-    "minimum-stability": "stable",
-    "prefer-stable": true
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "stability-flags": {
+        "stancl/tenancy": "dev",
+        "stancl/jobpipeline": "RC"
+    }
 }
