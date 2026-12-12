@@ -1,0 +1,252 @@
+import { Form } from '@inertiajs/react';
+import CategoryController from '@/actions/App/Http/Controllers/CategoryController';
+import ProductController from '@/actions/App/Http/Controllers/ProductController';
+import StoreController from '@/actions/App/Http/Controllers/StoreController';
+import InputError from '@/components/input-error';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import type { Category, Product, Store } from '@/types';
+
+const textareaClass =
+    'border-input placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive flex w-full min-w-0 rounded-md border bg-transparent px-3 py-2 text-base shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-[3px] disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm';
+
+const selectClass =
+    'border-input focus-visible:border-ring focus-visible:ring-ring/50 flex h-9 w-full min-w-0 rounded-md border bg-transparent px-3 py-1 text-base shadow-xs outline-none focus-visible:ring-[3px] disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm';
+
+function Field({
+    label,
+    htmlFor,
+    error,
+    children,
+}: {
+    label: string;
+    htmlFor: string;
+    error?: string;
+    children: React.ReactNode;
+}) {
+    return (
+        <div className="grid gap-2">
+            <Label htmlFor={htmlFor}>{label}</Label>
+            {children}
+            <InputError message={error} />
+        </div>
+    );
+}
+
+function ActiveCheckbox({ defaultChecked, id }: { defaultChecked: boolean; id: string }) {
+    return (
+        <div className="flex items-center gap-2">
+            <input type="hidden" name="is_active" value="0" />
+            <input
+                id={id}
+                type="checkbox"
+                name="is_active"
+                value="1"
+                defaultChecked={defaultChecked}
+                className="size-4 rounded border-input"
+            />
+            <Label htmlFor={id}>Aktif (tampil di etalase publik)</Label>
+        </div>
+    );
+}
+
+export function StoreForm({ store }: { store?: Store }) {
+    return (
+        <Form
+            {...(store ? StoreController.update.form(store) : StoreController.store.form())}
+            className="max-w-xl space-y-6"
+        >
+            {({ processing, errors }) => (
+                <>
+                    <Field label="Nama toko" htmlFor="name" error={errors.name}>
+                        <Input
+                            id="name"
+                            name="name"
+                            required
+                            defaultValue={store?.name ?? ''}
+                            placeholder="mis. Toko Berkah Jaya"
+                        />
+                    </Field>
+
+                    <Field label="Deskripsi" htmlFor="description" error={errors.description}>
+                        <textarea
+                            id="description"
+                            name="description"
+                            rows={3}
+                            defaultValue={store?.description ?? ''}
+                            className={textareaClass}
+                            placeholder="Ceritakan sedikit tentang toko kamu"
+                        />
+                    </Field>
+
+                    <Field label="Nomor HP/WA" htmlFor="phone" error={errors.phone}>
+                        <Input
+                            id="phone"
+                            name="phone"
+                            defaultValue={store?.phone ?? ''}
+                            placeholder="08xxxxxxxxxx"
+                        />
+                    </Field>
+
+                    <Field label="Alamat" htmlFor="address" error={errors.address}>
+                        <textarea
+                            id="address"
+                            name="address"
+                            rows={2}
+                            defaultValue={store?.address ?? ''}
+                            className={textareaClass}
+                        />
+                    </Field>
+
+                    <ActiveCheckbox id="is_active" defaultChecked={store?.is_active ?? true} />
+                    <InputError message={errors.is_active} />
+
+                    <Button disabled={processing}>
+                        {store ? 'Simpan Perubahan' : 'Buat Toko'}
+                    </Button>
+                </>
+            )}
+        </Form>
+    );
+}
+
+export function CategoryForm({ store, category }: { store: Store; category?: Category }) {
+    return (
+        <Form
+            {...(category
+                ? CategoryController.update.form({ store: store.slug, category: category.slug })
+                : CategoryController.store.form(store))}
+            className="max-w-xl space-y-6"
+        >
+            {({ processing, errors }) => (
+                <>
+                    <Field label="Nama kategori" htmlFor="name" error={errors.name}>
+                        <Input
+                            id="name"
+                            name="name"
+                            required
+                            defaultValue={category?.name ?? ''}
+                            placeholder="mis. Makanan, Pakaian, Elektronik"
+                        />
+                    </Field>
+
+                    <Field label="Deskripsi" htmlFor="description" error={errors.description}>
+                        <textarea
+                            id="description"
+                            name="description"
+                            rows={3}
+                            defaultValue={category?.description ?? ''}
+                            className={textareaClass}
+                        />
+                    </Field>
+
+                    <Button disabled={processing}>
+                        {category ? 'Simpan Perubahan' : 'Buat Kategori'}
+                    </Button>
+                </>
+            )}
+        </Form>
+    );
+}
+
+export function ProductForm({
+    store,
+    product,
+    categories,
+}: {
+    store: Store;
+    product?: Product;
+    categories: Category[];
+}) {
+    return (
+        <Form
+            {...(product
+                ? ProductController.update.form({ store: store.slug, product: product.slug })
+                : ProductController.store.form(store))}
+            className="max-w-xl space-y-6"
+        >
+            {({ processing, errors }) => (
+                <>
+                    <Field label="Nama produk" htmlFor="name" error={errors.name}>
+                        <Input
+                            id="name"
+                            name="name"
+                            required
+                            defaultValue={product?.name ?? ''}
+                            placeholder="mis. Kopi Susu 1 Liter"
+                        />
+                    </Field>
+
+                    <Field label="Kategori" htmlFor="category_id" error={errors.category_id}>
+                        <select
+                            id="category_id"
+                            name="category_id"
+                            defaultValue={product?.category_id ?? ''}
+                            className={selectClass}
+                        >
+                            <option value="">Tanpa kategori</option>
+                            {categories.map((category) => (
+                                <option key={category.id} value={category.id}>
+                                    {category.name}
+                                </option>
+                            ))}
+                        </select>
+                    </Field>
+
+                    <div className="grid gap-6 sm:grid-cols-2">
+                        <Field label="Harga (Rp)" htmlFor="price" error={errors.price}>
+                            <Input
+                                id="price"
+                                name="price"
+                                type="number"
+                                min={0}
+                                required
+                                defaultValue={product?.price ?? ''}
+                                placeholder="25000"
+                            />
+                        </Field>
+
+                        <Field label="Stok" htmlFor="stock" error={errors.stock}>
+                            <Input
+                                id="stock"
+                                name="stock"
+                                type="number"
+                                min={0}
+                                required
+                                defaultValue={product?.stock ?? 0}
+                            />
+                        </Field>
+                    </div>
+
+                    <Field label="URL gambar" htmlFor="image_url" error={errors.image_url}>
+                        <Input
+                            id="image_url"
+                            name="image_url"
+                            type="url"
+                            defaultValue={product?.image_url ?? ''}
+                            placeholder="https://…"
+                        />
+                    </Field>
+
+                    <Field label="Deskripsi" htmlFor="description" error={errors.description}>
+                        <textarea
+                            id="description"
+                            name="description"
+                            rows={4}
+                            defaultValue={product?.description ?? ''}
+                            className={textareaClass}
+                        />
+                    </Field>
+
+                    <ActiveCheckbox id="is_active" defaultChecked={product?.is_active ?? true} />
+                    <InputError message={errors.is_active} />
+
+                    <Button disabled={processing}>
+                        {product ? 'Simpan Perubahan' : 'Tambah Produk'}
+                    </Button>
+                </>
+            )}
+        </Form>
+    );
+}
