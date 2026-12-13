@@ -3,25 +3,43 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\SaveStoreRequest;
+use App\Models\Category;
+use App\Models\Product;
 use App\Models\Store;
+use App\Services\StoreProvisioner;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class StoreController extends Controller
 {
+    public function __construct(protected StoreProvisioner $provisioner) {}
+
     public function index(Request $request): Response
     {
         Gate::authorize('viewAny', Store::class);
+        StoreProvisioner::endTenancyIfInitialized();
 
         $stores = $request->user()->stores()
-            ->withCount(['products', 'categories'])
             ->latest()
-            ->get();
+            ->get()
+            ->map(function (Store $store): array {
+                $counts = $this->provisioner->withTenant($store, fn (): array => [
+                    'products_count' => Product::count(),
+                    'categories_count' => Category::count(),
+                ]) ?? ['products_count' => 0, 'categories_count' => 0];
 
-        return Inertia::render('stores/index', ['stores' => $stores]);
+                return [...$store->toArray(), ...$counts, 'domain' => $store->domain];
+            });
+
+        return Inertia::render('stores/index', [
+            'stores' => $stores,
+            'centralDomain' => StoreProvisioner::centralDomain(),
+        ]);
     }
 
     public function create(): Response
@@ -33,25 +51,64 @@ class StoreController extends Controller
 
     public function store(SaveStoreRequest $request): RedirectResponse
     {
-        $store = $request->user()->stores()->create([
-            ...$request->validated(),
-            'is_active' => $request->boolean('is_active', true),
-        ]);
+        StoreProvisioner::endTenancyIfInitialized();
+
+        $validated = $request->validated();
+        $slug = $validated['slug'] ?? null;
+        unset($validated['slug']);
+
+        if ($slug === null || $slug === '') {
+            $baseSlug = Str::slug($validated['name']) ?: 'toko';
+            $slug = $baseSlug;
+            $counter = 2;
+            while (Store::where('slug', $slug)->exists()) {
+                $slug = $baseSlug.'-'.$counter++;
+            }
+        }
+
+        try {
+            $store = $request->user()->stores()->create([
+                ...$validated,
+                'slug' => $slug,
+                'is_active' => $request->boolean('is_active', true),
+                'subscription_status' => 'trial',
+                'trial_ends_at' => now()->addDays(7),
+            ]);
+        } catch (UniqueConstraintViolationException) {
+            return back()->withInput()->withErrors(['slug' => 'Subdomain sudah dipakai. Pilih subdomain lain.']);
+        }
+
+        try {
+            $this->provisioner->provision($store);
+        } catch (\Throwable $e) {
+            $store->delete();
+            report($e);
+
+            return back()->withErrors(['slug' => 'Subdomain tidak dapat dibuat saat ini. Coba slug lain atau hubungi dukungan.']);
+        }
 
         return redirect()->route('stores.show', $store)
-            ->with('success', 'Toko berhasil dibuat.');
+            ->with('success', 'Toko berhasil dibuat. Subdomain: '.$store->domain);
     }
 
     public function show(Store $store): Response
     {
         Gate::authorize('view', $store);
 
-        $store->loadCount(['products', 'categories']);
-        $recentProducts = $store->products()->with('category')->latest()->limit(5)->get();
+        $data = $this->provisioner->withTenant($store, fn (): array => [
+            'products_count' => Product::count(),
+            'categories_count' => Category::count(),
+            'recentProducts' => Product::with('category')->latest()->limit(5)->get(),
+        ]) ?? ['products_count' => 0, 'categories_count' => 0, 'recentProducts' => []];
 
         return Inertia::render('stores/show', [
-            'store' => $store,
-            'recentProducts' => $recentProducts,
+            'store' => [
+                ...$store->toArray(),
+                'domain' => $store->domain,
+                'products_count' => $data['products_count'],
+                'categories_count' => $data['categories_count'],
+            ],
+            'recentProducts' => $data['recentProducts'],
         ]);
     }
 
@@ -64,10 +121,23 @@ class StoreController extends Controller
 
     public function update(SaveStoreRequest $request, Store $store): RedirectResponse
     {
+        StoreProvisioner::endTenancyIfInitialized();
+
+        $validated = $request->validated();
+        $newSlug = $validated['slug'] ?? $store->slug;
+        unset($validated['slug']);
+
+        $slugChanged = $newSlug !== $store->slug;
+
         $store->update([
-            ...$request->validated(),
+            ...$validated,
+            'slug' => $newSlug,
             'is_active' => $request->boolean('is_active'),
         ]);
+
+        if ($slugChanged && $store->isProvisioned()) {
+            $this->provisioner->changeDomain($store, $newSlug);
+        }
 
         return redirect()->route('stores.show', $store)
             ->with('success', 'Toko berhasil diperbarui.');
@@ -76,7 +146,9 @@ class StoreController extends Controller
     public function destroy(Store $store): RedirectResponse
     {
         Gate::authorize('delete', $store);
+        StoreProvisioner::endTenancyIfInitialized();
 
+        $this->provisioner->deprovision($store);
         $store->delete();
 
         return redirect()->route('dashboard')

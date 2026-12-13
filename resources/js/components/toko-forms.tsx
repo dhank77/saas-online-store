@@ -69,6 +69,19 @@ export function StoreForm({ store }: { store?: Store }) {
                         />
                     </Field>
 
+                    <Field label="Subdomain toko" htmlFor="slug" error={errors.slug}>
+                        <Input
+                            id="slug"
+                            name="slug"
+                            defaultValue={store?.slug ?? ''}
+                            placeholder="nama-toko — kosongkan untuk otomatis dari nama"
+                        />
+                    </Field>
+                    <p className="-mt-4 text-sm text-muted-foreground">
+                        Alamat toko kamu: <span className="font-medium">subdomain.domain-utamamu</span>.
+                        Boleh diganti kapan saja — alamat lama dialihkan selama 30 hari.
+                    </p>
+
                     <Field label="Deskripsi" htmlFor="description" error={errors.description}>
                         <textarea
                             id="description"

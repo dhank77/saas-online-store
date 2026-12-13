@@ -1,49 +1,123 @@
 <?php
 
 use App\Models\Store;
+use App\Models\Tenant;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
+
+beforeEach(function () {
+    config([
+        'cache.default' => 'database',
+        'tenancy.cache.stores' => ['database'],
+    ]);
+});
 
 test('guests are redirected to login when accessing stores', function () {
     $this->get(route('stores.index'))->assertRedirect(route('login'));
 });
 
-test('user can create a store and slug is generated from the name', function () {
+test('user can create a store with a custom subdomain and a tenant database is provisioned', function () {
     $user = User::factory()->create();
 
     $response = $this->actingAs($user)->post(route('stores.store'), [
         'name' => 'Toko Berkah Jaya',
+        'slug' => 'berkah-jaya',
         'description' => 'Toko kelontong',
         'is_active' => true,
     ]);
 
     $store = Store::first();
     $response->assertRedirect(route('stores.show', $store));
+
     expect($store->user_id)->toBe($user->id)
-        ->and($store->slug)->toBe('toko-berkah-jaya')
-        ->and($store->is_active)->toBeTrue();
+        ->and($store->slug)->toBe('berkah-jaya')
+        ->and($store->tenant_id)->not->toBeNull()
+        ->and($store->subscription_status)->toBe('trial')
+        ->and($store->trial_ends_at)->not->toBeNull();
+
+    $domain = DB::table('domains')->where('tenant_id', $store->tenant_id)->first();
+    expect($domain?->domain)->toBe('berkah-jaya.saas-toko-online.test');
+
+    $store->delete();
 });
 
-test('duplicate store names get a unique slug', function () {
+test('slug falls back to a slug generated from the store name', function () {
     $user = User::factory()->create();
-    Store::factory()->for($user)->create(['name' => 'Toko Sama', 'slug' => 'toko-sama']);
 
-    $this->actingAs($user)->post(route('stores.store'), ['name' => 'Toko Sama']);
+    $this->actingAs($user)->post(route('stores.store'), ['name' => 'Toko Otomatis']);
 
-    expect(Store::where('slug', 'toko-sama-2')->exists())->toBeTrue();
+    $store = Store::first();
+    expect($store->slug)->toBe('toko-otomatis')
+        ->and($store->tenant_id)->not->toBeNull();
+
+    $store->delete();
 });
 
-test('user can update own store and slug follows the new name', function () {
+test('reserved subdomain labels are rejected', function () {
     $user = User::factory()->create();
-    $store = Store::factory()->for($user)->create(['name' => 'Nama Lama']);
+
+    $this->actingAs($user)
+        ->post(route('stores.store'), ['name' => 'Admin Shop', 'slug' => 'admin'])
+        ->assertSessionHasErrors('slug');
+
+    expect(Store::count())->toBe(0);
+});
+
+test('invalid subdomain formats are rejected', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->post(route('stores.store'), ['name' => 'X', 'slug' => 'Toko Berkah!'])
+        ->assertSessionHasErrors('slug');
+});
+
+test('duplicate subdomain is rejected by validation', function () {
+    $user = User::factory()->create();
+    $existing = Store::factory()->for($user)->create(['slug' => 'sudah-ada']);
+
+    try {
+        $this->actingAs($user)
+            ->post(route('stores.store'), ['name' => 'Baru', 'slug' => 'sudah-ada'])
+            ->assertSessionHasErrors('slug');
+    } finally {
+        $existing->delete();
+    }
+});
+
+test('user can update own store name without changing the subdomain', function () {
+    $user = User::factory()->create();
+    $store = Store::factory()->for($user)->create(['name' => 'Nama Lama', 'slug' => 'nama-lama']);
 
     $this->actingAs($user)
         ->put(route('stores.update', $store), ['name' => 'Nama Baru', 'is_active' => false])
         ->assertRedirect(route('stores.show', $store->fresh()));
 
     expect($store->fresh()->name)->toBe('Nama Baru')
-        ->and($store->fresh()->slug)->toBe('nama-baru')
+        ->and($store->fresh()->slug)->toBe('nama-lama')
         ->and($store->fresh()->is_active)->toBeFalse();
+});
+
+test('changing the subdomain adds the new domain to the tenant', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->post(route('stores.store'), ['name' => 'Pindah Toko', 'slug' => 'pindah-lama']);
+    $store = Store::first();
+
+    try {
+        $this->actingAs($user)
+            ->put(route('stores.update', $store), ['name' => 'Pindah Toko', 'slug' => 'pindah-baru', 'is_active' => true]);
+
+        $domains = DB::table('domains')
+            ->where('tenant_id', $store->fresh()->tenant_id)
+            ->pluck('domain');
+
+        expect($store->fresh()->slug)->toBe('pindah-baru')
+            ->and($domains)->toContain('pindah-lama.saas-toko-online.test')
+            ->and($domains)->toContain('pindah-baru.saas-toko-online.test');
+    } finally {
+        $store->delete();
+    }
 });
 
 test('user cannot view update or delete another users store', function () {
@@ -60,14 +134,18 @@ test('user cannot view update or delete another users store', function () {
         ->and($store->fresh()->name)->not->toBe('Dibajak');
 });
 
-test('user can delete own store', function () {
+test('deleting a store also deletes its tenant and database', function () {
     $user = User::factory()->create();
-    $store = Store::factory()->for($user)->create();
+
+    $this->actingAs($user)->post(route('stores.store'), ['name' => 'Hapus Aku', 'slug' => 'hapus-aku']);
+    $store = Store::first();
+    $tenantId = $store->tenant_id;
 
     $this->actingAs($user)->delete(route('stores.destroy', $store))
         ->assertRedirect(route('dashboard'));
 
-    expect(Store::find($store->id))->toBeNull();
+    expect(Store::find($store->id))->toBeNull()
+        ->and(Tenant::find($tenantId))->toBeNull();
 });
 
 test('store creation validates required name', function () {

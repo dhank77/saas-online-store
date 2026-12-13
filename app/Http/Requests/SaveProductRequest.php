@@ -16,11 +16,14 @@ class SaveProductRequest extends FormRequest
             && ($this->user()?->can('update', $store) ?? false);
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * Runs inside the tenant context initialized by InitializeTenancyFromStore,
+     * so the category existence check runs against this tenant's database.
+     *
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
-        $store = $this->route('store');
-
         return [
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:5000'],
@@ -29,7 +32,7 @@ class SaveProductRequest extends FormRequest
             'category_id' => [
                 'nullable',
                 'integer',
-                Rule::exists('categories', 'id')->where('store_id', $store instanceof Store ? $store->id : 0),
+                Rule::exists('categories', 'id'),
             ],
             'image_url' => ['nullable', 'url', 'max:2048'],
             'is_active' => ['sometimes', 'boolean'],

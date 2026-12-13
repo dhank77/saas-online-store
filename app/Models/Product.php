@@ -13,8 +13,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
+ * Tenant-database model: one tenant database holds exactly one store's catalog.
+ *
  * @property int $id
- * @property int $store_id
  * @property int|null $category_id
  * @property string $name
  * @property string $slug
@@ -26,7 +27,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['store_id', 'category_id', 'name', 'slug', 'description', 'price', 'stock', 'image_url', 'is_active'])]
+#[Fillable(['category_id', 'name', 'slug', 'description', 'price', 'stock', 'image_url', 'is_active'])]
 class Product extends Model
 {
     /** @use HasFactory<ProductFactory> */
@@ -35,12 +36,6 @@ class Product extends Model
     public function getRouteKeyName(): string
     {
         return 'slug';
-    }
-
-    /** @return BelongsTo<Store, $this> */
-    public function store(): BelongsTo
-    {
-        return $this->belongsTo(Store::class);
     }
 
     /** @return BelongsTo<Category, $this> */

@@ -3,7 +3,6 @@
 namespace Database\Factories;
 
 use App\Models\Product;
-use App\Models\Store;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
@@ -19,7 +18,6 @@ class ProductFactory extends Factory
         $seed = Str::slug($name).'-'.fake()->unique()->numberBetween(10000, 999999);
 
         return [
-            'store_id' => Store::factory(),
             'category_id' => null,
             'name' => $name,
             'slug' => $seed,

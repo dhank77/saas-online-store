@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\StorefrontController;
 use Illuminate\Support\Facades\Route;
 use Stancl\Tenancy\Middleware;
 
@@ -10,10 +11,8 @@ use Stancl\Tenancy\Middleware;
 | Tenant Routes
 |--------------------------------------------------------------------------
 |
-| Here you can register the tenant routes for your application.
-| These routes are loaded by the TenantRouteServiceProvider.
-|
-| Feel free to customize them however you want. Good luck!
+| Public storefront for one shop (one tenant = one subdomain = one database).
+| Tenancy is initialized by domain; all catalog queries run in the tenant DB.
 |
 */
 
@@ -23,7 +22,6 @@ Route::middleware([
     Middleware\PreventAccessFromUnwantedDomains::class,
     Middleware\ScopeSessions::class,
 ])->group(function () {
-    Route::get('/', function () {
-        return 'This is your multi-tenant application. The id of the current tenant is '.tenant('id')."\n";
-    });
+    Route::get('/', [StorefrontController::class, 'show'])->name('storefront.show');
+    Route::get('/{product}', [StorefrontController::class, 'product'])->name('storefront.product');
 });

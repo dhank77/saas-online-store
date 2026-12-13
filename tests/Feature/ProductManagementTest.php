@@ -4,130 +4,201 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\Store;
 use App\Models\User;
+use App\Services\StoreProvisioner;
 
-test('owner can create category and product in own store', function () {
+beforeEach(function () {
+    config([
+        'cache.default' => 'database',
+        'tenancy.cache.stores' => ['database'],
+    ]);
+});
+
+afterEach(function () {
+    StoreProvisioner::endTenancyIfInitialized();
+});
+
+function createShopFor(User $user, string $slug): Store
+{
+    StoreProvisioner::endTenancyIfInitialized();
+
+    test()->actingAs($user)->post(route('stores.store'), [
+        'name' => 'Toko '.$slug,
+        'slug' => $slug,
+    ]);
+
+    return Store::where('slug', $slug)->firstOrFail();
+}
+
+function withinTenant(Store $store, callable $callback): mixed
+{
+    return app(StoreProvisioner::class)->withTenant($store, $callback);
+}
+
+test('owner can create category and product in own tenant database', function () {
     $user = User::factory()->create();
-    $store = Store::factory()->for($user)->create();
+    $store = createShopFor($user, 'toko-produk-1');
 
-    $this->actingAs($user)
-        ->post(route('categories.store', $store), ['name' => 'Minuman'])
-        ->assertRedirect(route('categories.index', $store));
+    try {
+        test()->actingAs($user)
+            ->post(route('categories.store', $store), ['name' => 'Minuman'])
+            ->assertRedirect(route('categories.index', $store));
 
-    $category = Category::first();
-    expect($category->slug)->toBe('minuman');
+        $categoryId = withinTenant($store, fn () => Category::first()->id);
+        expect(withinTenant($store, fn () => Category::first()->slug))->toBe('minuman');
 
-    $this->actingAs($user)
-        ->post(route('products.store', $store), [
-            'name' => 'Kopi Susu',
-            'category_id' => $category->id,
-            'price' => 25000,
-            'stock' => 10,
-            'is_active' => true,
-        ])
-        ->assertRedirect(route('products.index', $store));
+        test()->actingAs($user)
+            ->post(route('products.store', $store), [
+                'name' => 'Kopi Susu',
+                'category_id' => $categoryId,
+                'price' => 25000,
+                'stock' => 10,
+                'is_active' => true,
+            ])
+            ->assertRedirect(route('products.index', $store));
 
-    $product = Product::first();
-    expect($product->store_id)->toBe($store->id)
-        ->and($product->category_id)->toBe($category->id)
-        ->and($product->slug)->toBe('kopi-susu')
-        ->and($product->price)->toBe(25000);
+        $product = withinTenant($store, fn () => Product::first());
+        expect($product->category_id)->toBe($categoryId)
+            ->and($product->slug)->toBe('kopi-susu')
+            ->and($product->price)->toBe(25000);
+    } finally {
+        test()->actingAs($user)->delete(route('stores.destroy', $store));
+    }
 });
 
 test('non owner cannot manage categories or products of another store', function () {
     $owner = User::factory()->create();
     $other = User::factory()->create();
-    $store = Store::factory()->for($owner)->create();
-    $category = Category::factory()->for($store)->create();
-    $product = Product::factory()->for($store)->create();
+    $store = createShopFor($owner, 'toko-produk-2');
 
-    $this->actingAs($other)->get(route('products.index', $store))->assertForbidden();
-    $this->actingAs($other)->get(route('categories.index', $store))->assertForbidden();
+    try {
+        withinTenant($store, function () {
+            Category::create(['name' => 'Minuman']);
+            Product::create(['name' => 'Kopi', 'price' => 1000, 'stock' => 1]);
+        });
+        $product = withinTenant($store, fn () => Product::first());
+        $category = withinTenant($store, fn () => Category::first());
 
-    $this->actingAs($other)
-        ->post(route('products.store', $store), ['name' => 'X', 'price' => 1, 'stock' => 1])
-        ->assertForbidden();
+        test()->actingAs($other)->get(route('products.index', $store))->assertForbidden();
+        test()->actingAs($other)->get(route('categories.index', $store))->assertForbidden();
 
-    $this->actingAs($other)
-        ->put(route('products.update', [$store, $product]), ['name' => 'X', 'price' => 1, 'stock' => 1])
-        ->assertForbidden();
+        test()->actingAs($other)
+            ->post(route('products.store', $store), ['name' => 'X', 'price' => 1, 'stock' => 1])
+            ->assertForbidden();
 
-    $this->actingAs($other)->delete(route('products.destroy', [$store, $product]))->assertForbidden();
-    $this->actingAs($other)->delete(route('categories.destroy', [$store, $category]))->assertForbidden();
+        test()->actingAs($other)
+            ->put(route('products.update', [$store, $product]), ['name' => 'X', 'price' => 1, 'stock' => 1])
+            ->assertForbidden();
 
-    expect($product->fresh())->not->toBeNull();
+        test()->actingAs($other)->delete(route('products.destroy', [$store, $product]))->assertForbidden();
+        test()->actingAs($other)->delete(route('categories.destroy', [$store, $category]))->assertForbidden();
+
+        expect(withinTenant($store, fn () => Product::count()))->toBe(1);
+    } finally {
+        test()->actingAs($owner)->delete(route('stores.destroy', $store));
+    }
 });
 
-test('product cannot reference a category from another store', function () {
+test('product cannot reference a category from another tenant', function () {
     $user = User::factory()->create();
-    $store = Store::factory()->for($user)->create();
-    $otherStore = Store::factory()->for($user)->create();
-    $foreignCategory = Category::factory()->for($otherStore)->create();
+    $storeA = createShopFor($user, 'toko-produk-3a');
+    $storeB = createShopFor($user, 'toko-produk-3b');
 
-    $this->actingAs($user)
-        ->post(route('products.store', $store), [
-            'name' => 'Produk',
-            'category_id' => $foreignCategory->id,
-            'price' => 1000,
-            'stock' => 1,
-        ])
-        ->assertSessionHasErrors('category_id');
+    try {
+        $foreignCategoryId = withinTenant($storeB, fn () => Category::create(['name' => 'Asing'])->id);
+
+        test()->actingAs($user)
+            ->post(route('products.store', $storeA), [
+                'name' => 'Produk',
+                'category_id' => $foreignCategoryId,
+                'price' => 1000,
+                'stock' => 1,
+            ])
+            ->assertSessionHasErrors('category_id');
+    } finally {
+        test()->actingAs($user)->delete(route('stores.destroy', $storeA));
+        test()->actingAs($user)->delete(route('stores.destroy', $storeB));
+    }
 });
 
 test('owner can update and delete product', function () {
     $user = User::factory()->create();
-    $store = Store::factory()->for($user)->create();
-    $product = Product::factory()->for($store)->create(['name' => 'Lama']);
+    $store = createShopFor($user, 'toko-produk-4');
+    $product = withinTenant($store, fn () => Product::create(['name' => 'Lama', 'price' => 5000, 'stock' => 9]));
 
-    $this->actingAs($user)
-        ->put(route('products.update', [$store, $product]), [
-            'name' => 'Baru',
-            'price' => 99000,
-            'stock' => 3,
-            'is_active' => false,
-            'category_id' => null,
-        ])
-        ->assertRedirect(route('products.index', $store));
+    try {
+        test()->actingAs($user)
+            ->put(route('products.update', [$store, $product]), [
+                'name' => 'Baru',
+                'price' => 99000,
+                'stock' => 3,
+                'is_active' => false,
+                'category_id' => null,
+            ])
+            ->assertRedirect(route('products.index', $store));
 
-    expect($product->fresh()->name)->toBe('Baru')
-        ->and($product->fresh()->slug)->toBe('baru')
-        ->and($product->fresh()->is_active)->toBeFalse();
+        $updated = withinTenant($store, fn () => Product::first());
+        expect($updated->name)->toBe('Baru')
+            ->and($updated->slug)->toBe('baru')
+            ->and($updated->is_active)->toBeFalse();
 
-    $this->actingAs($user)
-        ->delete(route('products.destroy', [$store, $product->fresh()]))
-        ->assertRedirect(route('products.index', $store));
+        test()->actingAs($user)
+            ->delete(route('products.destroy', [$store, $updated]))
+            ->assertRedirect(route('products.index', $store));
 
-    expect(Product::find($product->id))->toBeNull();
+        expect(withinTenant($store, fn () => Product::count()))->toBe(0);
+    } finally {
+        test()->actingAs($user)->delete(route('stores.destroy', $store));
+    }
 });
 
-test('product slugs are unique per store but may repeat across stores', function () {
+test('product slugs can repeat across tenants but are unique within a tenant', function () {
     $user = User::factory()->create();
-    $storeA = Store::factory()->for($user)->create();
-    $storeB = Store::factory()->for($user)->create();
+    $storeA = createShopFor($user, 'toko-produk-5a');
+    $storeB = createShopFor($user, 'toko-produk-5b');
 
-    Product::factory()->for($storeA)->create(['name' => 'Kopi', 'slug' => 'kopi']);
-    $second = Product::factory()->for($storeA)->create(['name' => 'Kopi', 'slug' => 'kopi']);
-    $otherStore = Product::factory()->for($storeB)->create(['name' => 'Kopi', 'slug' => 'kopi']);
+    try {
+        withinTenant($storeA, function () {
+            Product::create(['name' => 'Kopi', 'price' => 1, 'stock' => 1]);
+            Product::create(['name' => 'Kopi', 'price' => 1, 'stock' => 1]);
+        });
+        withinTenant($storeB, function () {
+            Product::create(['name' => 'Kopi', 'price' => 1, 'stock' => 1]);
+        });
 
-    expect($second->slug)->toBe('kopi-2')
-        ->and($otherStore->slug)->toBe('kopi');
+        expect(withinTenant($storeA, fn () => Product::orderBy('id')->pluck('slug')->all()))
+            ->toBe(['kopi', 'kopi-2'])
+            ->and(withinTenant($storeB, fn () => Product::first()->slug))->toBe('kopi');
+    } finally {
+        test()->actingAs($user)->delete(route('stores.destroy', $storeA));
+        test()->actingAs($user)->delete(route('stores.destroy', $storeB));
+    }
 });
 
 test('product creation validates price and stock are non negative integers', function () {
     $user = User::factory()->create();
-    $store = Store::factory()->for($user)->create();
+    $store = createShopFor($user, 'toko-produk-6');
 
-    $this->actingAs($user)
-        ->post(route('products.store', $store), ['name' => 'X', 'price' => -5, 'stock' => -1])
-        ->assertSessionHasErrors(['price', 'stock']);
+    try {
+        test()->actingAs($user)
+            ->post(route('products.store', $store), ['name' => 'X', 'price' => -5, 'stock' => -1])
+            ->assertSessionHasErrors(['price', 'stock']);
+    } finally {
+        test()->actingAs($user)->delete(route('stores.destroy', $store));
+    }
 });
 
-test('nested binding prevents managing a product through the wrong store', function () {
+test('product from another tenant is not reachable through this stores dashboard', function () {
     $user = User::factory()->create();
-    $storeA = Store::factory()->for($user)->create();
-    $storeB = Store::factory()->for($user)->create();
-    $product = Product::factory()->for($storeA)->create();
+    $storeA = createShopFor($user, 'toko-produk-7a');
+    $storeB = createShopFor($user, 'toko-produk-7b');
+    $productA = withinTenant($storeA, fn () => Product::create(['name' => 'Milik A', 'price' => 1, 'stock' => 1]));
 
-    $this->actingAs($user)
-        ->get(route('products.edit', [$storeB, $product]))
-        ->assertNotFound();
+    try {
+        test()->actingAs($user)
+            ->get(route('products.edit', [$storeB, $productA]))
+            ->assertNotFound();
+    } finally {
+        test()->actingAs($user)->delete(route('stores.destroy', $storeA));
+        test()->actingAs($user)->delete(route('stores.destroy', $storeB));
+    }
 });

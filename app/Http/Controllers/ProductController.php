@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\SaveProductRequest;
+use App\Models\Category;
 use App\Models\Product;
 use App\Models\Store;
 use Illuminate\Http\RedirectResponse;
@@ -10,13 +11,17 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
+/**
+ * Runs inside the tenant database context initialized by
+ * InitializeTenancyFromStore middleware on these routes.
+ */
 class ProductController extends Controller
 {
     public function index(Request $request, Store $store): Response
     {
         $this->authorizeStore($store);
 
-        $products = $store->products()
+        $products = Product::query()
             ->with('category')
             ->when($request->string('search')->isNotEmpty(), fn ($query) => $query->where('name', 'like', '%'.$request->string('search').'%'))
             ->latest()
@@ -36,13 +41,13 @@ class ProductController extends Controller
 
         return Inertia::render('products/create', [
             'store' => $store,
-            'categories' => $store->categories()->orderBy('name')->get(['id', 'name', 'slug']),
+            'categories' => Category::orderBy('name')->get(['id', 'name', 'slug']),
         ]);
     }
 
     public function store(SaveProductRequest $request, Store $store): RedirectResponse
     {
-        $store->products()->create([
+        Product::create([
             ...$request->validated(),
             'is_active' => $request->boolean('is_active', true),
         ]);
@@ -51,20 +56,20 @@ class ProductController extends Controller
             ->with('success', 'Produk berhasil ditambahkan.');
     }
 
-    public function edit(Store $store, Product $product): Response
+    public function edit(Store $store, string $product): Response
     {
         $this->authorizeStore($store);
 
         return Inertia::render('products/edit', [
             'store' => $store,
-            'product' => $product,
-            'categories' => $store->categories()->orderBy('name')->get(['id', 'name', 'slug']),
+            'product' => $this->resolveProduct($product),
+            'categories' => Category::orderBy('name')->get(['id', 'name', 'slug']),
         ]);
     }
 
-    public function update(SaveProductRequest $request, Store $store, Product $product): RedirectResponse
+    public function update(SaveProductRequest $request, Store $store, string $product): RedirectResponse
     {
-        $product->update([
+        $this->resolveProduct($product)->update([
             ...$request->validated(),
             'is_active' => $request->boolean('is_active'),
         ]);
@@ -73,18 +78,24 @@ class ProductController extends Controller
             ->with('success', 'Produk berhasil diperbarui.');
     }
 
-    public function destroy(Store $store, Product $product): RedirectResponse
+    public function destroy(Store $store, string $product): RedirectResponse
     {
         $this->authorizeStore($store);
 
-        $product->delete();
+        $this->resolveProduct($product)->delete();
 
         return redirect()->route('products.index', $store)
             ->with('success', 'Produk berhasil dihapus.');
     }
 
+    protected function resolveProduct(string $slug): Product
+    {
+        return Product::where('slug', $slug)->firstOrFail();
+    }
+
     protected function authorizeStore(Store $store): void
     {
+        abort_unless($store->isProvisioned(), 404);
         abort_unless(request()->user()?->can('update', $store), 403);
     }
 }

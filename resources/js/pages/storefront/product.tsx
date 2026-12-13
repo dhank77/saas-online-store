@@ -14,7 +14,7 @@ export default function StorefrontProduct({ store, product }: { store: Store; pr
             <div className="min-h-screen bg-[#FDFDFC] text-[#1b1b18] dark:bg-neutral-950 dark:text-neutral-100">
                 <div className="mx-auto max-w-6xl px-4 py-6 lg:px-8">
                     <Button asChild variant="ghost" size="sm">
-                        <Link href={storefrontShow(store)}>
+                        <Link href={storefrontShow()}>
                             <ArrowLeft className="size-4" /> Kembali ke {store.name}
                         </Link>
                     </Button>

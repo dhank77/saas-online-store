@@ -6,7 +6,6 @@ import { dashboard } from '@/routes';
 import { index as categoriesIndex } from '@/routes/categories';
 import { index as productsIndex } from '@/routes/products';
 import { edit as editStore } from '@/routes/stores';
-import { show as storefrontShow } from '@/routes/storefront';
 import type { Product, Store } from '@/types';
 
 export default function ShowStore({
@@ -29,7 +28,7 @@ export default function ShowStore({
                     <div>
                         <h1 className="text-2xl font-semibold tracking-tight">{store.name}</h1>
                         <p className="text-sm text-muted-foreground">
-                            /toko/{store.slug}
+                            {store.domain}
                             {!store.is_active && ' · Nonaktif (tidak tampil publik)'}
                         </p>
                         {store.description && (
@@ -43,7 +42,7 @@ export default function ShowStore({
                     </div>
                     <div className="flex flex-wrap gap-2">
                         <Button asChild variant="outline">
-                            <a href={storefrontShow(store).url} target="_blank" rel="noreferrer">
+                            <a href={`https://${store.domain}`} target="_blank" rel="noreferrer">
                                 <ExternalLink className="size-4" /> Lihat Etalase
                             </a>
                         </Button>

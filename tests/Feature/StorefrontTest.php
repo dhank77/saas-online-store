@@ -3,14 +3,42 @@
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Store;
+use App\Services\StoreProvisioner;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 
-test('guest can view active storefront with only active products', function () {
-    $store = Store::factory()->create(['is_active' => true]);
-    Product::factory()->for($store)->create(['name' => 'Kopi', 'is_active' => true]);
-    Product::factory()->for($store)->create(['name' => 'Teh Rahasia', 'is_active' => false]);
+beforeEach(function () {
+    config([
+        'cache.default' => 'database',
+        'tenancy.cache.stores' => ['database'],
+    ]);
+});
 
-    $this->get(route('storefront.show', $store))
+function provisionedStore(array $attributes = []): Store
+{
+    $store = Store::factory()->create($attributes);
+    app(StoreProvisioner::class)->provision($store);
+
+    return $store->fresh();
+}
+
+afterEach(function () {
+    StoreProvisioner::endTenancyIfInitialized();
+
+    foreach (Store::whereNotNull('tenant_id')->get() as $store) {
+        app(StoreProvisioner::class)->deprovision($store);
+        $store->delete();
+    }
+});
+
+test('guest can view active tenant storefront with only active products', function () {
+    $store = provisionedStore();
+    app(StoreProvisioner::class)->withTenant($store, function () {
+        Product::create(['name' => 'Kopi', 'price' => 1000, 'stock' => 3, 'is_active' => true]);
+        Product::create(['name' => 'Teh Rahasia', 'price' => 1000, 'stock' => 3, 'is_active' => false]);
+    });
+
+    $this->get('http://'.$store->domain)
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('storefront/show')
@@ -20,17 +48,17 @@ test('guest can view active storefront with only active products', function () {
         );
 });
 
-test('inactive store returns 404 on storefront', function () {
-    $store = Store::factory()->inactive()->create();
+test('inactive store returns 404 on its subdomain', function () {
+    $store = provisionedStore(['is_active' => false]);
 
-    $this->get(route('storefront.show', $store))->assertNotFound();
+    $this->get('http://'.$store->domain)->assertNotFound();
 });
 
-test('guest can view active product detail page', function () {
-    $store = Store::factory()->create();
-    $product = Product::factory()->for($store)->create(['is_active' => true]);
+test('guest can view active product detail page on the tenant subdomain', function () {
+    $store = provisionedStore();
+    $product = app(StoreProvisioner::class)->withTenant($store, fn () => Product::create(['name' => 'Kopi', 'price' => 1000, 'stock' => 1, 'is_active' => true]));
 
-    $this->get(route('storefront.product', [$store, $product]))
+    $this->get('http://'.$store->domain.'/'.$product->slug)
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('storefront/product')
@@ -39,32 +67,58 @@ test('guest can view active product detail page', function () {
 });
 
 test('inactive product detail returns 404', function () {
-    $store = Store::factory()->create();
-    $product = Product::factory()->for($store)->inactive()->create();
+    $store = provisionedStore();
+    $product = app(StoreProvisioner::class)->withTenant($store, fn () => Product::create(['name' => 'Rahasia', 'price' => 1, 'stock' => 1, 'is_active' => false]));
 
-    $this->get(route('storefront.product', [$store, $product]))->assertNotFound();
+    $this->get('http://'.$store->domain.'/'.$product->slug)->assertNotFound();
 });
 
-test('product from another store is not reachable through this storefront', function () {
-    $storeA = Store::factory()->create();
-    $storeB = Store::factory()->create();
-    $productB = Product::factory()->for($storeB)->create();
+test('product from another tenant is not reachable through this subdomain', function () {
+    $storeA = provisionedStore();
+    $storeB = provisionedStore();
+    $productA = app(StoreProvisioner::class)->withTenant($storeA, fn () => Product::create(['name' => 'Milik A', 'price' => 1, 'stock' => 1]));
 
-    $this->get(route('storefront.product', [$storeA, $productB]))->assertNotFound();
+    $this->get('http://'.$storeB->domain.'/'.$productA->slug)->assertNotFound();
 });
 
-test('storefront can be searched and filtered by category', function () {
-    $store = Store::factory()->create();
-    $minuman = Category::factory()->for($store)->create(['name' => 'Minuman']);
-    $makanan = Category::factory()->for($store)->create(['name' => 'Makanan']);
+test('old subdomain redirects for 30 days then expires', function () {
+    $store = provisionedStore(['slug' => 'toko-lama']);
 
-    Product::factory()->for($store)->create(['name' => 'Kopi Susu', 'category_id' => $minuman->id]);
-    Product::factory()->for($store)->create(['name' => 'Kopi Bubuk', 'category_id' => $makanan->id]);
-    Product::factory()->for($store)->create(['name' => 'Teh Manis', 'category_id' => $minuman->id]);
+    // Simulate a subdomain change: old domain row kept, store slug updated.
+    $store->update(['slug' => 'toko-baru']);
+    app(StoreProvisioner::class)->changeDomain($store->fresh(), 'toko-baru');
 
-    $this->get(route('storefront.show', [$store, 'search' => 'kopi']))
+    $this->get('http://toko-lama.saas-toko-online.test/')
+        ->assertRedirect('https://toko-baru.saas-toko-online.test/');
+
+    // Age the old domain row beyond the 30-day redirect window.
+    StoreProvisioner::endTenancyIfInitialized();
+    DB::table('domains')
+        ->where('domain', 'like', 'toko-lama.%')
+        ->update(['created_at' => now()->subDays(31)]);
+
+    $this->get('http://toko-lama.saas-toko-online.test/')
+        ->assertNotFound();
+
+    $this->get('http://toko-baru.saas-toko-online.test/')
+        ->assertOk();
+});
+
+test('tenant storefront can be searched and filtered by category', function () {
+    $store = provisionedStore();
+
+    app(StoreProvisioner::class)->withTenant($store, function () {
+        $minuman = Category::create(['name' => 'Minuman']);
+        $makanan = Category::create(['name' => 'Makanan']);
+
+        Product::create(['name' => 'Kopi Susu', 'category_id' => $minuman->id, 'price' => 1, 'stock' => 1]);
+        Product::create(['name' => 'Kopi Bubuk', 'category_id' => $makanan->id, 'price' => 1, 'stock' => 1]);
+        Product::create(['name' => 'Teh Manis', 'category_id' => $minuman->id, 'price' => 1, 'stock' => 1]);
+    });
+
+    $this->get('http://'.$store->domain.'/?search=kopi')
         ->assertInertia(fn (Assert $page) => $page->has('products.data', 2));
 
-    $this->get(route('storefront.show', [$store, 'category' => $minuman->slug]))
+    $this->get('http://'.$store->domain.'/?category=minuman')
         ->assertInertia(fn (Assert $page) => $page->has('products.data', 2));
 });

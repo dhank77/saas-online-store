@@ -2,37 +2,53 @@
 
 namespace App\Models;
 
-use App\Models\Concerns\GeneratesUniqueSlug;
 use Database\Factories\StoreFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
+ * Central control-plane record for a tenant shop.
+ * 1 store = 1 tenant = 1 subdomain = 1 database (multi-database tenancy).
+ * Catalog and orders live in the tenant database, not here.
+ *
  * @property int $id
  * @property int $user_id
+ * @property string|null $tenant_id
  * @property string $name
  * @property string $slug
  * @property string|null $description
  * @property string|null $phone
  * @property string|null $address
  * @property bool $is_active
+ * @property string $subscription_status
+ * @property Carbon|null $trial_ends_at
+ * @property Carbon|null $subscription_ends_at
+ * @property Carbon|null $grace_ends_at
+ * @property string $domain
  * @property int $products_count
  * @property int $active_products_count
  * @property int $categories_count
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['user_id', 'name', 'slug', 'description', 'phone', 'address', 'is_active'])]
+#[Fillable(['user_id', 'tenant_id', 'name', 'slug', 'description', 'phone', 'address', 'is_active', 'subscription_status', 'trial_ends_at', 'subscription_ends_at', 'grace_ends_at'])]
 class Store extends Model
 {
+    // Note: no GeneratesUniqueSlug trait here. The slug is the tenant's
+    // subdomain identity — it must never change implicitly when the shop
+    // name changes. Uniqueness is enforced by form validation + the
+    // unique index, and explicit changes go through StoreProvisioner.
     /** @use HasFactory<StoreFactory> */
-    use GeneratesUniqueSlug, HasFactory;
+    use HasFactory;
+
+    /** @var list<string> */
+    protected $appends = ['domain'];
 
     public function getRouteKeyName(): string
     {
@@ -45,16 +61,27 @@ class Store extends Model
         return $this->belongsTo(User::class);
     }
 
-    /** @return HasMany<Category, $this> */
-    public function categories(): HasMany
+    /** @return BelongsTo<Tenant, $this> */
+    public function tenant(): BelongsTo
     {
-        return $this->hasMany(Category::class);
+        return $this->belongsTo(Tenant::class, 'tenant_id');
     }
 
-    /** @return HasMany<Product, $this> */
-    public function products(): HasMany
+    public function isProvisioned(): bool
     {
-        return $this->hasMany(Product::class);
+        return $this->tenant_id !== null;
+    }
+
+    /**
+     * @return Attribute<non-falsy-string, never>
+     */
+    protected function domain(): Attribute
+    {
+        return Attribute::get(function (): string {
+            $centralDomain = config('tenancy.identification.central_domains')[0] ?? 'localhost';
+
+            return $this->slug.'.'.$centralDomain;
+        });
     }
 
     /**
@@ -70,6 +97,11 @@ class Store extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['is_active' => 'boolean'];
+        return [
+            'is_active' => 'boolean',
+            'trial_ends_at' => 'datetime',
+            'subscription_ends_at' => 'datetime',
+            'grace_ends_at' => 'datetime',
+        ];
     }
 }

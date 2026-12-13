@@ -47,7 +47,7 @@ export default function Dashboard({ stores }: { stores: DashboardStore[] }) {
                         <h2 className="text-lg font-medium">Belum punya toko</h2>
                         <p className="max-w-sm text-sm text-muted-foreground">
                             Buat toko pertamamu, lalu tambahkan kategori dan produk. Etalase
-                            publik akan otomatis tersedia di <span className="font-medium">/toko/nama-tokomu</span>.
+                            publik akan otomatis tersedia di <span className="font-medium">subdomain pilihanmu</span>.
                         </p>
                         <Button asChild className="mt-2">
                             <Link href={createStore()}>

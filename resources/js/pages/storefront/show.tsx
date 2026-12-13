@@ -19,7 +19,7 @@ export default function StorefrontShow({
 }) {
     function applyFilters(next: { search?: string; category?: string }) {
         router.get(
-            storefrontShow(store).url,
+            storefrontShow().url,
             {
                 search: next.search ?? filters.search,
                 category: next.category ?? filters.category,
@@ -40,7 +40,7 @@ export default function StorefrontShow({
                             </span>
                             <div>
                                 <p className="text-lg leading-tight font-semibold">{store.name}</p>
-                                <p className="text-sm text-neutral-500 dark:text-neutral-400">/toko/{store.slug}</p>
+                                <p className="text-sm text-neutral-500 dark:text-neutral-400">{store.domain}</p>
                             </div>
                         </div>
                         {store.phone && (
@@ -105,7 +105,7 @@ export default function StorefrontShow({
                             {products.data.map((product) => (
                                 <Link
                                     key={product.id}
-                                    href={storefrontProduct({ store: store.slug, product: product.slug })}
+                                    href={storefrontProduct(product.slug)}
                                     className="group overflow-hidden rounded-xl border border-black/10 bg-white transition-shadow hover:shadow-md dark:border-white/10 dark:bg-neutral-900"
                                 >
                                     <div className="aspect-square overflow-hidden bg-neutral-100 dark:bg-neutral-800">

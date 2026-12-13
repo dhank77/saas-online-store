@@ -33,7 +33,7 @@ export default function StoresIndex({ stores }: { stores: Store[] }) {
                                         {store.name}
                                     </Link>
                                     <p className="text-sm text-muted-foreground">
-                                        /toko/{store.slug} · {store.products_count ?? 0} produk ·{' '}
+                                        {store.domain} · {store.products_count ?? 0} produk ·{' '}
                                         {store.categories_count ?? 0} kategori
                                     </p>
                                 </div>

@@ -4,7 +4,7 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\StoreController;
-use App\Http\Controllers\StorefrontController;
+use App\Http\Middleware\InitializeTenancyFromStore;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -23,15 +23,7 @@ foreach (config('tenancy.identification.central_domains') as $domain) {
     Route::domain($domain)->group(function () {
         Route::inertia('/', 'welcome')->name('home');
 
-        // Public storefront: /toko/{slug} and /toko/{slug}/{product-slug}
-        Route::prefix('toko')->group(function () {
-            Route::get('{store}', [StorefrontController::class, 'show'])
-                ->name('storefront.show')
-                ->scopeBindings();
-            Route::get('{store}/{product}', [StorefrontController::class, 'product'])
-                ->name('storefront.product')
-                ->scopeBindings();
-        });
+        // Public storefront lives on tenant subdomains (routes/tenant.php).
 
         Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('dashboard', DashboardController::class)->name('dashboard');
@@ -48,31 +40,34 @@ foreach (config('tenancy.identification.central_domains') as $domain) {
 
             // Store manage page (custom show, since the resource slug is the binding key)
             Route::get('stores/{store}', [StoreController::class, 'show'])
+                ->middleware(InitializeTenancyFromStore::class)
                 ->name('stores.show')
                 ->scopeBindings();
 
-            Route::scopeBindings()->group(function () {
-                Route::resource('stores.categories', CategoryController::class)
-                    ->except(['show'])
-                    ->names([
-                        'index' => 'categories.index',
-                        'create' => 'categories.create',
-                        'store' => 'categories.store',
-                        'edit' => 'categories.edit',
-                        'update' => 'categories.update',
-                        'destroy' => 'categories.destroy',
-                    ]);
+            Route::middleware(InitializeTenancyFromStore::class)->group(function () {
+                Route::scopeBindings()->group(function () {
+                    Route::resource('stores.categories', CategoryController::class)
+                        ->except(['show'])
+                        ->names([
+                            'index' => 'categories.index',
+                            'create' => 'categories.create',
+                            'store' => 'categories.store',
+                            'edit' => 'categories.edit',
+                            'update' => 'categories.update',
+                            'destroy' => 'categories.destroy',
+                        ]);
 
-                Route::resource('stores.products', ProductController::class)
-                    ->except(['show'])
-                    ->names([
-                        'index' => 'products.index',
-                        'create' => 'products.create',
-                        'store' => 'products.store',
-                        'edit' => 'products.edit',
-                        'update' => 'products.update',
-                        'destroy' => 'products.destroy',
-                    ]);
+                    Route::resource('stores.products', ProductController::class)
+                        ->except(['show'])
+                        ->names([
+                            'index' => 'products.index',
+                            'create' => 'products.create',
+                            'store' => 'products.store',
+                            'edit' => 'products.edit',
+                            'update' => 'products.update',
+                            'destroy' => 'products.destroy',
+                        ]);
+                });
             });
         });
 

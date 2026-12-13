@@ -19,12 +19,15 @@ class StoreFactory extends Factory
 
         return [
             'user_id' => User::factory(),
+            'tenant_id' => null,
             'name' => $name,
             'slug' => Str::slug($name).'-'.fake()->unique()->numberBetween(10000, 999999),
             'description' => fake()->sentence(),
             'phone' => fake()->phoneNumber(),
             'address' => fake()->address(),
             'is_active' => true,
+            'subscription_status' => 'trial',
+            'trial_ends_at' => now()->addDays(7),
         ];
     }
 

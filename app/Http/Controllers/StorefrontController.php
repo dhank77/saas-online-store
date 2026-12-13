@@ -2,19 +2,31 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\Product;
 use App\Models\Store;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
+/**
+ * Tenant storefront: tenancy is initialized by domain (InitializeTenancyByDomain),
+ * so all catalog queries run against this tenant's database.
+ */
 class StorefrontController extends Controller
 {
-    public function show(Request $request, Store $store): Response
+    public function show(Request $request): Response|RedirectResponse
     {
+        $store = $this->currentStore();
+
+        if ($redirect = $this->redirectOldDomain($request, $store)) {
+            return $redirect;
+        }
+
         abort_unless($store->is_active, 404);
 
-        $products = $store->products()
+        $products = Product::query()
             ->active()
             ->with('category')
             ->when($request->string('search')->isNotEmpty(), fn ($query) => $query->where('name', 'like', '%'.$request->string('search').'%'))
@@ -26,7 +38,7 @@ class StorefrontController extends Controller
         return Inertia::render('storefront/show', [
             'store' => $store,
             'products' => $products,
-            'categories' => $store->categories()->withCount('products')->orderBy('name')->get(),
+            'categories' => Category::withCount('products')->orderBy('name')->get(),
             'filters' => [
                 'search' => $request->string('search')->toString(),
                 'category' => $request->string('category')->toString(),
@@ -34,8 +46,14 @@ class StorefrontController extends Controller
         ]);
     }
 
-    public function product(Store $store, Product $product): Response
+    public function product(Request $request, Product $product): Response|RedirectResponse
     {
+        $store = $this->currentStore();
+
+        if ($redirect = $this->redirectOldDomain($request, $store)) {
+            return $redirect;
+        }
+
         abort_unless($store->is_active && $product->is_active, 404);
 
         $product->load('category');
@@ -44,5 +62,33 @@ class StorefrontController extends Controller
             'store' => $store,
             'product' => $product,
         ]);
+    }
+
+    protected function currentStore(): Store
+    {
+        $storeId = tenant()->getAttribute('store_id') ?? tenant('data.store_id');
+
+        abort_unless($storeId !== null, 404);
+
+        $centralConnection = config('tenancy.database.central_connection');
+
+        return Store::on($centralConnection)->whereKey((int) $storeId)->firstOrFail();
+    }
+
+    protected function redirectOldDomain(Request $request, Store $store): ?RedirectResponse
+    {
+        if ($request->getHost() !== $store->domain) {
+            // Old subdomains redirect for 30 days after the domain row was
+            // created (i.e. after the shop moved), then they expire.
+            $domain = tenant()->domains()->where('domain', $request->getHost())->first();
+
+            abort_if($domain === null || $domain->created_at === null || $domain->created_at->lt(now()->subDays(30)), 404);
+
+            return redirect()->to(
+                'https://'.$store->domain.$request->getRequestUri()
+            );
+        }
+
+        return null;
     }
 }

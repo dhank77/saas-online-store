@@ -1,6 +1,9 @@
 export type Store = {
     id: number;
     user_id?: number;
+    tenant_id?: string | null;
+    domain?: string;
+    subscription_status?: string;
     name: string;
     slug: string;
     description: string | null;
