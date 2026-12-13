@@ -1,6 +1,6 @@
 # Brief Produk: SaaS Toko Online Berbasis Subdomain
 
-> Dokumen perencanaan produk & pengembangan. Status: DRAFT — keputusan #1 (1 toko = 1 tenant) dan #2 (multi-database) **sudah DIPUTUSKAN**; keputusan lain di Bagian 12 menunggu sebelum Fase 1 dimulai.
+> Dokumen perencanaan produk & pengembangan. Status: DRAFT — sudah DIPUTUSKAN: 1 toko = 1 tenant, multi-database (1 tenant = 1 database), 1 toko per akun, trial 7 hari + grace 3 hari, pembayaran MVP manual transfer, domain utama .id (nama menyusul), ganti subdomain dengan redirect 30 hari, reCAPTCHA fail-closed. Satu keputusan tersisa di Bagian 12 (#8 pembayaran pembeli) menunggu konfirmasi sebelum Fase 1.
 > Terakhir diperbarui: 13 Desember 2026
 
 ---
@@ -36,8 +36,8 @@ Nilai jual: "Punya toko online sendiri hari ini juga, tanpa ribet teknis, Rp19.9
 ## 3. Model Bisnis & Harga
 
 - **Paket Standar: Rp19.900 / bulan** per toko (per tenant).
-- Siklus: daftar → **trial 14 hari gratis** (fitur penuh) → berlangganan berbayar → pengingat jatuh tempo → **grace period 7 hari** (toko masih bisa diakses, banner "langganan berakhir" di dashboard pemilik) → **suspended** (subdomain menampilkan halaman "toko nonaktif", data tetap disimpan 30 hari) → data dihapus atas permintaan/manual review bila tidak diperpanjang.
-- Pembayaran langganan via payment gateway Indonesia (Midtrans / Xendit / Duitku): prioritaskan **QRIS** (biaya MDR berbasis persen, kecil untuk tiket Rp19.900). VA bank umumnya memakai flat fee per transaksi yang relatif besar dibanding harga paket — sediakan sebagai pelengkap, bukan utama. *Cek tarif terkini masing-masing provider sebelum final.*
+- Siklus: daftar → **trial 7 hari gratis** (fitur penuh) → berlangganan berbayar → pengingat jatuh tempo → **grace period 3 hari** (toko masih bisa diakses, banner "langganan berakhir" di dashboard pemilik) → **suspended** (subdomain menampilkan halaman "toko nonaktif", data tetap disimpan 30 hari) → data dihapus atas permintaan/manual review bila tidak diperpanjang.
+- Pembayaran langganan **MVP: transfer manual + konfirmasi admin** (keputusan Fase 0: gateway belum dipilih). Target berikutnya payment gateway Indonesia dengan prioritas **QRIS** (biaya MDR berbasis persen, kecil untuk tiket Rp19.900); VA bank umumnya memakai flat fee per transaksi yang relatif besar dibanding harga paket — sediakan sebagai pelengkap, bukan utama. *Cek tarif terkini masing-masing provider sebelum final.*
 - Target margin: biaya hosting cPanel dibagi ribuan tenant; biaya per tenant didominasi storage foto produk dan email transaksional. Paket Standar sebaiknya membatasi hal yang boros sumber daya (kuota storage foto, jumlah toko per akun — lihat Bagian 11).
 - Pajak & legalitas: siapkan halaman Syarat & Ketentuan, Kebijakan Privasi (UU PDP), dan konsultasikan kewajiban pajak (PPN dari luar negeri vs dalam negeri tergantung badan usaha) sebelum launch berbayar.
 
@@ -73,14 +73,14 @@ Tenancy for Laravel mendukung keduanya. **Keputusan: multi-database — setiap t
 - Format: 3–30 karakter, huruf kecil a–z, angka, dan hyphen; tidak diawali/diakhiri hyphen; unik di seluruh platform.
 - **Reserved words** (tidak boleh dipakai): `www, api, mail, admin, dashboard, login, register, billing, support, help, blog, app, static, cdn, ftp, ns1, ns2, toko, store, checkout, payment, verifikasi, verify`.
 - Pengecekan ketersediaan **real-time** saat user mengetik (endpoint throttled + reCAPTCHA tidak perlu di sini; cukup rate-limit).
-- Ganti subdomain: boleh, dengan masa tenggang — subdomain lama mengarah ke halaman "toko pindah ke …" selama 30 hari, lalu dilepas. (Detail kebijakan di Bagian 11.)
+- Ganti subdomain: **boleh** — subdomain lama mengarah ke halaman "toko pindah ke …" selama 30 hari, lalu dilepas. **DIPUTUSKAN di Fase 0.**
 - Mekanisme hosting (lihat juga Bagian 8): idealnya wildcard `*.domainutama.com`; bila provider tidak mendukung, subdomain dibuat otomatis lewat **cPanel UAPI** (`SubDomain::addsubdomain`) setiap tenant baru dibuat, dan dihapus saat tenant dihapus/suspended permanen.
 
 ### 4.4 Autentikasi
 
 - **Central:** pemilik toko login di domain utama (email/password Fortify yang sudah ada + **Google login** via Laravel Socialite; callback OAuth hanya di central domain). 2FA/passkey yang sudah ada tetap aktif.
 - **Tenant:** pembeli tidak wajib login (guest checkout). Akun pembeli per toko adalah fitur fase lanjutan.
-- **reCAPTCHA v3** (tak terlihat, berbasis skor) pada: register, login, lupa password, dan submit checkout publik. Verifikasi server-side ke `siteverify` dengan secret key; periksa `action` dan `hostname`. Daftar domain di konsol reCAPTCHA harus mencakup domain utama **dan** subdomain tenant — verifikasi dukungan pola subdomain saat setup (lihat Risiko, Bagian 10).
+- **reCAPTCHA v3** (tak terlihat, berbasis skor) pada: register, login, lupa password, dan submit checkout publik. Verifikasi server-side ke `siteverify` dengan secret key; periksa `action` dan `hostname`. Kebijakan gagal **fail-closed di semua endpoint terproteksi** (DIPUTUSKAN di Fase 0): bila reCAPTCHA tidak dapat dihubungi, request ditolak. Daftar domain di konsol reCAPTCHA harus mencakup domain utama **dan** subdomain tenant — verifikasi dukungan pola subdomain saat setup (lihat Risiko, Bagian 10).
 
 ## 5. Ruang Lingkup Fitur Paket Standar (Rp19.900/bln)
 
@@ -118,7 +118,7 @@ Tenancy for Laravel mendukung keduanya. **Keputusan: multi-database — setiap t
 - [ ] Halaman harga & pembayaran di central domain
 - [ ] Webhook payment gateway terverifikasi signature + idempotent (tidak tercatat ganda saat webhook datang berulang)
 - [ ] State machine langganan: `trial → active → grace → suspended`
-- [ ] Pengingat jatuh tempo otomatis (email H-3, H-1, dan saat suspended) via scheduler
+- [ ] Pengingat jatuh tempo otomatis (email H-2, H-1, dan saat suspended) via scheduler
 - [ ] Invoice sederhana (email + halaman unduh)
 
 ## 6. Di Luar Scope MVP (Backlog)
@@ -139,7 +139,7 @@ Estimasi untuk **solo developer**, termasuk testing dan security diff-review di 
 ### Fase 0 — Keputusan & Fondasi (≈2–4 hari)
 
 **Tujuan:** kunci keputusan yang tidak bisa diubah murah di tengah jalan.
-- [ ] Pilih nama domain utama; **konfirmasi tertulis ke provider cPanel**: dukungan wildcard subdomain `*.domain.com`, ketersediaan PHP 8.4 (syarat Tenancy v4), limit jumlah database, AutoSSL/wildcard SSL
+- [ ] Pilih nama domain utama; ✅ **konfirmasi provider cPanel diterima (13 Des 2026)**: wildcard subdomain support, database MySQL **unlimited**, PHP 8.4 tersedia, terminal+Composer ada, AutoSSL/wildcard SSL didukung, resource disk 50 GB / RAM 2 GB / CPU 2 core / inode unlimited — detail di `docs/FASE-0-CHECKLIST.md` Bagian A
 - [ ] Verifikasi syarat mode **multi-database yang sudah DIPUTUSKAN** (Bagian 4.2): provider cPanel wajib mendukung kuota database besar/"unlimited" (1 tenant = 1 database) — syarat go/no-go Fase 1; bila tidak mendukung, rombak keputusan sebelum Fase 1
 - [ ] Pilih payment gateway & daftar akun (persyaratan KYC/NPWP); buat akun Google Cloud untuk OAuth + reCAPTCHA
 - [ ] Siapkan email transaksional (SMTP Brevo/Mailgun/SendGrid tier gratis) + SPF/DKIM/DMARC
@@ -161,7 +161,7 @@ Estimasi untuk **solo developer**, termasuk testing dan security diff-review di 
 
 **Tujuan:** Google login + reCAPTCHA produksi.
 - [ ] Install Laravel Socialite; tombol "Lanjutkan dengan Google" di register/login (hanya central domain); akun Google yang emailnya sudah terdaftar dihubungkan dengan aman
-- [ ] reCAPTCHA v3: middleware/rule validasi server-side pada register, login, lupa password, checkout; keputusan fail-closed untuk endpoint auth
+- [ ] reCAPTCHA v3: middleware/rule validasi server-side pada register, login, lupa password, checkout; **fail-closed di semua endpoint terproteksi** bila verifikasi tidak dapat dilakukan (DIPUTUSKAN di Fase 0)
 - [ ] Endpoint cek ketersediaan subdomain dengan throttle; pesan error generik (anti-enumeration email)
 - [ ] Audit throttle Fortify (login/reset) tetap aktif; password policy konsisten di semua jalur
 - [ ] **Selesai bila:** daftar & login pakai Google berhasil; request tanpa token reCAPTCHA valid ditolak; tidak ada email enumeration di pesan error
@@ -187,9 +187,9 @@ Estimasi untuk **solo developer**, termasuk testing dan security diff-review di 
 ### Fase 5 — Billing Langganan 19.900 (≈1 minggu)
 
 **Tujuan:** uang masuk pertama yang terotomasi.
-- [ ] Halaman harga + alur bayar langganan di central (QRIS/VA/e-wallet sesuai gateway terpilih)
+- [ ] Halaman harga + alur bayar langganan di central — **MVP: transfer manual + konfirmasi admin di panel (Fase 6)** sesuai keputusan Fase 0; integrasi gateway QRIS/VA/e-wallet (webhook terverifikasi) menyusul setelah provider dipilih (Fase 5 tahap 2)
 - [ ] Webhook: verifikasi signature, idempotent (reference transaksi unik di database), aktifkan/perpanjang tenant hanya dari webhook terverifikasi — bukan dari redirect browser
-- [ ] State machine langganan + scheduler pengingat (H-3/H-1) dan transisi trial→grace→suspended
+- [ ] State machine langganan + scheduler pengingat (H-2/H-1) dan transisi trial→grace→suspended
 - [ ] Tenant suspended: subdomain menampilkan halaman nonaktif; dashboard pemilik menampilkan tombol perpanjang; data utuh selama masa tenggang
 - [ ] Invoice via email + halaman riwayat pembayaran
 - [ ] **Selesai bila:** pembayaran simulasi di sandbox gateway mengaktifkan tenant; tenant lewat masa tenggang otomatis suspended; webhook palsu/berulang tidak menggandakan masa aktif
@@ -209,7 +209,7 @@ Estimasi untuk **solo developer**, termasuk testing dan security diff-review di 
 - [ ] Security diff-review untuk seluruh perubahan sejak Fase 1 + perbaikan temuan; rotasi secret produksi; `APP_DEBUG=false` terverifikasi
 - [ ] Uji beban ringan etalase & checkout (shared hosting perlu bukti tidak cepat kena limit CPU)
 - [ ] SEO dasar per tenant (title/meta per toko & produk), halaman Syarat/Kebijakan Privasi, halaman status nonaktif yang sopan
-- [ ] Beta tertutup 10–20 UMKM: trial 14 hari, kumpulkan feedback alur checkout & pembayaran
+- [ ] Beta tertutup 10–20 UMKM: trial 7 hari, kumpulkan feedback alur checkout & pembayaran
 - [ ] **Selesai bila:** beta lancar tanpa insiden data, kriteria Bagian 12 terpenuhi → rilis publik
 
 ### Fase 8 — Pasca-Launch (backlog bertahap)
@@ -271,12 +271,12 @@ Risiko terbesar proyek ini bukan kode, melainkan batasan shared hosting. Verifik
 | # | Keputusan | Rekomendasi brief | Alternatif |
 |---|---|---|---|
 | 1 | Mode tenancy: single vs multi-database | ✅ **Multi-database (1 tenant = 1 database) — DIPUTUSKAN** | Single-database (hanya bila provider terbukti tidak mendukung kuota DB) |
-| 2 | 1 akun pemilik = berapa toko di paket Standar? | **1 toko** (upgrade nanti) | s.d. 3 toko |
-| 3 | Masa trial & grace | Trial **14 hari**, grace **7 hari**, data disimpan 30 hari setelah suspended |gratis selamanya versi terbatas (tidak direkomendasikan — membebani hosting) |
-| 4 | Payment gateway utama | **QRIS** via Midtrans/Xendit/Duitku (pilih satu) | Transfer manual + konfirmasi admin (sangat merepotkan) |
-| 5 | Ganti subdomain | Boleh, subdomain lama redirect 30 hari lalu dilepas | Sekali saja / tidak boleh |
-| 6 | reCAPTCHA mode gagal (Google down) | **Fail-closed** di register/login; fail-open tercatat hanya di checkout | Fail-open global (lebih lemah) |
-| 7 | Domain utama | Satu domain `.id`/`.com` pendek & mudah diucapkan (mis. nama brand + `tokoku`) | — |
+| 2 | 1 akun pemilik = berapa toko di paket Standar? | ✅ **1 toko per akun — DIPUTUSKAN** | s.d. 3 toko (upgrade nanti) |
+| 3 | Masa trial & grace | ✅ Trial **7 hari**, grace **3 hari**, data disimpan 30 hari setelah suspended — **DIPUTUSKAN** | Trial 14 hari (rekomendasi awal brief) |
+| 4 | Payment gateway utama | ✅ **Manual transfer dulu (MVP) — DIPUTUSKAN**; gateway QRIS menyusul setelah provider dipilih | Langsung gateway QRIS (Midtrans/Xendit/Duitku) |
+| 5 | Ganti subdomain | ✅ **Boleh ganti, subdomain lama redirect 30 hari lalu dilepas — DIPUTUSKAN** | Tanpa redirect / tidak boleh ganti |
+| 6 | reCAPTCHA mode gagal (Google down) | ✅ **Fail-closed di semua endpoint terproteksi (register/login/checkout) — DIPUTUSKAN** | Fail-open (checkout saja / global) |
+| 7 | Domain utama | ✅ **Berekstensi .id — DIPUTUSKAN**; nama spesifik menyusul dibantu pada Fase 0 (`docs/FASE-0-CHECKLIST.md` Bagian B), kriteria: pendek, mudah diucapkan/dieja | .com |
 | 8 | Pembayaran pembeli di tenant | Manual transfer + bukti upload (MVP), gateway per toko fase berikut | Gateway platform memotong komisi (model lain, perlu keputusan bisnis terpisah) |
 
 ## 13. Kriteria Launch MVP
