@@ -29,6 +29,23 @@ function createShopFor(User $user, string $slug): Store
     return Store::where('slug', $slug)->firstOrFail();
 }
 
+/**
+ * Provision a second shop directly (bypassing the 1-store-per-account HTTP
+ * limit) for isolation tests that need two tenants.
+ */
+function provisionShopFor(User $user, string $slug): Store
+{
+    StoreProvisioner::endTenancyIfInitialized();
+
+    $store = Store::factory()->for($user)->create([
+        'name' => 'Toko '.$slug,
+        'slug' => $slug,
+    ]);
+    app(StoreProvisioner::class)->provision($store);
+
+    return $store->fresh();
+}
+
 function withinTenant(Store $store, callable $callback): mixed
 {
     return app(StoreProvisioner::class)->withTenant($store, $callback);
@@ -101,7 +118,7 @@ test('non owner cannot manage categories or products of another store', function
 test('product cannot reference a category from another tenant', function () {
     $user = User::factory()->create();
     $storeA = createShopFor($user, 'toko-produk-3a');
-    $storeB = createShopFor($user, 'toko-produk-3b');
+    $storeB = provisionShopFor($user, 'toko-produk-3b');
 
     try {
         $foreignCategoryId = withinTenant($storeB, fn () => Category::create(['name' => 'Asing'])->id);
@@ -154,7 +171,7 @@ test('owner can update and delete product', function () {
 test('product slugs can repeat across tenants but are unique within a tenant', function () {
     $user = User::factory()->create();
     $storeA = createShopFor($user, 'toko-produk-5a');
-    $storeB = createShopFor($user, 'toko-produk-5b');
+    $storeB = provisionShopFor($user, 'toko-produk-5b');
 
     try {
         withinTenant($storeA, function () {
@@ -190,7 +207,7 @@ test('product creation validates price and stock are non negative integers', fun
 test('product from another tenant is not reachable through this stores dashboard', function () {
     $user = User::factory()->create();
     $storeA = createShopFor($user, 'toko-produk-7a');
-    $storeB = createShopFor($user, 'toko-produk-7b');
+    $storeB = provisionShopFor($user, 'toko-produk-7b');
     $productA = withinTenant($storeA, fn () => Product::create(['name' => 'Milik A', 'price' => 1, 'stock' => 1]));
 
     try {

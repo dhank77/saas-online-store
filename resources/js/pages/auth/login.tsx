@@ -11,6 +11,8 @@ import { register } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
 import PasskeyVerify from '@/components/passkey-verify';
+import GoogleButton from '@/components/google-button';
+import { useRecaptchaToken } from '@/hooks/use-recaptcha';
 
 type Props = {
     status?: string;
@@ -18,6 +20,8 @@ type Props = {
 };
 
 export default function Login({ status, canResetPassword }: Props) {
+    const recaptchaToken = useRecaptchaToken('login');
+
     return (
         <>
             <Head title="Log in" />
@@ -31,6 +35,7 @@ export default function Login({ status, canResetPassword }: Props) {
             >
                 {({ processing, errors }) => (
                     <>
+                        <input type="hidden" name="recaptcha_token" value={recaptchaToken} readOnly />
                         <div className="grid gap-6">
                             <div className="grid gap-2">
                                 <Label htmlFor="email">Email address</Label>
@@ -90,6 +95,7 @@ export default function Login({ status, canResetPassword }: Props) {
                                 {processing && <Spinner />}
                                 Log in
                             </Button>
+                            <InputError message={errors.recaptcha_token} />
                         </div>
 
                         <div className="text-center text-sm text-muted-foreground">
@@ -101,6 +107,8 @@ export default function Login({ status, canResetPassword }: Props) {
                     </>
                 )}
             </Form>
+
+            <GoogleButton />
 
             {status && (
                 <div className="mb-4 text-center text-sm font-medium text-green-600">

@@ -45,6 +45,8 @@ class HandleInertiaRequests extends Middleware
             'flash' => [
                 'success' => $request->session()->get('success'),
             ],
+            'googleEnabled' => filled(config('services.google.client_id')),
+            'recaptchaSiteKey' => config('services.recaptcha.site_key'),
         ];
     }
 }

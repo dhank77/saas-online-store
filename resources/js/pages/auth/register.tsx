@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
+import GoogleButton from '@/components/google-button';
+import { useRecaptchaToken } from '@/hooks/use-recaptcha';
 import { login } from '@/routes';
 import { store } from '@/routes/register';
 
@@ -14,6 +16,8 @@ type Props = {
 };
 
 export default function Register({ passwordRules }: Props) {
+    const recaptchaToken = useRecaptchaToken('register');
+
     return (
         <>
             <Head title="Register" />
@@ -25,6 +29,7 @@ export default function Register({ passwordRules }: Props) {
             >
                 {({ processing, errors }) => (
                     <>
+                        <input type="hidden" name="recaptcha_token" value={recaptchaToken} readOnly />
                         <div className="grid gap-6">
                             <div className="grid gap-2">
                                 <Label htmlFor="name">Name</Label>
@@ -99,6 +104,7 @@ export default function Register({ passwordRules }: Props) {
                                 {processing && <Spinner />}
                                 Create account
                             </Button>
+                            <InputError message={errors.recaptcha_token} />
                         </div>
 
                         <div className="text-center text-sm text-muted-foreground">
@@ -110,6 +116,8 @@ export default function Register({ passwordRules }: Props) {
                     </>
                 )}
             </Form>
+
+            <GoogleButton />
         </>
     );
 }

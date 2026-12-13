@@ -148,6 +148,21 @@ test('deleting a store also deletes its tenant and database', function () {
         ->and(Tenant::find($tenantId))->toBeNull();
 });
 
+test('paket standar allows only one store per account', function () {
+    $user = User::factory()->create();
+    $first = Store::factory()->for($user)->create();
+
+    try {
+        $this->actingAs($user)
+            ->post(route('stores.store'), ['name' => 'Toko Kedua', 'slug' => 'toko-kedua'])
+            ->assertSessionHasErrors('name');
+
+        expect($user->stores()->count())->toBe(1);
+    } finally {
+        $first->delete();
+    }
+});
+
 test('store creation validates required name', function () {
     $user = User::factory()->create();
 

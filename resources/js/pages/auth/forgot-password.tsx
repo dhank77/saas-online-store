@@ -6,10 +6,13 @@ import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useRecaptchaToken } from '@/hooks/use-recaptcha';
 import { login } from '@/routes';
 import { email } from '@/routes/password';
 
 export default function ForgotPassword({ status }: { status?: string }) {
+    const recaptchaToken = useRecaptchaToken('forgot_password');
+
     return (
         <>
             <Head title="Forgot password" />
@@ -24,6 +27,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
                 <Form {...email.form()}>
                     {({ processing, errors }) => (
                         <>
+                            <input type="hidden" name="recaptcha_token" value={recaptchaToken} readOnly />
                             <div className="grid gap-2">
                                 <Label htmlFor="email">Email address</Label>
                                 <Input
@@ -36,6 +40,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
                                 />
 
                                 <InputError message={errors.email} />
+                                <InputError message={errors.recaptcha_token} />
                             </div>
 
                             <div className="my-6 flex items-center justify-start">

@@ -6,12 +6,15 @@ use App\Http\Requests\SaveStoreRequest;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Store;
+use App\Models\User;
 use App\Services\StoreProvisioner;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -67,13 +70,25 @@ class StoreController extends Controller
         }
 
         try {
-            $store = $request->user()->stores()->create([
-                ...$validated,
-                'slug' => $slug,
-                'is_active' => $request->boolean('is_active', true),
-                'subscription_status' => 'trial',
-                'trial_ends_at' => now()->addDays(7),
-            ]);
+            // Paket Standar: 1 toko per akun (keputusan Fase 0). The user row
+            // lock serializes concurrent creates for the same account.
+            $store = DB::transaction(function () use ($request, $validated, $slug): Store {
+                $user = User::whereKey($request->user()->id)->lockForUpdate()->firstOrFail();
+
+                if ($user->stores()->exists()) {
+                    throw ValidationException::withMessages([
+                        'name' => 'Paket Standar hanya mengizinkan 1 toko per akun. Hapus toko yang ada atau hubungi dukungan untuk paket lebih besar.',
+                    ]);
+                }
+
+                return $user->stores()->create([
+                    ...$validated,
+                    'slug' => $slug,
+                    'is_active' => $request->boolean('is_active', true),
+                    'subscription_status' => 'trial',
+                    'trial_ends_at' => now()->addDays(7),
+                ]);
+            });
         } catch (UniqueConstraintViolationException) {
             return back()->withInput()->withErrors(['slug' => 'Subdomain sudah dipakai. Pilih subdomain lain.']);
         }

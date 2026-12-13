@@ -1,4 +1,5 @@
 import { Form } from '@inertiajs/react';
+import { useRef, useState } from 'react';
 import CategoryController from '@/actions/App/Http/Controllers/CategoryController';
 import ProductController from '@/actions/App/Http/Controllers/ProductController';
 import StoreController from '@/actions/App/Http/Controllers/StoreController';
@@ -52,6 +53,32 @@ function ActiveCheckbox({ defaultChecked, id }: { defaultChecked: boolean; id: s
 }
 
 export function StoreForm({ store }: { store?: Store }) {
+    const [slugStatus, setSlugStatus] = useState<{ available: boolean; message: string } | null>(null);
+    const slugTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    function checkSlug(value: string) {
+        if (slugTimer.current) {
+            clearTimeout(slugTimer.current);
+        }
+
+        const slug = value.trim().toLowerCase();
+
+        if (slug === '' || slug === store?.slug) {
+            setSlugStatus(null);
+            return;
+        }
+
+        slugTimer.current = setTimeout(() => {
+            fetch(`/subdomain-availability?slug=${encodeURIComponent(slug)}`, {
+                credentials: 'same-origin',
+                headers: { Accept: 'application/json' },
+            })
+                .then((response) => response.json())
+                .then((data: { available: boolean; message: string }) => setSlugStatus(data))
+                .catch(() => setSlugStatus(null));
+        }, 400);
+    }
+
     return (
         <Form
             {...(store ? StoreController.update.form(store) : StoreController.store.form())}
@@ -75,8 +102,16 @@ export function StoreForm({ store }: { store?: Store }) {
                             name="slug"
                             defaultValue={store?.slug ?? ''}
                             placeholder="nama-toko — kosongkan untuk otomatis dari nama"
+                            onChange={(event) => checkSlug(event.target.value)}
                         />
                     </Field>
+                    {slugStatus && (
+                        <p
+                            className={`-mt-4 text-sm ${slugStatus.available ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}
+                        >
+                            {slugStatus.message}
+                        </p>
+                    )}
                     <p className="-mt-4 text-sm text-muted-foreground">
                         Alamat toko kamu: <span className="font-medium">subdomain.domain-utamamu</span>.
                         Boleh diganti kapan saja — alamat lama dialihkan selama 30 hari.

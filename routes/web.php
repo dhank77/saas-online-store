@@ -2,8 +2,10 @@
 
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\StoreController;
+use App\Http\Controllers\SubdomainAvailabilityController;
 use App\Http\Middleware\InitializeTenancyFromStore;
 use Illuminate\Support\Facades\Route;
 
@@ -24,6 +26,13 @@ foreach (config('tenancy.identification.central_domains') as $domain) {
         Route::inertia('/', 'welcome')->name('home');
 
         // Public storefront lives on tenant subdomains (routes/tenant.php).
+
+        Route::get('auth/google', [GoogleAuthController::class, 'redirect'])->name('google.redirect');
+        Route::get('auth/google/callback', [GoogleAuthController::class, 'callback'])->name('google.callback');
+
+        Route::get('subdomain-availability', SubdomainAvailabilityController::class)
+            ->middleware(['auth', 'verified', 'throttle:20,1'])
+            ->name('subdomain.availability');
 
         Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('dashboard', DashboardController::class)->name('dashboard');
