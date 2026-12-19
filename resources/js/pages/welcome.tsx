@@ -1,388 +1,1150 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { dashboard, login } from '@/routes';
-import { register } from '@/routes';
+import {
+    ArrowRight,
+    Check,
+    CheckCircle2,
+    ChevronDown,
+    Globe,
+    Layers,
+    Lock,
+    Menu,
+    Moon,
+    Package,
+    Search,
+    ShieldCheck,
+    Smartphone,
+    Sparkles,
+    Store,
+    Sun,
+    Tag,
+    X,
+    Zap,
+} from 'lucide-react';
+import { useState } from 'react';
+import AppLogoIcon from '@/components/app-logo-icon';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { useAppearance } from '@/hooks/use-appearance';
+import { dashboard, login, register } from '@/routes';
+
+const DEMO_PRESETS = [
+    {
+        name: 'Kopi Nusantara',
+        tagline: 'Biji kopi pilihan langsung dari petani lokal',
+        categories: ['Semua', 'Arabika', 'Robusta', 'Seduh'],
+        products: [
+            {
+                name: 'Gayo Wine 250g',
+                category: 'Arabika',
+                price: 'Rp 95.000',
+                stock: 'Stok 24',
+                accent: 'from-amber-500/20 to-orange-500/10',
+            },
+            {
+                name: 'Toraja Sapan 250g',
+                category: 'Arabika',
+                price: 'Rp 88.000',
+                stock: 'Stok 18',
+                accent: 'from-emerald-500/20 to-teal-500/10',
+            },
+            {
+                name: 'Drip Bag Box (10)',
+                category: 'Seduh',
+                price: 'Rp 65.000',
+                stock: 'Stok 42',
+                accent: 'from-stone-500/20 to-neutral-500/10',
+            },
+        ],
+    },
+    {
+        name: 'Batik Kirana',
+        tagline: 'Koleksi batik modern buatan pengrajin Solo',
+        categories: ['Semua', 'Kemeja', 'Outer', 'Aksesoris'],
+        products: [
+            {
+                name: 'Outer Parang Linen',
+                category: 'Outer',
+                price: 'Rp 285.000',
+                stock: 'Stok 12',
+                accent: 'from-indigo-500/20 to-violet-500/10',
+            },
+            {
+                name: 'Kemeja Kawung Slim',
+                category: 'Kemeja',
+                price: 'Rp 240.000',
+                stock: 'Stok 19',
+                accent: 'from-amber-500/20 to-yellow-500/10',
+            },
+            {
+                name: 'Scarf Sutra Tulis',
+                category: 'Aksesoris',
+                price: 'Rp 175.000',
+                stock: 'Stok 9',
+                accent: 'from-rose-500/20 to-pink-500/10',
+            },
+        ],
+    },
+    {
+        name: 'Karya Keramik',
+        tagline: 'Peralatan makan keramik handmade untuk rumah Anda',
+        categories: ['Semua', 'Mug', 'Piring', 'Vas'],
+        products: [
+            {
+                name: 'Mug Matcha Matte',
+                category: 'Mug',
+                price: 'Rp 115.000',
+                stock: 'Stok 16',
+                accent: 'from-emerald-500/20 to-lime-500/10',
+            },
+            {
+                name: 'Piring Saji Oval',
+                category: 'Piring',
+                price: 'Rp 160.000',
+                stock: 'Stok 11',
+                accent: 'from-sky-500/20 to-cyan-500/10',
+            },
+            {
+                name: 'Vas Minimalis Sand',
+                category: 'Vas',
+                price: 'Rp 195.000',
+                stock: 'Stok 7',
+                accent: 'from-orange-500/20 to-amber-500/10',
+            },
+        ],
+    },
+];
+
+const FEATURES = [
+    {
+        icon: Globe,
+        title: 'Subdomain Eksklusif Otomatis',
+        description:
+            'Setiap toko langsung mendapatkan alamat web unik sendiri dengan pengecekan ketersediaan real-time tanpa konfigurasi server yang rumit.',
+    },
+    {
+        icon: Layers,
+        title: 'Kelola Banyak Toko Sekaligus',
+        description:
+            'Punya beberapa brand atau cabang? Atur seluruh toko, katalog, dan status aktifnya dari satu dashboard terpadu tanpa gonta-ganti akun.',
+    },
+    {
+        icon: Package,
+        title: 'Katalog Produk & Stok Rapi',
+        description:
+            'Tambahkan foto produk, harga Rupiah, deskripsi lengkap, serta pantau stok dan status publikasi produk dalam hitungan detik.',
+    },
+    {
+        icon: Tag,
+        title: 'Kategori & Pencarian Cepat',
+        description:
+            'Bantu calon pembeli menemukan barang yang mereka cari lebih cepat lewat filter kategori yang rapi dan pencarian instan di etalase.',
+    },
+    {
+        icon: Smartphone,
+        title: 'Etalase Responsif di Semua Layar',
+        description:
+            'Tampilan katalog bersih, ringan, dan nyaman dibuka dari smartphone maupun desktop — siap dibagikan ke WhatsApp dan media sosial.',
+    },
+    {
+        icon: ShieldCheck,
+        title: 'Keamanan Akun Modern',
+        description:
+            'Dilengkapi masuk cepat via Google, autentikasi dua faktor (2FA), serta dukungan Passkey agar data bisnis Anda selalu terlindungi.',
+    },
+];
+
+const STEPS = [
+    {
+        number: '01',
+        title: 'Daftar dalam Sekejap',
+        description:
+            'Buat akun gratis menggunakan email atau masuk langsung dengan akun Google Anda tanpa proses verifikasi berbelit.',
+    },
+    {
+        number: '02',
+        title: 'Buat Toko & Pilih Subdomain',
+        description:
+            'Masukkan nama brand, deskripsi, dan kontak toko Anda. Subdomain etalase langsung aktif dan siap diakses publik.',
+    },
+    {
+        number: '03',
+        title: 'Unggah Produk & Bagikan Link',
+        description:
+            'Susun kategori, tambahkan produk terbaik Anda, lalu bagikan link toko ke bio Instagram, TikTok, maupun WhatsApp pelanggan.',
+    },
+];
+
+const USE_CASES = [
+    {
+        title: 'UMKM & Kuliner Lokal',
+        description:
+            'Tampilkan menu, harga terbaru, dan ketersediaan stok harian tanpa perlu kirim daftar harga manual berulang kali.',
+    },
+    {
+        title: 'Brand Fashion & Kreatif',
+        description:
+            'Bangun kesan profesional dengan etalase bersih dan alamat subdomain khusus yang mudah diingat pelanggan.',
+    },
+    {
+        title: 'Pebisnis Multi-Brand',
+        description:
+            'Pisahkan katalog untuk setiap lini produk dengan data dan tampilan etalase yang terisolasi rapi dalam satu akun.',
+    },
+    {
+        title: 'Reseller & Toko Baru',
+        description:
+            'Mulai berjualan online hari ini tanpa biaya sewa developer, tanpa pusing urusan hosting, dan langsung siap pakai.',
+    },
+];
+
+const FAQS = [
+    {
+        question:
+            'Apakah saya bisa membuat lebih dari satu toko dalam satu akun?',
+        answer: 'Ya. Anda dapat membuat dan mengelola beberapa toko sekaligus dari satu dashboard. Setiap toko memiliki subdomain, kategori, dan daftar produknya masing-masing secara terpisah.',
+    },
+    {
+        question: 'Bagaimana cara kerja subdomain untuk etalase toko saya?',
+        answer: 'Saat Anda membuat toko baru, sistem akan menyiapkan slug dan subdomain unik untuk toko tersebut. Begitu toko diaktifkan, link etalase publik langsung bisa dibuka oleh pelanggan Anda.',
+    },
+    {
+        question:
+            'Apakah saya perlu mengerti coding atau menyewa hosting sendiri?',
+        answer: 'Tidak perlu sama sekali. Semua infrastruktur, tampilan etalase, dan dashboard pengelolaan produk sudah siap pakai. Anda cukup fokus mengisi produk dan mempromosikan toko.',
+    },
+    {
+        question: 'Apakah etalase toko nyaman dibuka pelanggan lewat HP?',
+        answer: 'Tentu. Etalase dirancang responsif dan ringan sehingga pelanggan yang mengklik link dari WhatsApp, Instagram, atau TikTok dapat langsung menjelajahi produk dengan mulus.',
+    },
+    {
+        question: 'Bagaimana keamanan akun dan data toko saya dijaga?',
+        answer: 'Data setiap toko terisolasi dengan baik. Selain itu, akun Anda dapat dilindungi dengan login Google, autentikasi dua faktor (2FA), serta Passkey modern.',
+    },
+];
+
+function toSubdomainSlug(value: string): string {
+    const cleaned = value
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9\s-]/g, '')
+        .replace(/\s+/g, '-')
+        .replace(/-+/g, '-')
+        .replace(/^-|-$/g, '');
+
+    return cleaned || 'toko-anda';
+}
 
 export default function Welcome() {
-    const { auth } = usePage().props;
+    const { auth, name } = usePage().props;
+    const { resolvedAppearance, updateAppearance } = useAppearance();
+    const brandName = name || 'TokoOnline';
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+    function toggleTheme() {
+        updateAppearance(resolvedAppearance === 'dark' ? 'light' : 'dark');
+    }
+    const [selectedPresetIndex, setSelectedPresetIndex] = useState(0);
+    const [customStoreName, setCustomStoreName] = useState(
+        DEMO_PRESETS[0].name,
+    );
+    const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+
+    const activePreset = DEMO_PRESETS[selectedPresetIndex];
+    const displayStoreName = customStoreName.trim() || activePreset.name;
+    const previewSlug = toSubdomainSlug(displayStoreName);
+
+    function handleSelectPreset(index: number) {
+        setSelectedPresetIndex(index);
+        setCustomStoreName(DEMO_PRESETS[index].name);
+    }
 
     return (
         <>
-            <Head title="Welcome" />
-            <div className="flex min-h-screen flex-col items-center bg-[#FDFDFC] p-6 text-[#1b1b18] lg:justify-center lg:p-8 dark:bg-[#0a0a0a]">
-                <header className="mb-6 w-full max-w-[335px] text-sm not-has-[nav]:hidden lg:max-w-4xl">
-                    <nav className="flex items-center justify-end gap-4">
-                        {auth.user ? (
-                            <Link
-                                href={dashboard()}
-                                className="inline-block rounded-sm border border-[#19140035] px-5 py-1.5 text-sm leading-normal text-[#1b1b18] hover:border-[#1915014a] dark:border-[#3E3E3A] dark:text-[#EDEDEC] dark:hover:border-[#62605b]"
+            <Head title="Platform Toko Online Multi-Tenant — Buat Etalase Profesional dalam Hitungan Menit" />
+
+            <div className="min-h-screen bg-background text-foreground selection:bg-emerald-500/20 selection:text-emerald-900 dark:selection:text-emerald-200">
+                {/* Sticky Navigation */}
+                <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-md">
+                    <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+                        <Link href="/" className="flex items-center gap-2.5">
+                            <span className="flex size-9 items-center justify-center rounded-lg bg-emerald-600 text-white shadow-xs">
+                                <AppLogoIcon className="size-5 fill-current" />
+                            </span>
+                            <span className="text-base font-semibold tracking-tight">
+                                {brandName}
+                            </span>
+                        </Link>
+
+                        <nav className="hidden items-center gap-7 text-sm font-medium text-muted-foreground md:flex">
+                            <a
+                                href="#fitur"
+                                className="transition-colors hover:text-foreground"
                             >
-                                Dashboard
-                            </Link>
-                        ) : (
-                            <>
-                                <Link
-                                    href={login()}
-                                    className="inline-block rounded-sm border border-transparent px-5 py-1.5 text-sm leading-normal text-[#1b1b18] hover:border-[#19140035] dark:text-[#EDEDEC] dark:hover:border-[#3E3E3A]"
+                                Fitur
+                            </a>
+                            <a
+                                href="#cara-kerja"
+                                className="transition-colors hover:text-foreground"
+                            >
+                                Cara Kerja
+                            </a>
+                            <a
+                                href="#keunggulan"
+                                className="transition-colors hover:text-foreground"
+                            >
+                                Keunggulan
+                            </a>
+                            <a
+                                href="#faq"
+                                className="transition-colors hover:text-foreground"
+                            >
+                                FAQ
+                            </a>
+                        </nav>
+
+                        <div className="hidden items-center gap-2.5 md:flex">
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                onClick={toggleTheme}
+                                aria-label={
+                                    resolvedAppearance === 'dark'
+                                        ? 'Aktifkan mode terang'
+                                        : 'Aktifkan mode gelap'
+                                }
+                                title={
+                                    resolvedAppearance === 'dark'
+                                        ? 'Mode Terang'
+                                        : 'Mode Gelap'
+                                }
+                            >
+                                {resolvedAppearance === 'dark' ? (
+                                    <Sun className="size-4" />
+                                ) : (
+                                    <Moon className="size-4" />
+                                )}
+                            </Button>
+                            {auth.user ? (
+                                <Button
+                                    asChild
+                                    className="bg-emerald-600 text-white hover:bg-emerald-700"
                                 >
-                                    Log in
-                                </Link>
-                                <Link
-                                    href={register()}
-                                    className="inline-block rounded-sm border border-[#19140035] px-5 py-1.5 text-sm leading-normal text-[#1b1b18] hover:border-[#1915014a] dark:border-[#3E3E3A] dark:text-[#EDEDEC] dark:hover:border-[#62605b]"
+                                    <Link href={dashboard()} prefetch>
+                                        Buka Dashboard
+                                        <ArrowRight className="size-4" />
+                                    </Link>
+                                </Button>
+                            ) : (
+                                <>
+                                    <Button asChild variant="ghost">
+                                        <Link href={login()} prefetch>
+                                            Masuk
+                                        </Link>
+                                    </Button>
+                                    <Button
+                                        asChild
+                                        className="bg-emerald-600 text-white hover:bg-emerald-700"
+                                    >
+                                        <Link href={register()} prefetch>
+                                            Mulai Gratis
+                                            <ArrowRight className="size-4" />
+                                        </Link>
+                                    </Button>
+                                </>
+                            )}
+                        </div>
+
+                        <div className="flex items-center gap-1 md:hidden">
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                onClick={toggleTheme}
+                                aria-label={
+                                    resolvedAppearance === 'dark'
+                                        ? 'Aktifkan mode terang'
+                                        : 'Aktifkan mode gelap'
+                                }
+                                title={
+                                    resolvedAppearance === 'dark'
+                                        ? 'Mode Terang'
+                                        : 'Mode Gelap'
+                                }
+                            >
+                                {resolvedAppearance === 'dark' ? (
+                                    <Sun className="size-4" />
+                                ) : (
+                                    <Moon className="size-4" />
+                                )}
+                            </Button>
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                aria-label="Toggle menu navigasi"
+                                onClick={() =>
+                                    setMobileMenuOpen((prev) => !prev)
+                                }
+                            >
+                                {mobileMenuOpen ? (
+                                    <X className="size-5" />
+                                ) : (
+                                    <Menu className="size-5" />
+                                )}
+                            </Button>
+                        </div>
+                    </div>
+
+                    {mobileMenuOpen && (
+                        <div className="border-t border-border bg-background px-4 py-4 md:hidden">
+                            <div className="flex flex-col gap-3">
+                                <a
+                                    href="#fitur"
+                                    onClick={() => setMobileMenuOpen(false)}
+                                    className="rounded-md px-2 py-1.5 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
                                 >
-                                    Register
-                                </Link>
-                            </>
-                        )}
-                    </nav>
+                                    Fitur
+                                </a>
+                                <a
+                                    href="#cara-kerja"
+                                    onClick={() => setMobileMenuOpen(false)}
+                                    className="rounded-md px-2 py-1.5 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
+                                >
+                                    Cara Kerja
+                                </a>
+                                <a
+                                    href="#keunggulan"
+                                    onClick={() => setMobileMenuOpen(false)}
+                                    className="rounded-md px-2 py-1.5 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
+                                >
+                                    Keunggulan
+                                </a>
+                                <a
+                                    href="#faq"
+                                    onClick={() => setMobileMenuOpen(false)}
+                                    className="rounded-md px-2 py-1.5 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
+                                >
+                                    FAQ
+                                </a>
+
+                                <div className="mt-2 flex flex-col gap-2 border-t border-border pt-3">
+                                    {auth.user ? (
+                                        <Button
+                                            asChild
+                                            className="w-full bg-emerald-600 text-white hover:bg-emerald-700"
+                                        >
+                                            <Link href={dashboard()}>
+                                                Buka Dashboard
+                                            </Link>
+                                        </Button>
+                                    ) : (
+                                        <>
+                                            <Button
+                                                asChild
+                                                variant="outline"
+                                                className="w-full"
+                                            >
+                                                <Link href={login()}>
+                                                    Masuk
+                                                </Link>
+                                            </Button>
+                                            <Button
+                                                asChild
+                                                className="w-full bg-emerald-600 text-white hover:bg-emerald-700"
+                                            >
+                                                <Link href={register()}>
+                                                    Mulai Gratis
+                                                </Link>
+                                            </Button>
+                                        </>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    )}
                 </header>
-                <div className="flex w-full items-center justify-center opacity-100 transition-opacity duration-750 lg:grow starting:opacity-0">
-                    <main className="flex w-full max-w-[335px] flex-col-reverse lg:max-w-4xl lg:flex-row">
-                        <div className="flex-1 rounded-br-lg rounded-bl-lg bg-white p-6 pb-12 text-[13px] leading-[20px] shadow-[inset_0px_0px_0px_1px_rgba(26,26,0,0.16)] lg:rounded-tl-lg lg:rounded-br-none lg:p-20 dark:bg-[#161615] dark:text-[#EDEDEC] dark:shadow-[inset_0px_0px_0px_1px_#fffaed2d]">
-                            <h1 className="mb-1 font-medium">
-                                Let's get started
-                            </h1>
-                            <p className="mb-2 text-[#706f6c] dark:text-[#A1A09A]">
-                                Laravel has an incredibly rich ecosystem.
-                                <br />
-                                We suggest starting with the following.
-                            </p>
-                            <ul className="mb-4 flex flex-col lg:mb-6">
-                                <li className="relative flex items-center gap-4 py-2 before:absolute before:top-1/2 before:bottom-0 before:left-[0.4rem] before:border-l before:border-[#e3e3e0] dark:before:border-[#3E3E3A]">
-                                    <span className="relative bg-white py-1 dark:bg-[#161615]">
-                                        <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full border border-[#e3e3e0] bg-[#FDFDFC] shadow-[0px_0px_1px_0px_rgba(0,0,0,0.03),0px_1px_2px_0px_rgba(0,0,0,0.06)] dark:border-[#3E3E3A] dark:bg-[#161615]">
-                                            <span className="h-1.5 w-1.5 rounded-full bg-[#dbdbd7] dark:bg-[#3E3E3A]" />
-                                        </span>
-                                    </span>
-                                    <span>
-                                        Read the
-                                        <a
-                                            href="https://laravel.com/docs"
-                                            target="_blank"
-                                            className="ml-1 inline-flex items-center space-x-1 font-medium text-[#f53003] underline underline-offset-4 dark:text-[#FF4433]"
+
+                <main>
+                    {/* Hero Section */}
+                    <section className="relative overflow-hidden border-b border-border/60">
+                        <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,rgba(16,185,129,0.14),transparent_70%)] dark:bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,rgba(16,185,129,0.2),transparent_70%)]"
+                        />
+
+                        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 sm:px-6 md:py-24 lg:grid-cols-12 lg:gap-10 lg:px-8">
+                            {/* Left Column: Copy & CTA */}
+                            <div className="flex flex-col gap-6 lg:col-span-6">
+                                <Badge
+                                    variant="secondary"
+                                    className="border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-emerald-700 dark:text-emerald-300"
+                                >
+                                    <Sparkles className="size-3.5" />
+                                    Platform Toko Online Multi-Tenant untuk UMKM
+                                    & Brand Lokal
+                                </Badge>
+
+                                <h1 className="text-4xl font-bold tracking-tight text-balance sm:text-5xl lg:text-[3.25rem] lg:leading-[1.1]">
+                                    Bangun Toko Online dengan{' '}
+                                    <span className="bg-gradient-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent dark:from-emerald-400 dark:to-teal-300">
+                                        Subdomain Sendiri
+                                    </span>{' '}
+                                    dalam Hitungan Menit
+                                </h1>
+
+                                <p className="max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+                                    Kelola katalog produk, kategori, dan banyak
+                                    toko sekaligus dari satu dashboard praktis.
+                                    Etalase publik langsung aktif, tampil
+                                    profesional, dan siap dibagikan ke calon
+                                    pembeli Anda.
+                                </p>
+
+                                <div className="flex flex-wrap items-center gap-3 pt-1">
+                                    {auth.user ? (
+                                        <Button
+                                            asChild
+                                            size="lg"
+                                            className="h-11 bg-emerald-600 px-6 text-white shadow-sm hover:bg-emerald-700"
                                         >
-                                            <span>Documentation</span>
-                                            <svg
-                                                width={10}
-                                                height={11}
-                                                viewBox="0 0 10 11"
-                                                fill="none"
-                                                xmlns="http://www.w3.org/2000/svg"
-                                                className="h-2.5 w-2.5"
-                                            >
-                                                <path
-                                                    d="M7.70833 6.95834V2.79167H3.54167M2.5 8L7.5 3.00001"
-                                                    stroke="currentColor"
-                                                    strokeLinecap="square"
-                                                />
-                                            </svg>
-                                        </a>
-                                    </span>
-                                </li>
-                                <li className="relative flex items-center gap-4 py-2 before:absolute before:top-0 before:bottom-1/2 before:left-[0.4rem] before:border-l before:border-[#e3e3e0] dark:before:border-[#3E3E3A]">
-                                    <span className="relative bg-white py-1 dark:bg-[#161615]">
-                                        <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full border border-[#e3e3e0] bg-[#FDFDFC] shadow-[0px_0px_1px_0px_rgba(0,0,0,0.03),0px_1px_2px_0px_rgba(0,0,0,0.06)] dark:border-[#3E3E3A] dark:bg-[#161615]">
-                                            <span className="h-1.5 w-1.5 rounded-full bg-[#dbdbd7] dark:bg-[#3E3E3A]" />
-                                        </span>
-                                    </span>
-                                    <span>
-                                        Watch video tutorials at
-                                        <a
-                                            href="https://laracasts.com"
-                                            target="_blank"
-                                            className="ml-1 inline-flex items-center space-x-1 font-medium text-[#f53003] underline underline-offset-4 dark:text-[#FF4433]"
+                                            <Link href={dashboard()} prefetch>
+                                                Kelola Toko Saya
+                                                <ArrowRight className="size-4" />
+                                            </Link>
+                                        </Button>
+                                    ) : (
+                                        <Button
+                                            asChild
+                                            size="lg"
+                                            className="h-11 bg-emerald-600 px-6 text-white shadow-sm hover:bg-emerald-700"
                                         >
-                                            <span>Laracasts</span>
-                                            <svg
-                                                width={10}
-                                                height={11}
-                                                viewBox="0 0 10 11"
-                                                fill="none"
-                                                xmlns="http://www.w3.org/2000/svg"
-                                                className="h-2.5 w-2.5"
-                                            >
-                                                <path
-                                                    d="M7.70833 6.95834V2.79167H3.54167M2.5 8L7.5 3.00001"
-                                                    stroke="currentColor"
-                                                    strokeLinecap="square"
-                                                />
-                                            </svg>
+                                            <Link href={register()} prefetch>
+                                                Buat Toko Gratis Sekarang
+                                                <ArrowRight className="size-4" />
+                                            </Link>
+                                        </Button>
+                                    )}
+                                    <Button
+                                        asChild
+                                        size="lg"
+                                        variant="outline"
+                                        className="h-11 px-6"
+                                    >
+                                        <a href="#cara-kerja">
+                                            Lihat Cara Kerja
                                         </a>
-                                    </span>
-                                </li>
-                            </ul>
-                            <ul className="flex gap-3 text-sm leading-normal">
-                                <li>
-                                    <a
-                                        href="https://cloud.laravel.com"
-                                        target="_blank"
-                                        className="inline-block rounded-sm border border-black bg-[#1b1b18] px-5 py-1.5 text-sm leading-normal text-white hover:border-black hover:bg-black dark:border-[#eeeeec] dark:bg-[#eeeeec] dark:text-[#1C1C1A] dark:hover:border-white dark:hover:bg-white"
-                                    >
-                                        Deploy now
-                                    </a>
-                                </li>
-                            </ul>
+                                    </Button>
+                                </div>
+
+                                <ul className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-sm text-muted-foreground">
+                                    <li className="flex items-center gap-2">
+                                        <CheckCircle2 className="size-4 text-emerald-600 dark:text-emerald-400" />
+                                        Tanpa keahlian coding
+                                    </li>
+                                    <li className="flex items-center gap-2">
+                                        <CheckCircle2 className="size-4 text-emerald-600 dark:text-emerald-400" />
+                                        Subdomain otomatis aktif
+                                    </li>
+                                    <li className="flex items-center gap-2">
+                                        <CheckCircle2 className="size-4 text-emerald-600 dark:text-emerald-400" />
+                                        Multi-toko dalam 1 akun
+                                    </li>
+                                </ul>
+                            </div>
+
+                            {/* Right Column: Interactive Storefront Preview */}
+                            <div className="flex flex-col gap-4 lg:col-span-6">
+                                <div className="rounded-2xl border border-border bg-card p-3 shadow-xl shadow-black/5 dark:shadow-black/30">
+                                    {/* Interactive Store Name Input */}
+                                    <div className="mb-3 flex flex-col gap-2.5 rounded-xl border border-border/80 bg-muted/40 p-3">
+                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                            <label
+                                                htmlFor="preview-store-name"
+                                                className="text-xs font-medium text-muted-foreground"
+                                            >
+                                                Coba ketik nama toko Anda:
+                                            </label>
+                                            <div className="flex flex-wrap gap-1.5">
+                                                {DEMO_PRESETS.map(
+                                                    (preset, idx) => (
+                                                        <button
+                                                            key={preset.name}
+                                                            type="button"
+                                                            onClick={() =>
+                                                                handleSelectPreset(
+                                                                    idx,
+                                                                )
+                                                            }
+                                                            className={`rounded-full px-2.5 py-0.5 text-xs font-medium transition-colors ${
+                                                                selectedPresetIndex ===
+                                                                idx
+                                                                    ? 'bg-emerald-600 text-white'
+                                                                    : 'bg-background text-muted-foreground hover:text-foreground'
+                                                            }`}
+                                                        >
+                                                            {preset.name}
+                                                        </button>
+                                                    ),
+                                                )}
+                                            </div>
+                                        </div>
+                                        <div className="flex items-center gap-2 rounded-lg border border-input bg-background px-3 py-2 text-sm">
+                                            <Store className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                                            <input
+                                                id="preview-store-name"
+                                                type="text"
+                                                value={customStoreName}
+                                                maxLength={32}
+                                                onChange={(e) =>
+                                                    setCustomStoreName(
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                placeholder="Contoh: Kopi Nusantara"
+                                                className="w-full bg-transparent text-sm font-medium outline-none placeholder:text-muted-foreground"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    {/* Browser Frame Mockup */}
+                                    <div className="overflow-hidden rounded-xl border border-border bg-background">
+                                        {/* Browser Address Bar */}
+                                        <div className="flex items-center gap-2 border-b border-border bg-muted/60 px-3 py-2.5">
+                                            <div className="flex items-center gap-1.5">
+                                                <span className="size-2.5 rounded-full bg-rose-400/80" />
+                                                <span className="size-2.5 rounded-full bg-amber-400/80" />
+                                                <span className="size-2.5 rounded-full bg-emerald-400/80" />
+                                            </div>
+                                            <div className="mx-auto flex max-w-xs grow items-center justify-center gap-1.5 rounded-md border border-border/80 bg-background px-2.5 py-1 text-xs text-muted-foreground">
+                                                <Lock className="size-3 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                                                <span className="truncate font-medium text-foreground">
+                                                    {previewSlug}
+                                                </span>
+                                                <span className="shrink-0 opacity-70">
+                                                    .toko.id
+                                                </span>
+                                            </div>
+                                            <span className="hidden rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 sm:inline-block dark:text-emerald-300">
+                                                Aktif
+                                            </span>
+                                        </div>
+
+                                        {/* Storefront Preview Body */}
+                                        <div className="p-4">
+                                            <div className="flex items-center justify-between gap-3 border-b border-border/70 pb-3">
+                                                <div className="flex min-w-0 items-center gap-2.5">
+                                                    <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-foreground text-background">
+                                                        <Store className="size-4" />
+                                                    </span>
+                                                    <div className="min-w-0">
+                                                        <p className="truncate text-sm font-semibold">
+                                                            {displayStoreName}
+                                                        </p>
+                                                        <p className="truncate text-xs text-muted-foreground">
+                                                            {
+                                                                activePreset.tagline
+                                                            }
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                                <div className="hidden items-center gap-1.5 rounded-md border border-border px-2.5 py-1 text-xs text-muted-foreground sm:flex">
+                                                    <Search className="size-3" />
+                                                    <span>Cari produk…</span>
+                                                </div>
+                                            </div>
+
+                                            {/* Category Pills */}
+                                            <div className="mt-3 flex flex-wrap gap-1.5">
+                                                {activePreset.categories.map(
+                                                    (cat, idx) => (
+                                                        <span
+                                                            key={cat}
+                                                            className={`rounded-md px-2.5 py-1 text-[11px] font-medium ${
+                                                                idx === 0
+                                                                    ? 'bg-foreground text-background'
+                                                                    : 'border border-border bg-background text-muted-foreground'
+                                                            }`}
+                                                        >
+                                                            {cat}
+                                                        </span>
+                                                    ),
+                                                )}
+                                            </div>
+
+                                            {/* Product Grid */}
+                                            <div className="mt-3 grid grid-cols-3 gap-2.5">
+                                                {activePreset.products.map(
+                                                    (product) => (
+                                                        <div
+                                                            key={product.name}
+                                                            className="overflow-hidden rounded-lg border border-border/80 bg-card"
+                                                        >
+                                                            <div
+                                                                className={`flex aspect-square items-center justify-center bg-gradient-to-br ${product.accent}`}
+                                                            >
+                                                                <Package className="size-6 text-foreground/45" />
+                                                            </div>
+                                                            <div className="p-2">
+                                                                <p className="truncate text-[10px] text-muted-foreground">
+                                                                    {
+                                                                        product.category
+                                                                    }
+                                                                </p>
+                                                                <p className="mt-0.5 truncate text-xs font-medium">
+                                                                    {
+                                                                        product.name
+                                                                    }
+                                                                </p>
+                                                                <p className="mt-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                                                                    {
+                                                                        product.price
+                                                                    }
+                                                                </p>
+                                                                <p className="text-[10px] text-muted-foreground">
+                                                                    {
+                                                                        product.stock
+                                                                    }
+                                                                </p>
+                                                            </div>
+                                                        </div>
+                                                    ),
+                                                )}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                        <div className="relative -mb-px aspect-[335/364] w-full shrink-0 overflow-hidden rounded-t-lg bg-[#fff2f2] lg:mb-0 lg:-ml-px lg:aspect-auto lg:w-[438px] lg:rounded-t-none lg:rounded-r-lg dark:bg-[#1D0002]">
-                            {/* Laravel Logo */}
-                            <svg
-                                className="w-full max-w-none translate-y-0 text-[#F53003] opacity-100 transition-all duration-750 dark:text-[#F61500] starting:opacity-0 motion-safe:starting:translate-y-6"
-                                viewBox="0 0 438 104"
-                                fill="none"
-                                xmlns="http://www.w3.org/2000/svg"
-                            >
-                                <path
-                                    d="M17.2036 -3H0V102.197H49.5189V86.7187H17.2036V-3Z"
-                                    fill="currentColor"
-                                />
-                                <path
-                                    d="M110.256 41.6337C108.061 38.1275 104.945 35.3731 100.905 33.3681C96.8667 31.3647 92.8016 30.3618 88.7131 30.3618C83.4247 30.3618 78.5885 31.3389 74.201 33.2923C69.8111 35.2456 66.0474 37.928 62.9059 41.3333C59.7643 44.7401 57.3198 48.6726 55.5754 53.1293C53.8287 57.589 52.9572 62.274 52.9572 67.1813C52.9572 72.1925 53.8287 76.8995 55.5754 81.3069C57.3191 85.7173 59.7636 89.6241 62.9059 93.0293C66.0474 96.4361 69.8119 99.1155 74.201 101.069C78.5885 103.022 83.4247 103.999 88.7131 103.999C92.8016 103.999 96.8667 102.997 100.905 100.994C104.945 98.9911 108.061 96.2359 110.256 92.7282V102.195H126.563V32.1642H110.256V41.6337ZM108.76 75.7472C107.762 78.4531 106.366 80.8078 104.572 82.8112C102.776 84.8161 100.606 86.4183 98.0637 87.6206C95.5202 88.823 92.7004 89.4238 89.6103 89.4238C86.5178 89.4238 83.7252 88.823 81.2324 87.6206C78.7388 86.4183 76.5949 84.8161 74.7998 82.8112C73.004 80.8078 71.6319 78.4531 70.6856 75.7472C69.7356 73.0421 69.2644 70.1868 69.2644 67.1821C69.2644 64.1758 69.7356 61.3205 70.6856 58.6154C71.6319 55.9102 73.004 53.5571 74.7998 51.5522C76.5949 49.5495 78.738 47.9451 81.2324 46.7427C83.7252 45.5404 86.5178 44.9396 89.6103 44.9396C92.7012 44.9396 95.5202 45.5404 98.0637 46.7427C100.606 47.9451 102.776 49.5487 104.572 51.5522C106.367 53.5571 107.762 55.9102 108.76 58.6154C109.756 61.3205 110.256 64.1758 110.256 67.1821C110.256 70.1868 109.756 73.0421 108.76 75.7472Z"
-                                    fill="currentColor"
-                                />
-                                <path
-                                    d="M242.805 41.6337C240.611 38.1275 237.494 35.3731 233.455 33.3681C229.416 31.3647 225.351 30.3618 221.262 30.3618C215.974 30.3618 211.138 31.3389 206.75 33.2923C202.36 35.2456 198.597 37.928 195.455 41.3333C192.314 44.7401 189.869 48.6726 188.125 53.1293C186.378 57.589 185.507 62.274 185.507 67.1813C185.507 72.1925 186.378 76.8995 188.125 81.3069C189.868 85.7173 192.313 89.6241 195.455 93.0293C198.597 96.4361 202.361 99.1155 206.75 101.069C211.138 103.022 215.974 103.999 221.262 103.999C225.351 103.999 229.416 102.997 233.455 100.994C237.494 98.9911 240.611 96.2359 242.805 92.7282V102.195H259.112V32.1642H242.805V41.6337ZM241.31 75.7472C240.312 78.4531 238.916 80.8078 237.122 82.8112C235.326 84.8161 233.156 86.4183 230.614 87.6206C228.07 88.823 225.251 89.4238 222.16 89.4238C219.068 89.4238 216.275 88.823 213.782 87.6206C211.289 86.4183 209.145 84.8161 207.35 82.8112C205.554 80.8078 204.182 78.4531 203.236 75.7472C202.286 73.0421 201.814 70.1868 201.814 67.1821C201.814 64.1758 202.286 61.3205 203.236 58.6154C204.182 55.9102 205.554 53.5571 207.35 51.5522C209.145 49.5495 211.288 47.9451 213.782 46.7427C216.275 45.5404 219.068 44.9396 222.16 44.9396C225.251 44.9396 228.07 45.5404 230.614 46.7427C233.156 47.9451 235.326 49.5487 237.122 51.5522C238.917 53.5571 240.312 55.9102 241.31 58.6154C242.306 61.3205 242.806 64.1758 242.806 67.1821C242.805 70.1868 242.305 73.0421 241.31 75.7472Z"
-                                    fill="currentColor"
-                                />
-                                <path
-                                    d="M438 -3H421.694V102.197H438V-3Z"
-                                    fill="currentColor"
-                                />
-                                <path
-                                    d="M139.43 102.197H155.735V48.2834H183.712V32.1665H139.43V102.197Z"
-                                    fill="currentColor"
-                                />
-                                <path
-                                    d="M324.49 32.1665L303.995 85.794L283.498 32.1665H266.983L293.748 102.197H314.242L341.006 32.1665H324.49Z"
-                                    fill="currentColor"
-                                />
-                                <path
-                                    d="M376.571 30.3656C356.603 30.3656 340.797 46.8497 340.797 67.1828C340.797 89.6597 356.094 104 378.661 104C391.29 104 399.354 99.1488 409.206 88.5848L398.189 80.0226C398.183 80.031 389.874 90.9895 377.468 90.9895C363.048 90.9895 356.977 79.3111 356.977 73.269H411.075C413.917 50.1328 398.775 30.3656 376.571 30.3656ZM357.02 61.0967C357.145 59.7487 359.023 43.3761 376.442 43.3761C393.861 43.3761 395.978 59.7464 396.099 61.0967H357.02Z"
-                                    fill="currentColor"
-                                />
-                            </svg>
+                    </section>
 
-                            {/* 13 */}
-                            <svg
-                                className="relative -mt-[6.6rem] -ml-8 w-[438px] max-w-none [--stroke-color:#1B1B18] lg:ml-0 dark:[--stroke-color:#FF750F]"
-                                viewBox="0 0 440 392"
-                                fill="none"
-                                xmlns="http://www.w3.org/2000/svg"
-                            >
-                                <g className="text-[#1B1B18] opacity-100 mix-blend-darken transition-all delay-300 duration-750 dark:text-black dark:mix-blend-normal starting:opacity-0">
-                                    <mask
-                                        id="path-1-mask"
-                                        maskUnits="userSpaceOnUse"
-                                        x="-0.328613"
-                                        y="103"
-                                        width="338"
-                                        height="299"
-                                        fill="black"
-                                    >
-                                        <rect
-                                            fill="white"
-                                            x="-0.328613"
-                                            y="103"
-                                            width="338"
-                                            height="299"
-                                        />
-                                        <path d="M234.936 400.8C204.136 400.8 178.936 392.4 159.336 375.6C140.136 358.8 130.536 337 130.536 310.2H200.736C200.736 318.2 203.736 324.8 209.736 330C215.736 335.2 223.736 337.8 233.736 337.8C243.336 337.8 251.136 335 257.136 329.4C263.536 323.8 266.736 316.6 266.736 307.8C266.736 299.8 263.936 293.2 258.336 288C252.736 282.8 245.536 280.2 236.736 280.2H199.536V218.4H236.736C243.536 218.4 249.336 216 254.136 211.2C258.936 206.4 261.336 200.4 261.336 193.2C261.336 184.8 258.736 178.2 253.536 173.4C248.336 168.6 241.736 166.2 233.736 166.2C226.536 166.2 220.336 168.4 215.136 172.8C210.336 177.2 207.936 182.8 207.936 189.6H141.336C141.336 164.8 150.136 144.6 167.736 129C185.336 113 207.936 105 235.536 105C263.136 105 285.536 112.2 302.736 126.6C320.336 141 329.136 160 329.136 183.6C329.136 200.8 324.536 214.8 315.336 225.6C306.136 236 294.336 243.2 279.936 247.2C297.136 252 310.736 260.2 320.736 271.8C331.136 283.4 336.336 298 336.336 315.6C336.336 340.4 326.936 360.8 308.136 376.8C289.336 392.8 264.936 400.8 234.936 400.8Z" />
-                                        <path d="M26.8714 167.6H1.67139V105.2H94.6714V400.2H26.8714V167.6Z" />
-                                    </mask>
-                                    <path
-                                        d="M234.936 400.8C204.136 400.8 178.936 392.4 159.336 375.6C140.136 358.8 130.536 337 130.536 310.2H200.736C200.736 318.2 203.736 324.8 209.736 330C215.736 335.2 223.736 337.8 233.736 337.8C243.336 337.8 251.136 335 257.136 329.4C263.536 323.8 266.736 316.6 266.736 307.8C266.736 299.8 263.936 293.2 258.336 288C252.736 282.8 245.536 280.2 236.736 280.2H199.536V218.4H236.736C243.536 218.4 249.336 216 254.136 211.2C258.936 206.4 261.336 200.4 261.336 193.2C261.336 184.8 258.736 178.2 253.536 173.4C248.336 168.6 241.736 166.2 233.736 166.2C226.536 166.2 220.336 168.4 215.136 172.8C210.336 177.2 207.936 182.8 207.936 189.6H141.336C141.336 164.8 150.136 144.6 167.736 129C185.336 113 207.936 105 235.536 105C263.136 105 285.536 112.2 302.736 126.6C320.336 141 329.136 160 329.136 183.6C329.136 200.8 324.536 214.8 315.336 225.6C306.136 236 294.336 243.2 279.936 247.2C297.136 252 310.736 260.2 320.736 271.8C331.136 283.4 336.336 298 336.336 315.6C336.336 340.4 326.936 360.8 308.136 376.8C289.336 392.8 264.936 400.8 234.936 400.8Z"
-                                        fill="currentColor"
-                                    />
-                                    <path
-                                        d="M26.8714 167.6H1.67139V105.2H94.6714V400.2H26.8714V167.6Z"
-                                        fill="currentColor"
-                                    />
-                                    <path
-                                        d="M234.936 400.8C204.136 400.8 178.936 392.4 159.336 375.6C140.136 358.8 130.536 337 130.536 310.2H200.736C200.736 318.2 203.736 324.8 209.736 330C215.736 335.2 223.736 337.8 233.736 337.8C243.336 337.8 251.136 335 257.136 329.4C263.536 323.8 266.736 316.6 266.736 307.8C266.736 299.8 263.936 293.2 258.336 288C252.736 282.8 245.536 280.2 236.736 280.2H199.536V218.4H236.736C243.536 218.4 249.336 216 254.136 211.2C258.936 206.4 261.336 200.4 261.336 193.2C261.336 184.8 258.736 178.2 253.536 173.4C248.336 168.6 241.736 166.2 233.736 166.2C226.536 166.2 220.336 168.4 215.136 172.8C210.336 177.2 207.936 182.8 207.936 189.6H141.336C141.336 164.8 150.136 144.6 167.736 129C185.336 113 207.936 105 235.536 105C263.136 105 285.536 112.2 302.736 126.6C320.336 141 329.136 160 329.136 183.6C329.136 200.8 324.536 214.8 315.336 225.6C306.136 236 294.336 243.2 279.936 247.2C297.136 252 310.736 260.2 320.736 271.8C331.136 283.4 336.336 298 336.336 315.6C336.336 340.4 326.936 360.8 308.136 376.8C289.336 392.8 264.936 400.8 234.936 400.8Z"
-                                        stroke="var(--stroke-color)"
-                                        strokeWidth="2.4"
-                                        mask="url(#path-1-mask)"
-                                    />
-                                    <path
-                                        d="M26.8714 167.6H1.67139V105.2H94.6714V400.2H26.8714V167.6Z"
-                                        stroke="var(--stroke-color)"
-                                        strokeWidth="2.4"
-                                        mask="url(#path-1-mask)"
-                                    />
-                                </g>
-
-                                <g className="text-[#F3BEC7] opacity-100 transition-all delay-400 duration-750 dark:text-[#4B0600] starting:opacity-0 motion-safe:starting:-translate-x-[26px]">
-                                    <mask
-                                        id="path-2-mask"
-                                        maskUnits="userSpaceOnUse"
-                                        x="25.3357"
-                                        y="103"
-                                        width="338"
-                                        height="299"
-                                        fill="black"
-                                    >
-                                        <rect
-                                            fill="white"
-                                            x="25.3357"
-                                            y="103"
-                                            width="338"
-                                            height="299"
-                                        />
-                                        <path d="M260.6 400.8C229.8 400.8 204.6 392.4 185 375.6C165.8 358.8 156.2 337 156.2 310.2H226.4C226.4 318.2 229.4 324.8 235.4 330C241.4 335.2 249.4 337.8 259.4 337.8C269 337.8 276.8 335 282.8 329.4C289.2 323.8 292.4 316.6 292.4 307.8C292.4 299.8 289.6 293.2 284 288C278.4 282.8 271.2 280.2 262.4 280.2H225.2V218.4H262.4C269.2 218.4 275 216 279.8 211.2C284.6 206.4 287 200.4 287 193.2C287 184.8 284.4 178.2 279.2 173.4C274 168.6 267.4 166.2 259.4 166.2C252.2 166.2 246 168.4 240.8 172.8C236 177.2 233.6 182.8 233.6 189.6H167C167 164.8 175.8 144.6 193.4 129C211 113 233.6 105 261.2 105C288.8 105 311.2 112.2 328.4 126.6C346 141 354.8 160 354.8 183.6C354.8 200.8 350.2 214.8 341 225.6C331.8 236 320 243.2 305.6 247.2C322.8 252 336.4 260.2 346.4 271.8C356.8 283.4 362 298 362 315.6C362 340.4 352.6 360.8 333.8 376.8C315 392.8 290.6 400.8 260.6 400.8Z" />
-                                        <path d="M52.5357 167.6H27.3357V105.2H120.336V400.2H52.5357V167.6Z" />
-                                    </mask>
-                                    <path
-                                        d="M260.6 400.8C229.8 400.8 204.6 392.4 185 375.6C165.8 358.8 156.2 337 156.2 310.2H226.4C226.4 318.2 229.4 324.8 235.4 330C241.4 335.2 249.4 337.8 259.4 337.8C269 337.8 276.8 335 282.8 329.4C289.2 323.8 292.4 316.6 292.4 307.8C292.4 299.8 289.6 293.2 284 288C278.4 282.8 271.2 280.2 262.4 280.2H225.2V218.4H262.4C269.2 218.4 275 216 279.8 211.2C284.6 206.4 287 200.4 287 193.2C287 184.8 284.4 178.2 279.2 173.4C274 168.6 267.4 166.2 259.4 166.2C252.2 166.2 246 168.4 240.8 172.8C236 177.2 233.6 182.8 233.6 189.6H167C167 164.8 175.8 144.6 193.4 129C211 113 233.6 105 261.2 105C288.8 105 311.2 112.2 328.4 126.6C346 141 354.8 160 354.8 183.6C354.8 200.8 350.2 214.8 341 225.6C331.8 236 320 243.2 305.6 247.2C322.8 252 336.4 260.2 346.4 271.8C356.8 283.4 362 298 362 315.6C362 340.4 352.6 360.8 333.8 376.8C315 392.8 290.6 400.8 260.6 400.8Z"
-                                        fill="currentColor"
-                                    />
-                                    <path
-                                        d="M52.5357 167.6H27.3357V105.2H120.336V400.2H52.5357V167.6Z"
-                                        fill="currentColor"
-                                    />
-                                    <path
-                                        d="M260.6 400.8C229.8 400.8 204.6 392.4 185 375.6C165.8 358.8 156.2 337 156.2 310.2H226.4C226.4 318.2 229.4 324.8 235.4 330C241.4 335.2 249.4 337.8 259.4 337.8C269 337.8 276.8 335 282.8 329.4C289.2 323.8 292.4 316.6 292.4 307.8C292.4 299.8 289.6 293.2 284 288C278.4 282.8 271.2 280.2 262.4 280.2H225.2V218.4H262.4C269.2 218.4 275 216 279.8 211.2C284.6 206.4 287 200.4 287 193.2C287 184.8 284.4 178.2 279.2 173.4C274 168.6 267.4 166.2 259.4 166.2C252.2 166.2 246 168.4 240.8 172.8C236 177.2 233.6 182.8 233.6 189.6H167C167 164.8 175.8 144.6 193.4 129C211 113 233.6 105 261.2 105C288.8 105 311.2 112.2 328.4 126.6C346 141 354.8 160 354.8 183.6C354.8 200.8 350.2 214.8 341 225.6C331.8 236 320 243.2 305.6 247.2C322.8 252 336.4 260.2 346.4 271.8C356.8 283.4 362 298 362 315.6C362 340.4 352.6 360.8 333.8 376.8C315 392.8 290.6 400.8 260.6 400.8Z"
-                                        stroke="var(--stroke-color)"
-                                        strokeWidth="2.4"
-                                        mask="url(#path-2-mask)"
-                                    />
-                                    <path
-                                        d="M52.5357 167.6H27.3357V105.2H120.336V400.2H52.5357V167.6Z"
-                                        stroke="var(--stroke-color)"
-                                        strokeWidth="2.4"
-                                        mask="url(#path-2-mask)"
-                                    />
-                                </g>
-
-                                <g className="text-[#F8B803] opacity-100 mix-blend-color transition-all delay-400 duration-750 dark:text-[#391800] dark:mix-blend-hard-light starting:opacity-0 motion-safe:starting:-translate-x-[51px]">
-                                    <mask
-                                        id="path-3-mask"
-                                        maskUnits="userSpaceOnUse"
-                                        x="51"
-                                        y="103"
-                                        width="338"
-                                        height="299"
-                                        fill="black"
-                                    >
-                                        <rect
-                                            fill="white"
-                                            x="51"
-                                            y="103"
-                                            width="338"
-                                            height="299"
-                                        />
-                                        <path d="M286.264 400.8C255.464 400.8 230.264 392.4 210.664 375.6C191.464 358.8 181.864 337 181.864 310.2H252.064C252.064 318.2 255.064 324.8 261.064 330C267.064 335.2 275.064 337.8 285.064 337.8C294.664 337.8 302.464 335 308.464 329.4C314.864 323.8 318.064 316.6 318.064 307.8C318.064 299.8 315.264 293.2 309.664 288C304.064 282.8 296.864 280.2 288.064 280.2H250.864V218.4H288.064C294.864 218.4 300.664 216 305.464 211.2C310.264 206.4 312.664 200.4 312.664 193.2C312.664 184.8 310.064 178.2 304.864 173.4C299.664 168.6 293.064 166.2 285.064 166.2C277.864 166.2 271.664 168.4 266.464 172.8C261.664 177.2 259.264 182.8 259.264 189.6H192.664C192.664 164.8 201.464 144.6 219.064 129C236.664 113 259.264 105 286.864 105C314.464 105 336.864 112.2 354.064 126.6C371.664 141 380.464 160 380.464 183.6C380.464 200.8 375.864 214.8 366.664 225.6C357.464 236 345.664 243.2 331.264 247.2C348.464 252 362.064 260.2 372.064 271.8C382.464 283.4 387.664 298 387.664 315.6C387.664 340.4 378.264 360.8 359.464 376.8C340.664 392.8 316.264 400.8 286.264 400.8Z" />
-                                        <path d="M78.2 167.6H53V105.2H146V400.2H78.2V167.6Z" />
-                                    </mask>
-                                    <path
-                                        d="M286.264 400.8C255.464 400.8 230.264 392.4 210.664 375.6C191.464 358.8 181.864 337 181.864 310.2H252.064C252.064 318.2 255.064 324.8 261.064 330C267.064 335.2 275.064 337.8 285.064 337.8C294.664 337.8 302.464 335 308.464 329.4C314.864 323.8 318.064 316.6 318.064 307.8C318.064 299.8 315.264 293.2 309.664 288C304.064 282.8 296.864 280.2 288.064 280.2H250.864V218.4H288.064C294.864 218.4 300.664 216 305.464 211.2C310.264 206.4 312.664 200.4 312.664 193.2C312.664 184.8 310.064 178.2 304.864 173.4C299.664 168.6 293.064 166.2 285.064 166.2C277.864 166.2 271.664 168.4 266.464 172.8C261.664 177.2 259.264 182.8 259.264 189.6H192.664C192.664 164.8 201.464 144.6 219.064 129C236.664 113 259.264 105 286.864 105C314.464 105 336.864 112.2 354.064 126.6C371.664 141 380.464 160 380.464 183.6C380.464 200.8 375.864 214.8 366.664 225.6C357.464 236 345.664 243.2 331.264 247.2C348.464 252 362.064 260.2 372.064 271.8C382.464 283.4 387.664 298 387.664 315.6C387.664 340.4 378.264 360.8 359.464 376.8C340.664 392.8 316.264 400.8 286.264 400.8Z"
-                                        fill="currentColor"
-                                    />
-                                    <path
-                                        d="M78.2 167.6H53V105.2H146V400.2H78.2V167.6Z"
-                                        fill="currentColor"
-                                    />
-                                    <path
-                                        d="M286.264 400.8C255.464 400.8 230.264 392.4 210.664 375.6C191.464 358.8 181.864 337 181.864 310.2H252.064C252.064 318.2 255.064 324.8 261.064 330C267.064 335.2 275.064 337.8 285.064 337.8C294.664 337.8 302.464 335 308.464 329.4C314.864 323.8 318.064 316.6 318.064 307.8C318.064 299.8 315.264 293.2 309.664 288C304.064 282.8 296.864 280.2 288.064 280.2H250.864V218.4H288.064C294.864 218.4 300.664 216 305.464 211.2C310.264 206.4 312.664 200.4 312.664 193.2C312.664 184.8 310.064 178.2 304.864 173.4C299.664 168.6 293.064 166.2 285.064 166.2C277.864 166.2 271.664 168.4 266.464 172.8C261.664 177.2 259.264 182.8 259.264 189.6H192.664C192.664 164.8 201.464 144.6 219.064 129C236.664 113 259.264 105 286.864 105C314.464 105 336.864 112.2 354.064 126.6C371.664 141 380.464 160 380.464 183.6C380.464 200.8 375.864 214.8 366.664 225.6C357.464 236 345.664 243.2 331.264 247.2C348.464 252 362.064 260.2 372.064 271.8C382.464 283.4 387.664 298 387.664 315.6C387.664 340.4 378.264 360.8 359.464 376.8C340.664 392.8 316.264 400.8 286.264 400.8Z"
-                                        stroke="var(--stroke-color)"
-                                        strokeWidth="2.4"
-                                        mask="url(#path-3-mask)"
-                                    />
-                                    <path
-                                        d="M78.2 167.6H53V105.2H146V400.2H78.2V167.6Z"
-                                        stroke="var(--stroke-color)"
-                                        strokeWidth="2.4"
-                                        mask="url(#path-3-mask)"
-                                    />
-                                </g>
-
-                                <g className="text-[#F3BEC7] opacity-100 mix-blend-multiply transition-all delay-400 duration-750 dark:text-[#733000] dark:mix-blend-normal starting:opacity-0 motion-safe:starting:-translate-x-[78px]">
-                                    <mask
-                                        id="path-4-mask"
-                                        maskUnits="userSpaceOnUse"
-                                        x="76.6643"
-                                        y="103"
-                                        width="338"
-                                        height="299"
-                                        fill="black"
-                                    >
-                                        <rect
-                                            fill="white"
-                                            x="76.6643"
-                                            y="103"
-                                            width="338"
-                                            height="299"
-                                        />
-                                        <path d="M311.929 400.8C281.129 400.8 255.929 392.4 236.329 375.6C217.129 358.8 207.529 337 207.529 310.2H277.729C277.729 318.2 280.729 324.8 286.729 330C292.729 335.2 300.729 337.8 310.729 337.8C320.329 337.8 328.129 335 334.129 329.4C340.529 323.8 343.729 316.6 343.729 307.8C343.729 299.8 340.929 293.2 335.329 288C329.729 282.8 322.529 280.2 313.729 280.2H276.529V218.4H313.729C320.529 218.4 326.329 216 331.129 211.2C335.929 206.4 338.329 200.4 338.329 193.2C338.329 184.8 335.729 178.2 330.529 173.4C325.329 168.6 318.729 166.2 310.729 166.2C303.529 166.2 297.329 168.4 292.129 172.8C287.329 177.2 284.929 182.8 284.929 189.6H218.329C218.329 164.8 227.129 144.6 244.729 129C262.329 113 284.929 105 312.529 105C340.129 105 362.529 112.2 379.729 126.6C397.329 141 406.129 160 406.129 183.6C406.129 200.8 401.529 214.8 392.329 225.6C383.129 236 371.329 243.2 356.929 247.2C374.129 252 387.729 260.2 397.729 271.8C408.129 283.4 413.329 298 413.329 315.6C413.329 340.4 403.929 360.8 385.129 376.8C366.329 392.8 341.929 400.8 311.929 400.8Z" />
-                                        <path d="M103.864 167.6H78.6643V105.2H171.664V400.2H103.864V167.6Z" />
-                                    </mask>
-                                    <path
-                                        d="M311.929 400.8C281.129 400.8 255.929 392.4 236.329 375.6C217.129 358.8 207.529 337 207.529 310.2H277.729C277.729 318.2 280.729 324.8 286.729 330C292.729 335.2 300.729 337.8 310.729 337.8C320.329 337.8 328.129 335 334.129 329.4C340.529 323.8 343.729 316.6 343.729 307.8C343.729 299.8 340.929 293.2 335.329 288C329.729 282.8 322.529 280.2 313.729 280.2H276.529V218.4H313.729C320.529 218.4 326.329 216 331.129 211.2C335.929 206.4 338.329 200.4 338.329 193.2C338.329 184.8 335.729 178.2 330.529 173.4C325.329 168.6 318.729 166.2 310.729 166.2C303.529 166.2 297.329 168.4 292.129 172.8C287.329 177.2 284.929 182.8 284.929 189.6H218.329C218.329 164.8 227.129 144.6 244.729 129C262.329 113 284.929 105 312.529 105C340.129 105 362.529 112.2 379.729 126.6C397.329 141 406.129 160 406.129 183.6C406.129 200.8 401.529 214.8 392.329 225.6C383.129 236 371.329 243.2 356.929 247.2C374.129 252 387.729 260.2 397.729 271.8C408.129 283.4 413.329 298 413.329 315.6C413.329 340.4 403.929 360.8 385.129 376.8C366.329 392.8 341.929 400.8 311.929 400.8Z"
-                                        fill="currentColor"
-                                    />
-                                    <path
-                                        d="M103.864 167.6H78.6643V105.2H171.664V400.2H103.864V167.6Z"
-                                        fill="currentColor"
-                                    />
-                                    <path
-                                        d="M311.929 400.8C281.129 400.8 255.929 392.4 236.329 375.6C217.129 358.8 207.529 337 207.529 310.2H277.729C277.729 318.2 280.729 324.8 286.729 330C292.729 335.2 300.729 337.8 310.729 337.8C320.329 337.8 328.129 335 334.129 329.4C340.529 323.8 343.729 316.6 343.729 307.8C343.729 299.8 340.929 293.2 335.329 288C329.729 282.8 322.529 280.2 313.729 280.2H276.529V218.4H313.729C320.529 218.4 326.329 216 331.129 211.2C335.929 206.4 338.329 200.4 338.329 193.2C338.329 184.8 335.729 178.2 330.529 173.4C325.329 168.6 318.729 166.2 310.729 166.2C303.529 166.2 297.329 168.4 292.129 172.8C287.329 177.2 284.929 182.8 284.929 189.6H218.329C218.329 164.8 227.129 144.6 244.729 129C262.329 113 284.929 105 312.529 105C340.129 105 362.529 112.2 379.729 126.6C397.329 141 406.129 160 406.129 183.6C406.129 200.8 401.529 214.8 392.329 225.6C383.129 236 371.329 243.2 356.929 247.2C374.129 252 387.729 260.2 397.729 271.8C408.129 283.4 413.329 298 413.329 315.6C413.329 340.4 403.929 360.8 385.129 376.8C366.329 392.8 341.929 400.8 311.929 400.8Z"
-                                        stroke="var(--stroke-color)"
-                                        strokeWidth="2.4"
-                                        mask="url(#path-4-mask)"
-                                    />
-                                    <path
-                                        d="M103.864 167.6H78.6643V105.2H171.664V400.2H103.864V167.6Z"
-                                        stroke="var(--stroke-color)"
-                                        strokeWidth="2.4"
-                                        mask="url(#path-4-mask)"
-                                    />
-                                </g>
-
-                                <g className="text-[#F3BEC7] opacity-100 mix-blend-hard-light transition-all delay-400 duration-750 dark:text-[#4B0600] starting:opacity-0 motion-safe:starting:-translate-x-[102px]">
-                                    <mask
-                                        id="path-5-mask"
-                                        maskUnits="userSpaceOnUse"
-                                        x="102.329"
-                                        y="103"
-                                        width="338"
-                                        height="299"
-                                        fill="black"
-                                    >
-                                        <rect
-                                            fill="white"
-                                            x="102.329"
-                                            y="103"
-                                            width="338"
-                                            height="299"
-                                        />
-                                        <path d="M337.593 400.8C306.793 400.8 281.593 392.4 261.993 375.6C242.793 358.8 233.193 337 233.193 310.2H303.393C303.393 318.2 306.393 324.8 312.393 330C318.393 335.2 326.393 337.8 336.393 337.8C345.993 337.8 353.793 335 359.793 329.4C366.193 323.8 369.393 316.6 369.393 307.8C369.393 299.8 366.593 293.2 360.993 288C355.393 282.8 348.193 280.2 339.393 280.2H302.193V218.4H339.393C346.193 218.4 351.993 216 356.793 211.2C361.593 206.4 363.993 200.4 363.993 193.2C363.993 184.8 361.393 178.2 356.193 173.4C350.993 168.6 344.393 166.2 336.393 166.2C329.193 166.2 322.993 168.4 317.793 172.8C312.993 177.2 310.593 182.8 310.593 189.6H243.993C243.993 164.8 252.793 144.6 270.393 129C287.993 113 310.593 105 338.193 105C365.793 105 388.193 112.2 405.393 126.6C422.993 141 431.793 160 431.793 183.6C431.793 200.8 427.193 214.8 417.993 225.6C408.793 236 396.993 243.2 382.593 247.2C399.793 252 413.393 260.2 423.393 271.8C433.793 283.4 438.993 298 438.993 315.6C438.993 340.4 429.593 360.8 410.793 376.8C391.993 392.8 367.593 400.8 337.593 400.8Z" />
-                                        <path d="M129.529 167.6H104.329V105.2H197.329V400.2H129.529V167.6Z" />
-                                    </mask>
-                                    <path
-                                        d="M337.593 400.8C306.793 400.8 281.593 392.4 261.993 375.6C242.793 358.8 233.193 337 233.193 310.2H303.393C303.393 318.2 306.393 324.8 312.393 330C318.393 335.2 326.393 337.8 336.393 337.8C345.993 337.8 353.793 335 359.793 329.4C366.193 323.8 369.393 316.6 369.393 307.8C369.393 299.8 366.593 293.2 360.993 288C355.393 282.8 348.193 280.2 339.393 280.2H302.193V218.4H339.393C346.193 218.4 351.993 216 356.793 211.2C361.593 206.4 363.993 200.4 363.993 193.2C363.993 184.8 361.393 178.2 356.193 173.4C350.993 168.6 344.393 166.2 336.393 166.2C329.193 166.2 322.993 168.4 317.793 172.8C312.993 177.2 310.593 182.8 310.593 189.6H243.993C243.993 164.8 252.793 144.6 270.393 129C287.993 113 310.593 105 338.193 105C365.793 105 388.193 112.2 405.393 126.6C422.993 141 431.793 160 431.793 183.6C431.793 200.8 427.193 214.8 417.993 225.6C408.793 236 396.993 243.2 382.593 247.2C399.793 252 413.393 260.2 423.393 271.8C433.793 283.4 438.993 298 438.993 315.6C438.993 340.4 429.593 360.8 410.793 376.8C391.993 392.8 367.593 400.8 337.593 400.8Z"
-                                        fill="currentColor"
-                                    />
-                                    <path
-                                        d="M129.529 167.6H104.329V105.2H197.329V400.2H129.529V167.6Z"
-                                        fill="currentColor"
-                                    />
-                                    <path
-                                        d="M337.593 400.8C306.793 400.8 281.593 392.4 261.993 375.6C242.793 358.8 233.193 337 233.193 310.2H303.393C303.393 318.2 306.393 324.8 312.393 330C318.393 335.2 326.393 337.8 336.393 337.8C345.993 337.8 353.793 335 359.793 329.4C366.193 323.8 369.393 316.6 369.393 307.8C369.393 299.8 366.593 293.2 360.993 288C355.393 282.8 348.193 280.2 339.393 280.2H302.193V218.4H339.393C346.193 218.4 351.993 216 356.793 211.2C361.593 206.4 363.993 200.4 363.993 193.2C363.993 184.8 361.393 178.2 356.193 173.4C350.993 168.6 344.393 166.2 336.393 166.2C329.193 166.2 322.993 168.4 317.793 172.8C312.993 177.2 310.593 182.8 310.593 189.6H243.993C243.993 164.8 252.793 144.6 270.393 129C287.993 113 310.593 105 338.193 105C365.793 105 388.193 112.2 405.393 126.6C422.993 141 431.793 160 431.793 183.6C431.793 200.8 427.193 214.8 417.993 225.6C408.793 236 396.993 243.2 382.593 247.2C399.793 252 413.393 260.2 423.393 271.8C433.793 283.4 438.993 298 438.993 315.6C438.993 340.4 429.593 360.8 410.793 376.8C391.993 392.8 367.593 400.8 337.593 400.8Z"
-                                        stroke="var(--stroke-color)"
-                                        strokeWidth="2.4"
-                                        mask="url(#path-5-mask)"
-                                    />
-                                    <path
-                                        d="M129.529 167.6H104.329V105.2H197.329V400.2H129.529V167.6Z"
-                                        stroke="var(--stroke-color)"
-                                        strokeWidth="2.4"
-                                        mask="url(#path-5-mask)"
-                                    />
-                                </g>
-                            </svg>
-                            <div className="absolute inset-0 rounded-t-lg shadow-[inset_0px_0px_0px_1px_rgba(26,26,0,0.16)] lg:rounded-t-none lg:rounded-r-lg dark:shadow-[inset_0px_0px_0px_1px_#fffaed2d]"></div>
+                    {/* Value Highlights Strip */}
+                    <section className="border-b border-border/60 bg-muted/30">
+                        <div className="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-4 py-10 sm:px-6 lg:grid-cols-4 lg:px-8">
+                            <div className="flex flex-col gap-1">
+                                <span className="text-2xl font-bold tracking-tight sm:text-3xl">
+                                    &lt; 2 Menit
+                                </span>
+                                <span className="text-sm text-muted-foreground">
+                                    Dari pendaftaran sampai etalase siap
+                                    dibagikan
+                                </span>
+                            </div>
+                            <div className="flex flex-col gap-1">
+                                <span className="text-2xl font-bold tracking-tight sm:text-3xl">
+                                    Multi-Toko
+                                </span>
+                                <span className="text-sm text-muted-foreground">
+                                    Kelola banyak brand & cabang dalam satu akun
+                                </span>
+                            </div>
+                            <div className="flex flex-col gap-1">
+                                <span className="text-2xl font-bold tracking-tight sm:text-3xl">
+                                    100% Terisolasi
+                                </span>
+                                <span className="text-sm text-muted-foreground">
+                                    Subdomain dan data katalog terpisah tiap
+                                    toko
+                                </span>
+                            </div>
+                            <div className="flex flex-col gap-1">
+                                <span className="text-2xl font-bold tracking-tight sm:text-3xl">
+                                    2FA & Passkey
+                                </span>
+                                <span className="text-sm text-muted-foreground">
+                                    Standar keamanan modern plus login Google
+                                </span>
+                            </div>
                         </div>
-                    </main>
-                </div>
-                <div className="hidden h-14.5 lg:block"></div>
+                    </section>
+
+                    {/* Features Section */}
+                    <section id="fitur" className="scroll-mt-20 py-20 sm:py-24">
+                        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+                            <div className="mx-auto flex max-w-2xl flex-col items-center gap-3 text-center">
+                                <Badge variant="outline" className="px-3 py-1">
+                                    Fitur Lengkap
+                                </Badge>
+                                <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+                                    Semua yang Anda Butuhkan untuk Berjualan
+                                    Online
+                                </h2>
+                                <p className="text-base text-muted-foreground">
+                                    Dirancang agar pemilik bisnis bisa langsung
+                                    fokus pada produk dan pelanggan, tanpa
+                                    terbebani urusan teknis.
+                                </p>
+                            </div>
+
+                            <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                                {FEATURES.map((feature) => {
+                                    const Icon = feature.icon;
+                                    return (
+                                        <div
+                                            key={feature.title}
+                                            className="group flex flex-col gap-4 rounded-2xl border border-border bg-card p-6 transition-all hover:border-emerald-500/40 hover:shadow-md"
+                                        >
+                                            <span className="flex size-11 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-700 transition-colors group-hover:bg-emerald-600 group-hover:text-white dark:text-emerald-400">
+                                                <Icon className="size-5" />
+                                            </span>
+                                            <div className="flex flex-col gap-2">
+                                                <h3 className="text-lg font-semibold tracking-tight">
+                                                    {feature.title}
+                                                </h3>
+                                                <p className="text-sm leading-relaxed text-muted-foreground">
+                                                    {feature.description}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* How It Works Section */}
+                    <section
+                        id="cara-kerja"
+                        className="scroll-mt-20 border-y border-border/60 bg-muted/30 py-20 sm:py-24"
+                    >
+                        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+                            <div className="mx-auto flex max-w-2xl flex-col items-center gap-3 text-center">
+                                <Badge variant="outline" className="px-3 py-1">
+                                    Cara Kerja
+                                </Badge>
+                                <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+                                    Tiga Langkah Mudah Menuju Toko Online
+                                    Pertama Anda
+                                </h2>
+                                <p className="text-base text-muted-foreground">
+                                    Tanpa instalasi rumit. Ikuti alur singkat
+                                    ini dan etalase Anda langsung online.
+                                </p>
+                            </div>
+
+                            <div className="mt-14 grid gap-6 md:grid-cols-3">
+                                {STEPS.map((step) => (
+                                    <div
+                                        key={step.number}
+                                        className="relative flex flex-col gap-4 rounded-2xl border border-border bg-card p-6"
+                                    >
+                                        <span className="inline-flex w-fit items-center rounded-lg bg-emerald-500/10 px-3 py-1 text-sm font-bold text-emerald-700 dark:text-emerald-400">
+                                            Langkah {step.number}
+                                        </span>
+                                        <h3 className="text-xl font-semibold tracking-tight">
+                                            {step.title}
+                                        </h3>
+                                        <p className="text-sm leading-relaxed text-muted-foreground">
+                                            {step.description}
+                                        </p>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Audience & Dashboard Spotlight */}
+                    <section
+                        id="keunggulan"
+                        className="scroll-mt-20 py-20 sm:py-24"
+                    >
+                        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+                            <div className="flex flex-col gap-6 lg:col-span-6">
+                                <Badge variant="outline" className="px-3 py-1">
+                                    Cocok untuk Berbagai Skala Bisnis
+                                </Badge>
+                                <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+                                    Satu Dashboard Terpadu, Kendali Penuh atas
+                                    Seluruh Toko Anda
+                                </h2>
+                                <p className="text-base leading-relaxed text-muted-foreground">
+                                    Pantau jumlah produk aktif, kategori, dan
+                                    akses langsung ke setiap etalase publik
+                                    hanya dengan satu klik.
+                                </p>
+
+                                <div className="grid gap-4 sm:grid-cols-2">
+                                    {USE_CASES.map((item) => (
+                                        <div
+                                            key={item.title}
+                                            className="flex flex-col gap-1.5 rounded-xl border border-border/80 bg-card p-4"
+                                        >
+                                            <div className="flex items-center gap-2">
+                                                <Check className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                                                <h3 className="text-sm font-semibold">
+                                                    {item.title}
+                                                </h3>
+                                            </div>
+                                            <p className="text-xs leading-relaxed text-muted-foreground">
+                                                {item.description}
+                                            </p>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+
+                            {/* Dashboard Preview Card */}
+                            <div className="lg:col-span-6">
+                                <div className="rounded-2xl border border-border bg-card p-5 shadow-lg shadow-black/5 dark:shadow-black/30">
+                                    <div className="flex items-center justify-between gap-3 border-b border-border pb-4">
+                                        <div>
+                                            <p className="text-sm font-semibold">
+                                                Dashboard Merchant
+                                            </p>
+                                            <p className="text-xs text-muted-foreground">
+                                                Kelola toko, kategori, dan
+                                                produk dari satu tempat
+                                            </p>
+                                        </div>
+                                        <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-medium text-white">
+                                            <Zap className="size-3.5" />
+                                            Multi-Toko Aktif
+                                        </span>
+                                    </div>
+
+                                    <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                                        {[
+                                            {
+                                                name: 'Kopi Nusantara',
+                                                domain: 'kopi-nusantara.toko.id',
+                                                products: 28,
+                                                active: 26,
+                                                categories: 5,
+                                            },
+                                            {
+                                                name: 'Batik Kirana',
+                                                domain: 'batik-kirana.toko.id',
+                                                products: 44,
+                                                active: 40,
+                                                categories: 6,
+                                            },
+                                        ].map((store) => (
+                                            <div
+                                                key={store.name}
+                                                className="flex flex-col gap-3 rounded-xl border border-border/80 bg-background p-4"
+                                            >
+                                                <div className="flex items-start justify-between gap-2">
+                                                    <div className="min-w-0">
+                                                        <p className="truncate text-sm font-semibold">
+                                                            {store.name}
+                                                        </p>
+                                                        <p className="truncate text-xs text-muted-foreground">
+                                                            {store.domain}
+                                                        </p>
+                                                    </div>
+                                                    <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
+                                                        Aktif
+                                                    </span>
+                                                </div>
+
+                                                <dl className="grid grid-cols-3 gap-1.5 text-center">
+                                                    <div className="rounded-lg bg-muted/60 px-2 py-2">
+                                                        <dt className="text-[10px] text-muted-foreground">
+                                                            Produk
+                                                        </dt>
+                                                        <dd className="text-sm font-semibold">
+                                                            {store.products}
+                                                        </dd>
+                                                    </div>
+                                                    <div className="rounded-lg bg-muted/60 px-2 py-2">
+                                                        <dt className="text-[10px] text-muted-foreground">
+                                                            Aktif
+                                                        </dt>
+                                                        <dd className="text-sm font-semibold">
+                                                            {store.active}
+                                                        </dd>
+                                                    </div>
+                                                    <div className="rounded-lg bg-muted/60 px-2 py-2">
+                                                        <dt className="text-[10px] text-muted-foreground">
+                                                            Kategori
+                                                        </dt>
+                                                        <dd className="text-sm font-semibold">
+                                                            {store.categories}
+                                                        </dd>
+                                                    </div>
+                                                </dl>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* FAQ Section */}
+                    <section
+                        id="faq"
+                        className="scroll-mt-20 border-t border-border/60 bg-muted/30 py-20 sm:py-24"
+                    >
+                        <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+                            <div className="flex flex-col items-center gap-3 text-center">
+                                <Badge variant="outline" className="px-3 py-1">
+                                    Pertanyaan Umum
+                                </Badge>
+                                <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+                                    Masih Ada Pertanyaan?
+                                </h2>
+                                <p className="text-base text-muted-foreground">
+                                    Berikut jawaban singkat atas hal-hal yang
+                                    paling sering ditanyakan calon pengguna.
+                                </p>
+                            </div>
+
+                            <div className="mt-12 flex flex-col gap-3">
+                                {FAQS.map((faq, index) => {
+                                    const isOpen = openFaqIndex === index;
+                                    return (
+                                        <div
+                                            key={faq.question}
+                                            className="overflow-hidden rounded-xl border border-border bg-card"
+                                        >
+                                            <button
+                                                type="button"
+                                                aria-expanded={isOpen}
+                                                onClick={() =>
+                                                    setOpenFaqIndex(
+                                                        isOpen ? null : index,
+                                                    )
+                                                }
+                                                className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-semibold transition-colors hover:bg-muted/40 sm:text-base"
+                                            >
+                                                <span>{faq.question}</span>
+                                                <ChevronDown
+                                                    className={`size-4 shrink-0 text-muted-foreground transition-transform duration-200 ${
+                                                        isOpen
+                                                            ? 'rotate-180'
+                                                            : ''
+                                                    }`}
+                                                />
+                                            </button>
+                                            {isOpen && (
+                                                <div className="border-t border-border/60 px-5 py-4 text-sm leading-relaxed text-muted-foreground">
+                                                    {faq.answer}
+                                                </div>
+                                            )}
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Final Conversion CTA */}
+                    <section className="py-20 sm:py-24">
+                        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+                            <div className="relative overflow-hidden rounded-3xl border border-emerald-500/20 bg-zinc-950 px-6 py-14 text-center text-white shadow-xl sm:px-12 sm:py-16 dark:border-emerald-500/30 dark:bg-zinc-900">
+                                <div
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(16,185,129,0.28),transparent_55%)]"
+                                />
+                                <div className="relative mx-auto flex max-w-2xl flex-col items-center gap-5">
+                                    <h2 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
+                                        Siap Membawa Bisnis Anda ke Level
+                                        Berikutnya?
+                                    </h2>
+                                    <p className="text-base text-zinc-300">
+                                        Buat toko online profesional dengan
+                                        subdomain pilihan Anda hari ini. Cepat
+                                        disiapkan, mudah dikelola, dan siap
+                                        menyambut pelanggan baru.
+                                    </p>
+                                    <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
+                                        {auth.user ? (
+                                            <Button
+                                                asChild
+                                                size="lg"
+                                                className="h-11 bg-emerald-500 px-6 text-zinc-950 hover:bg-emerald-400"
+                                            >
+                                                <Link
+                                                    href={dashboard()}
+                                                    prefetch
+                                                >
+                                                    Buka Dashboard
+                                                    <ArrowRight className="size-4" />
+                                                </Link>
+                                            </Button>
+                                        ) : (
+                                            <>
+                                                <Button
+                                                    asChild
+                                                    size="lg"
+                                                    className="h-11 bg-emerald-500 px-6 font-semibold text-zinc-950 hover:bg-emerald-400"
+                                                >
+                                                    <Link
+                                                        href={register()}
+                                                        prefetch
+                                                    >
+                                                        Buat Toko Gratis
+                                                        Sekarang
+                                                        <ArrowRight className="size-4" />
+                                                    </Link>
+                                                </Button>
+                                                <Button
+                                                    asChild
+                                                    size="lg"
+                                                    variant="outline"
+                                                    className="h-11 border-white/20 bg-transparent px-6 text-white hover:bg-white/10 hover:text-white"
+                                                >
+                                                    <Link
+                                                        href={login()}
+                                                        prefetch
+                                                    >
+                                                        Masuk ke Akun
+                                                    </Link>
+                                                </Button>
+                                            </>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </main>
+
+                {/* Footer */}
+                <footer className="border-t border-border bg-background">
+                    <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 px-4 py-10 sm:flex-row sm:px-6 lg:px-8">
+                        <div className="flex items-center gap-2.5">
+                            <span className="flex size-8 items-center justify-center rounded-lg bg-emerald-600 text-white">
+                                <AppLogoIcon className="size-4 fill-current" />
+                            </span>
+                            <div className="flex flex-col">
+                                <span className="text-sm font-semibold">
+                                    {brandName}
+                                </span>
+                                <span className="text-xs text-muted-foreground">
+                                    Platform Toko Online Multi-Tenant
+                                </span>
+                            </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center justify-center gap-6 text-sm text-muted-foreground">
+                            <a href="#fitur" className="hover:text-foreground">
+                                Fitur
+                            </a>
+                            <a
+                                href="#cara-kerja"
+                                className="hover:text-foreground"
+                            >
+                                Cara Kerja
+                            </a>
+                            <a
+                                href="#keunggulan"
+                                className="hover:text-foreground"
+                            >
+                                Keunggulan
+                            </a>
+                            <a href="#faq" className="hover:text-foreground">
+                                FAQ
+                            </a>
+                        </div>
+
+                        <p className="text-xs text-muted-foreground">
+                            © {new Date().getFullYear()} {brandName}. Semua hak
+                            dilindungi.
+                        </p>
+                    </div>
+                </footer>
             </div>
         </>
     );
