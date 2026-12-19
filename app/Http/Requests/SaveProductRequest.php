@@ -29,6 +29,7 @@ class SaveProductRequest extends FormRequest
             'description' => ['nullable', 'string', 'max:5000'],
             'price' => ['required', 'integer', 'min:0'],
             'stock' => ['required', 'integer', 'min:0'],
+            'weight_grams' => ['sometimes', 'integer', 'min:1', 'max:1000000'],
             'category_id' => [
                 'nullable',
                 'integer',
@@ -53,6 +54,9 @@ class SaveProductRequest extends FormRequest
     {
         return [
             'image.uploaded' => 'Foto gagal diunggah. Pastikan ukuran file maksimal 5MB.',
+            'weight_grams.min' => 'Berat produk minimal 1 gram.',
+            'weight_grams.max' => 'Berat produk terlalu besar.',
+            'weight_grams.integer' => 'Berat produk harus berupa angka bulat (gram).',
             'image.file' => 'Foto harus berupa file gambar.',
             'image.image' => 'Foto harus berupa gambar JPG, PNG, atau WEBP.',
             'image.mimes' => 'Format foto harus JPG, PNG, atau WEBP.',

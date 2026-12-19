@@ -1,9 +1,10 @@
 import { Head, Link } from '@inertiajs/react';
-import { ExternalLink, LayoutGrid, Package, Pencil, Tags } from 'lucide-react';
+import { ExternalLink, LayoutGrid, Package, Pencil, ShoppingBag, Tags } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { formatRupiah } from '@/lib/format';
 import { dashboard } from '@/routes';
 import { index as categoriesIndex } from '@/routes/categories';
+import { index as ordersIndex } from '@/routes/orders';
 import { index as productsIndex } from '@/routes/products';
 import { edit as editStore } from '@/routes/stores';
 import type { Product, Store } from '@/types';
@@ -12,12 +13,22 @@ export default function ShowStore({
     store,
     recentProducts,
 }: {
-    store: Store & { products_count: number; categories_count: number };
+    store: Store & {
+        products_count: number;
+        categories_count: number;
+        orders_count: number;
+        new_orders_count: number;
+    };
     recentProducts: Product[];
 }) {
     const stats = [
         { label: 'Total Produk', value: store.products_count, icon: Package },
         { label: 'Kategori', value: store.categories_count, icon: Tags },
+        {
+            label: (store.new_orders_count ?? 0) > 0 ? `Pesanan Baru (${store.new_orders_count})` : 'Total Pesanan',
+            value: store.orders_count ?? 0,
+            icon: ShoppingBag,
+        },
     ];
 
     return (
@@ -54,7 +65,7 @@ export default function ShowStore({
                     </div>
                 </div>
 
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-4 sm:grid-cols-3">
                     {stats.map((stat) => (
                         <div
                             key={stat.label}
@@ -69,7 +80,7 @@ export default function ShowStore({
                     ))}
                 </div>
 
-                <div className="grid gap-4 md:grid-cols-2">
+                <div className="grid gap-4 md:grid-cols-3">
                     <Link
                         href={productsIndex(store)}
                         className="group rounded-xl border border-sidebar-border/70 p-5 transition-colors hover:bg-muted/50 dark:border-sidebar-border"
@@ -88,6 +99,16 @@ export default function ShowStore({
                         <h2 className="font-medium group-hover:underline">Kategori</h2>
                         <p className="text-sm text-muted-foreground">
                             Kelompokkan produk agar mudah dicari pembeli.
+                        </p>
+                    </Link>
+                    <Link
+                        href={ordersIndex(store)}
+                        className="group rounded-xl border border-sidebar-border/70 p-5 transition-colors hover:bg-muted/50 dark:border-sidebar-border"
+                    >
+                        <ShoppingBag className="mb-3 size-6" />
+                        <h2 className="font-medium group-hover:underline">Pesanan</h2>
+                        <p className="text-sm text-muted-foreground">
+                            Lihat pesanan masuk, bukti transfer, dan perbarui status pengiriman.
                         </p>
                     </Link>
                 </div>

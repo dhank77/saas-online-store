@@ -265,7 +265,11 @@ function toSubdomainSlug(value: string): string {
     return cleaned || 'toko-anda';
 }
 
-export default function Welcome() {
+export default function Welcome({
+    centralDomain = 'toko.id',
+}: {
+    centralDomain?: string;
+}) {
     const { auth, name } = usePage().props;
     const { resolvedAppearance, updateAppearance } = useAppearance();
     const brandName = name || 'TokoOnline';
@@ -284,7 +288,13 @@ export default function Welcome() {
     const activeStore = DEMO_STORES[selectedStoreIndex];
     const displayStoreName = customStoreName.trim() || activeStore.name;
     const previewSlug = toSubdomainSlug(displayStoreName);
-    const previewUrl = `https://${previewSlug}.toko.id`;
+    const previewUrl = `https://${previewSlug}.${centralDomain}`;
+    const claimRegisterRoute = register({
+        query: {
+            store_name: displayStoreName,
+            store_slug: previewSlug,
+        },
+    });
 
     const filteredProducts = activeStore.products.filter((product) => {
         const matchesCategory =
@@ -584,7 +594,7 @@ export default function Welcome() {
                                                 href={
                                                     auth.user
                                                         ? dashboard()
-                                                        : register()
+                                                        : claimRegisterRoute
                                                 }
                                                 prefetch
                                             >
@@ -639,7 +649,7 @@ export default function Welcome() {
                                         <strong className="font-bold underline decoration-[#FDE047]/70 underline-offset-2">
                                             {previewSlug}
                                         </strong>
-                                        .toko.id
+                                        .{centralDomain}
                                     </span>
                                     <span className="hidden rounded bg-[#FFF9EE]/15 px-2 py-0.5 text-[10px] font-bold tracking-wide uppercase sm:inline-block">
                                         Etalase Aktif
@@ -764,7 +774,7 @@ export default function Welcome() {
                                                 href={
                                                     auth.user
                                                         ? dashboard()
-                                                        : register()
+                                                        : claimRegisterRoute
                                                 }
                                                 prefetch
                                             >

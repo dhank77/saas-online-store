@@ -3,13 +3,17 @@
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GoogleAuthController;
+use App\Http\Controllers\OrderController;
+use App\Http\Controllers\OrderProofController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductMediaController;
 use App\Http\Controllers\ProductStockController;
 use App\Http\Controllers\StoreController;
 use App\Http\Controllers\SubdomainAvailabilityController;
 use App\Http\Middleware\InitializeTenancyFromStore;
+use App\Services\StoreProvisioner;
 use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
 
 /*
 |--------------------------------------------------------------------------
@@ -25,7 +29,9 @@ use Illuminate\Support\Facades\Route;
 
 foreach (config('tenancy.identification.central_domains') as $domain) {
     Route::domain($domain)->group(function () {
-        Route::inertia('/', 'welcome')->name('home');
+        Route::get('/', fn () => Inertia::render('welcome', [
+            'centralDomain' => StoreProvisioner::centralDomain(),
+        ]))->name('home');
 
         // Public storefront lives on tenant subdomains (routes/tenant.php).
 
@@ -59,6 +65,15 @@ foreach (config('tenancy.identification.central_domains') as $domain) {
                 Route::get('stores/{store}/products/media/{filename}', [ProductMediaController::class, 'manage'])
                     ->where('filename', '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.jpg')
                     ->name('products.media');
+
+                Route::get('stores/{store}/orders', [OrderController::class, 'index'])
+                    ->name('orders.index');
+                Route::get('stores/{store}/orders/{order}', [OrderController::class, 'show'])
+                    ->name('orders.show');
+                Route::patch('stores/{store}/orders/{order}/status', [OrderController::class, 'updateStatus'])
+                    ->name('orders.status');
+                Route::get('stores/{store}/orders/{order}/proof', [OrderProofController::class, 'show'])
+                    ->name('orders.proof');
 
                 Route::scopeBindings()->group(function () {
                     Route::resource('stores.categories', CategoryController::class)

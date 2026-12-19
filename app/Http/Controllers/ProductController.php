@@ -56,6 +56,7 @@ class ProductController extends Controller
     {
         $validated = $request->validated();
         unset($validated['image']);
+        $validated['weight_grams'] ??= 1000;
 
         $imagePath = $this->storeUploadedImage($request);
 
@@ -159,6 +160,7 @@ class ProductController extends Controller
             'description' => $product->description,
             'price' => $product->price,
             'stock' => $product->stock,
+            'weight_grams' => $product->weight_grams,
             'image_url' => $product->image_path !== null
                 ? route('products.media', ['store' => $store, 'filename' => basename($product->image_path)])
                 : null,

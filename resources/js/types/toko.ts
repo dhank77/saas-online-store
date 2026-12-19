@@ -9,10 +9,21 @@ export type Store = {
     description: string | null;
     phone: string | null;
     address: string | null;
+    shipping_mode?: 'flat' | 'per_kg';
+    shipping_flat_cost?: number;
+    shipping_per_kg_cost?: number;
+    bank_name?: string | null;
+    bank_account_number?: string | null;
+    bank_account_name?: string | null;
+    payment_instructions?: string | null;
+    payment_gateway_url?: string | null;
+    whatsapp_template?: string | null;
     is_active: boolean;
     products_count?: number;
     active_products_count?: number;
     categories_count?: number;
+    orders_count?: number;
+    new_orders_count?: number;
     storefront_url?: string;
     created_at?: string;
     updated_at?: string;
@@ -37,8 +48,73 @@ export type Product = {
     description: string | null;
     price: number;
     stock: number;
+    weight_grams: number;
     image_url: string | null;
     is_active: boolean;
+};
+
+export type CartItem = Product & {
+    quantity: number;
+    line_total: number;
+    in_stock: boolean;
+};
+
+export type OrderItem = {
+    product_name: string;
+    product_price: number;
+    quantity: number;
+    line_total: number;
+};
+
+export type OrderSummary = {
+    code: string;
+    buyer_name: string;
+    buyer_phone: string;
+    status: string;
+    status_label: string;
+    payment_method: string;
+    payment_method_label: string;
+    total: number;
+    has_proof: boolean;
+    created_at: string | null;
+};
+
+export type OrderDetail = OrderSummary & {
+    buyer_address: string;
+    notes: string | null;
+    shipping_method: string;
+    shipping_cost: number;
+    subtotal: number;
+    items: OrderItem[];
+    proof_url: string | null;
+    whatsapp_url: string;
+    whatsapp_message: string;
+};
+
+export type TrackedOrder = {
+    code: string;
+    status: string;
+    status_label: string;
+    payment_method: string;
+    payment_method_label: string;
+    buyer_name: string;
+    buyer_phone: string;
+    buyer_address: string;
+    notes: string | null;
+    shipping_method: string;
+    shipping_cost: number;
+    subtotal: number;
+    total: number;
+    created_at: string | null;
+    items: OrderItem[];
+    has_proof: boolean;
+    proof_url: string | null;
+    can_upload_proof: boolean;
+};
+
+export type StatusOption = {
+    value: string;
+    label: string;
 };
 
 export type Paginated<T> = {

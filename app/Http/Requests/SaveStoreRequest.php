@@ -39,6 +39,15 @@ class SaveStoreRequest extends FormRequest
             'description' => ['nullable', 'string', 'max:2000'],
             'phone' => ['nullable', 'string', 'max:30'],
             'address' => ['nullable', 'string', 'max:1000'],
+            'shipping_mode' => ['sometimes', 'string', 'in:flat,per_kg'],
+            'shipping_flat_cost' => ['sometimes', 'integer', 'min:0', 'max:1000000000'],
+            'shipping_per_kg_cost' => ['sometimes', 'integer', 'min:0', 'max:1000000000'],
+            'bank_name' => ['nullable', 'string', 'max:100'],
+            'bank_account_number' => ['nullable', 'string', 'max:64'],
+            'bank_account_name' => ['nullable', 'string', 'max:100'],
+            'payment_instructions' => ['nullable', 'string', 'max:2000'],
+            'payment_gateway_url' => ['nullable', 'string', 'url:http,https', 'max:2048'],
+            'whatsapp_template' => ['nullable', 'string', 'max:1000'],
             'is_active' => ['sometimes', 'boolean'],
         ];
     }

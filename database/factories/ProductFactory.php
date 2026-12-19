@@ -24,6 +24,7 @@ class ProductFactory extends Factory
             'description' => fake()->paragraph(),
             'price' => fake()->numberBetween(5000, 500000),
             'stock' => fake()->numberBetween(0, 100),
+            'weight_grams' => fake()->numberBetween(200, 3000),
             'image_path' => null,
             'is_active' => true,
         ];

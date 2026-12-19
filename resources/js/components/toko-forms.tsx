@@ -147,6 +147,145 @@ export function StoreForm({ store }: { store?: Store }) {
                         />
                     </Field>
 
+                    <div className="space-y-4 rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border">
+                        <div>
+                            <h2 className="font-medium">Pengiriman</h2>
+                            <p className="text-sm text-muted-foreground">
+                                Ongkir dihitung otomatis saat checkout dari berat produk.
+                            </p>
+                        </div>
+
+                        <Field label="Metode ongkir" htmlFor="shipping_mode" error={errors.shipping_mode}>
+                            <select
+                                id="shipping_mode"
+                                name="shipping_mode"
+                                defaultValue={store?.shipping_mode ?? 'flat'}
+                                className={selectClass}
+                            >
+                                <option value="flat">Flat per pengiriman</option>
+                                <option value="per_kg">Per kg (dibulatkan ke atas)</option>
+                            </select>
+                        </Field>
+
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <Field label="Ongkir flat (Rp)" htmlFor="shipping_flat_cost" error={errors.shipping_flat_cost}>
+                                <Input
+                                    id="shipping_flat_cost"
+                                    name="shipping_flat_cost"
+                                    type="number"
+                                    min={0}
+                                    defaultValue={store?.shipping_flat_cost ?? 0}
+                                />
+                            </Field>
+                            <Field
+                                label="Ongkir per kg (Rp)"
+                                htmlFor="shipping_per_kg_cost"
+                                error={errors.shipping_per_kg_cost}
+                            >
+                                <Input
+                                    id="shipping_per_kg_cost"
+                                    name="shipping_per_kg_cost"
+                                    type="number"
+                                    min={0}
+                                    defaultValue={store?.shipping_per_kg_cost ?? 0}
+                                />
+                            </Field>
+                        </div>
+                    </div>
+
+                    <div className="space-y-4 rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border">
+                        <div>
+                            <h2 className="font-medium">Pembayaran</h2>
+                            <p className="text-sm text-muted-foreground">
+                                Rekening manual ditampilkan ke pembeli setelah checkout atau saat memilih transfer
+                                manual. Kosongkan payment link untuk menonaktifkannya.
+                            </p>
+                        </div>
+
+                        <Field label="Nama bank" htmlFor="bank_name" error={errors.bank_name}>
+                            <Input
+                                id="bank_name"
+                                name="bank_name"
+                                defaultValue={store?.bank_name ?? ''}
+                                placeholder="mis. BCA, BRI, Mandiri"
+                            />
+                        </Field>
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <Field
+                                label="Nomor rekening"
+                                htmlFor="bank_account_number"
+                                error={errors.bank_account_number}
+                            >
+                                <Input
+                                    id="bank_account_number"
+                                    name="bank_account_number"
+                                    defaultValue={store?.bank_account_number ?? ''}
+                                    placeholder="1234567890"
+                                />
+                            </Field>
+                            <Field
+                                label="Atas nama"
+                                htmlFor="bank_account_name"
+                                error={errors.bank_account_name}
+                            >
+                                <Input
+                                    id="bank_account_name"
+                                    name="bank_account_name"
+                                    defaultValue={store?.bank_account_name ?? ''}
+                                    placeholder="Nama pemilik rekening"
+                                />
+                            </Field>
+                        </div>
+
+                        <Field
+                            label="Instruksi pembayaran"
+                            htmlFor="payment_instructions"
+                            error={errors.payment_instructions}
+                        >
+                            <textarea
+                                id="payment_instructions"
+                                name="payment_instructions"
+                                rows={3}
+                                defaultValue={store?.payment_instructions ?? ''}
+                                className={textareaClass}
+                                placeholder="mis. Transfer sesuai total lalu unggah bukti di halaman lacak pesanan."
+                            />
+                        </Field>
+
+                        <Field
+                            label="Payment link gateway (opsional)"
+                            htmlFor="payment_gateway_url"
+                            error={errors.payment_gateway_url}
+                        >
+                            <Input
+                                id="payment_gateway_url"
+                                name="payment_gateway_url"
+                                type="url"
+                                defaultValue={store?.payment_gateway_url ?? ''}
+                                placeholder="https://pay.contoh.com/toko-anda"
+                            />
+                        </Field>
+
+                        <Field
+                            label="Template pesan WhatsApp"
+                            htmlFor="whatsapp_template"
+                            error={errors.whatsapp_template}
+                        >
+                            <textarea
+                                id="whatsapp_template"
+                                name="whatsapp_template"
+                                rows={3}
+                                defaultValue={store?.whatsapp_template ?? ''}
+                                className={textareaClass}
+                                placeholder="Halo {nama}, pesanan {kode} di {toko} sudah kami terima. Total: {total}. Status: {status}."
+                            />
+                        </Field>
+                        <p className="-mt-2 text-xs text-muted-foreground">
+                            Placeholder tersedia: <code>{'{nama}'}</code>, <code>{'{kode}'}</code>,{' '}
+                            <code>{'{toko}'}</code>, <code>{'{total}'}</code>, <code>{'{status}'}</code>.
+                        </p>
+                    </div>
+
                     <ActiveCheckbox id="is_active" defaultChecked={store?.is_active ?? true} />
                     <InputError message={errors.is_active} />
 
@@ -258,7 +397,7 @@ export function ProductForm({
                         </select>
                     </Field>
 
-                    <div className="grid gap-6 sm:grid-cols-2">
+                    <div className="grid gap-4 sm:grid-cols-3">
                         <Field label="Harga (Rp)" htmlFor="price" error={errors.price}>
                             <Input
                                 id="price"
@@ -281,7 +420,20 @@ export function ProductForm({
                                 defaultValue={product?.stock ?? 0}
                             />
                         </Field>
+
+                        <Field label="Berat (gram)" htmlFor="weight_grams" error={errors.weight_grams}>
+                            <Input
+                                id="weight_grams"
+                                name="weight_grams"
+                                type="number"
+                                min={1}
+                                defaultValue={product?.weight_grams ?? 1000}
+                            />
+                        </Field>
                     </div>
+                    <p className="-mt-4 text-sm text-muted-foreground">
+                        Berat dipakai untuk menghitung ongkir per kg (dibulatkan ke atas per 1000 gram).
+                    </p>
 
                     <div className="grid gap-2">
                         <Field label="Foto produk" htmlFor="image" error={errors.image}>

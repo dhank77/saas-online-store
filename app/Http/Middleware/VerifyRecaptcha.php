@@ -25,6 +25,7 @@ class VerifyRecaptcha
         'login.store' => 'login',
         'register.store' => 'register',
         'password.email' => 'forgot_password',
+        'storefront.checkout.store' => 'checkout',
     ];
 
     public function __construct(protected RecaptchaService $recaptcha) {}

@@ -1,8 +1,9 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { ExternalLink, Plus, Store as StoreIcon } from 'lucide-react';
+import { ExternalLink, Plus, ShoppingBag, Store as StoreIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { dashboard } from '@/routes';
 import { index as categoriesIndex } from '@/routes/categories';
+import { index as ordersIndex } from '@/routes/orders';
 import { index as productsIndex } from '@/routes/products';
 import { create as createStore, show as showStore } from '@/routes/stores';
 import type { Store } from '@/types';
@@ -11,6 +12,8 @@ type DashboardStore = Store & {
     products_count: number;
     active_products_count: number;
     categories_count: number;
+    orders_count?: number;
+    new_orders_count?: number;
     storefront_url: string;
 };
 
@@ -74,7 +77,7 @@ export default function Dashboard({ stores }: { stores: DashboardStore[] }) {
                                     {store.description ?? 'Tanpa deskripsi'}
                                 </p>
 
-                                <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
+                                <dl className="mt-4 grid grid-cols-4 gap-2 text-center">
                                     <div className="rounded-lg bg-muted/60 px-2 py-3">
                                         <dt className="text-xs text-muted-foreground">Produk</dt>
                                         <dd className="text-lg font-semibold">{store.products_count}</dd>
@@ -87,6 +90,17 @@ export default function Dashboard({ stores }: { stores: DashboardStore[] }) {
                                         <dt className="text-xs text-muted-foreground">Kategori</dt>
                                         <dd className="text-lg font-semibold">{store.categories_count}</dd>
                                     </div>
+                                    <div className="rounded-lg bg-muted/60 px-2 py-3">
+                                        <dt className="text-xs text-muted-foreground">Pesanan</dt>
+                                        <dd className="text-lg font-semibold">
+                                            {store.orders_count ?? 0}
+                                            {(store.new_orders_count ?? 0) > 0 && (
+                                                <span className="ml-1 align-top text-[10px] font-semibold text-blue-700 dark:text-blue-400">
+                                                    +{store.new_orders_count}
+                                                </span>
+                                            )}
+                                        </dd>
+                                    </div>
                                 </dl>
 
                                 <div className="mt-5 flex flex-wrap gap-2">
@@ -98,6 +112,11 @@ export default function Dashboard({ stores }: { stores: DashboardStore[] }) {
                                     </Button>
                                     <Button asChild size="sm" variant="outline">
                                         <Link href={categoriesIndex(store)}>Kategori</Link>
+                                    </Button>
+                                    <Button asChild size="sm" variant="outline">
+                                        <Link href={ordersIndex(store)}>
+                                            <ShoppingBag className="size-3.5" /> Pesanan
+                                        </Link>
                                     </Button>
                                     <Button asChild size="sm" variant="ghost">
                                         <a href={store.storefront_url} target="_blank" rel="noreferrer">

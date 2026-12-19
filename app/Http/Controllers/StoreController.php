@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\SaveStoreRequest;
 use App\Models\Category;
+use App\Models\Order;
 use App\Models\Product;
 use App\Models\Store;
 use App\Models\User;
@@ -113,8 +114,16 @@ class StoreController extends Controller
         $data = $this->provisioner->withTenant($store, fn (): array => [
             'products_count' => Product::count(),
             'categories_count' => Category::count(),
+            'orders_count' => Order::count(),
+            'new_orders_count' => Order::where('status', Order::STATUS_NEW)->count(),
             'recentProducts' => Product::with('category')->latest()->limit(5)->get(),
-        ]) ?? ['products_count' => 0, 'categories_count' => 0, 'recentProducts' => []];
+        ]) ?? [
+            'products_count' => 0,
+            'categories_count' => 0,
+            'orders_count' => 0,
+            'new_orders_count' => 0,
+            'recentProducts' => [],
+        ];
 
         return Inertia::render('stores/show', [
             'store' => [
@@ -122,6 +131,8 @@ class StoreController extends Controller
                 'domain' => $store->domain,
                 'products_count' => $data['products_count'],
                 'categories_count' => $data['categories_count'],
+                'orders_count' => $data['orders_count'],
+                'new_orders_count' => $data['new_orders_count'],
             ],
             'recentProducts' => $data['recentProducts'],
         ]);

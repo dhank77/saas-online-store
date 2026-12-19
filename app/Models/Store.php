@@ -25,6 +25,15 @@ use Illuminate\Support\Carbon;
  * @property string|null $description
  * @property string|null $phone
  * @property string|null $address
+ * @property string $shipping_mode
+ * @property int $shipping_flat_cost
+ * @property int $shipping_per_kg_cost
+ * @property string|null $bank_name
+ * @property string|null $bank_account_number
+ * @property string|null $bank_account_name
+ * @property string|null $payment_instructions
+ * @property string|null $payment_gateway_url
+ * @property string|null $whatsapp_template
  * @property bool $is_active
  * @property string $subscription_status
  * @property Carbon|null $trial_ends_at
@@ -37,7 +46,13 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['user_id', 'tenant_id', 'name', 'slug', 'description', 'phone', 'address', 'is_active', 'subscription_status', 'trial_ends_at', 'subscription_ends_at', 'grace_ends_at'])]
+#[Fillable([
+    'user_id', 'tenant_id', 'name', 'slug', 'description', 'phone', 'address',
+    'shipping_mode', 'shipping_flat_cost', 'shipping_per_kg_cost',
+    'bank_name', 'bank_account_number', 'bank_account_name',
+    'payment_instructions', 'payment_gateway_url', 'whatsapp_template',
+    'is_active', 'subscription_status', 'trial_ends_at', 'subscription_ends_at', 'grace_ends_at',
+])]
 class Store extends Model
 {
     // Note: no GeneratesUniqueSlug trait here. The slug is the tenant's
@@ -99,6 +114,8 @@ class Store extends Model
     {
         return [
             'is_active' => 'boolean',
+            'shipping_flat_cost' => 'integer',
+            'shipping_per_kg_cost' => 'integer',
             'trial_ends_at' => 'datetime',
             'subscription_ends_at' => 'datetime',
             'grace_ends_at' => 'datetime',
