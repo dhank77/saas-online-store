@@ -24,7 +24,7 @@ class ProductFactory extends Factory
             'description' => fake()->paragraph(),
             'price' => fake()->numberBetween(5000, 500000),
             'stock' => fake()->numberBetween(0, 100),
-            'image_url' => 'https://picsum.photos/seed/'.$seed.'/600/600',
+            'image_path' => null,
             'is_active' => true,
         ];
     }

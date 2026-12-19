@@ -4,6 +4,8 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProductMediaController;
+use App\Http\Controllers\ProductStockController;
 use App\Http\Controllers\StoreController;
 use App\Http\Controllers\SubdomainAvailabilityController;
 use App\Http\Middleware\InitializeTenancyFromStore;
@@ -54,6 +56,10 @@ foreach (config('tenancy.identification.central_domains') as $domain) {
                 ->scopeBindings();
 
             Route::middleware(InitializeTenancyFromStore::class)->group(function () {
+                Route::get('stores/{store}/products/media/{filename}', [ProductMediaController::class, 'manage'])
+                    ->where('filename', '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.jpg')
+                    ->name('products.media');
+
                 Route::scopeBindings()->group(function () {
                     Route::resource('stores.categories', CategoryController::class)
                         ->except(['show'])
@@ -76,6 +82,9 @@ foreach (config('tenancy.identification.central_domains') as $domain) {
                             'update' => 'products.update',
                             'destroy' => 'products.destroy',
                         ]);
+
+                    Route::post('stores/{store}/products/{product}/stock', [ProductStockController::class, 'update'])
+                        ->name('products.stock');
                 });
             });
         });

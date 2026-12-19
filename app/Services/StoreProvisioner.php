@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Store;
 use App\Models\Tenant;
 use Closure;
+use Illuminate\Support\Facades\File;
 
 class StoreProvisioner
 {
@@ -53,6 +54,7 @@ class StoreProvisioner
             $tenant->createDomain($store->domain);
         } catch (\Throwable $e) {
             $tenant->delete();
+            $this->deleteTenantStorage($tenant);
             throw $e;
         }
 
@@ -63,7 +65,33 @@ class StoreProvisioner
 
     public function deprovision(Store $store): void
     {
-        $store->tenant?->delete();
+        $tenant = $store->tenant;
+
+        if ($tenant === null) {
+            return;
+        }
+
+        $tenant->delete();
+        $this->deleteTenantStorage($tenant);
+    }
+
+    /**
+     * Remove the tenant's storage directory (product photos, etc.) together
+     * with the tenant database so no orphaned uploads remain on disk.
+     */
+    protected function deleteTenantStorage(Tenant $tenant): void
+    {
+        $key = (string) $tenant->getTenantKey();
+
+        if (preg_match('/^[A-Za-z0-9-]+$/', $key) !== 1) {
+            return;
+        }
+
+        $directory = storage_path(config('tenancy.filesystem.suffix_base', 'tenant').$key);
+
+        if (is_dir($directory)) {
+            File::deleteDirectory($directory);
+        }
     }
 
     /**

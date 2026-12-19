@@ -1,8 +1,9 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import {
     ArrowRight,
-    ArrowUpRight,
+    Check,
     ChevronDown,
+    Copy,
     Globe,
     Lock,
     Menu,
@@ -40,12 +41,58 @@ type DemoStore = {
 
 const DEMO_STORES: DemoStore[] = [
     {
-        name: 'Kopi Nusantara',
+        name: 'Dapur Kue Sari',
         tagline:
-            'Biji kopi single-origin disangrai segar setiap pekan dari petani Gayo, Toraja, dan Flores.',
+            'Kue basah, bolu lembut, dan hampers rumahan yang dipanggang segar setiap pagi.',
         phone: '0812-3456-7890',
+        city: 'Semarang',
+        categories: ['Semua', 'Bolu', 'Kue Basah', 'Hampers'],
+        products: [
+            {
+                id: 'bolu-pandan',
+                name: 'Bolu Pandan Santan 20cm',
+                category: 'Bolu',
+                price: 'Rp 75.000',
+                stock: 14,
+                note: 'Wangi daun pandan asli, tekstur empuk tanpa pengawet.',
+                swatch: 'bg-[#F8DFC1] text-[#5B2810] dark:bg-[#322417] dark:text-[#F5D9B8]',
+            },
+            {
+                id: 'risol-mayo',
+                name: 'Risol Mayo Smoked Beef (Isi 6)',
+                category: 'Kue Basah',
+                price: 'Rp 42.000',
+                stock: 22,
+                note: 'Kulit tipis gurih, isian padat cocok untuk suguhan keluarga.',
+                swatch: 'bg-[#D8E4F8] text-[#14326E] dark:bg-[#1A263D] dark:text-[#CFE0FF]',
+            },
+            {
+                id: 'brownies-fudge',
+                name: 'Fudgy Brownies Almond',
+                category: 'Bolu',
+                price: 'Rp 85.000',
+                stock: 9,
+                note: 'Cokelat pekat dengan taburan kacang almond panggang.',
+                swatch: 'bg-[#E2EBD9] text-[#1E4425] dark:bg-[#1C2D20] dark:text-[#D1E8D1]',
+            },
+            {
+                id: 'paket-hampers',
+                name: 'Hampers Kue Kering 3 Toples',
+                category: 'Hampers',
+                price: 'Rp 195.000',
+                stock: 7,
+                note: 'Nastar, kastengel, dan putri salju dalam kotak pita siap kirim.',
+                swatch: 'bg-[#F5D5CE] text-[#5C1D13] dark:bg-[#351F1B] dark:text-[#F6CFC6]',
+            },
+        ],
+    },
+    {
+        name: 'Kopi Senja',
+        tagline:
+            'Biji kopi sangrai segar dari petani Nusantara, siap seduh di rumah atau kedai.',
+        phone: '0813-8877-6655',
         city: 'Bandung',
-        categories: ['Semua', 'Arabika', 'Seduh', 'Bundling'],
+        categories: ['Semua', 'Arabika', 'Seduh', 'Paket'],
         products: [
             {
                 id: 'gayo-wine',
@@ -53,8 +100,8 @@ const DEMO_STORES: DemoStore[] = [
                 category: 'Arabika',
                 price: 'Rp 95.000',
                 stock: 24,
-                note: 'Berry, cokelat hitam, medium roast',
-                swatch: 'bg-[#E9DFCE] text-[#3B2A1A] dark:bg-[#2B241C] dark:text-[#E7D8C3]',
+                note: 'Aroma buah berry dan cokelat hitam, sangrai medium.',
+                swatch: 'bg-[#F8DFC1] text-[#5B2810] dark:bg-[#322417] dark:text-[#F5D9B8]',
             },
             {
                 id: 'toraja-sapan',
@@ -62,34 +109,34 @@ const DEMO_STORES: DemoStore[] = [
                 category: 'Arabika',
                 price: 'Rp 88.000',
                 stock: 18,
-                note: 'Jeruk manis, rempah lembut, bersih',
-                swatch: 'bg-[#DCE6DF] text-[#173529] dark:bg-[#192B24] dark:text-[#CFE3D6]',
+                note: 'Segar dengan sentuhan jeruk manis dan rempah lembut.',
+                swatch: 'bg-[#E2EBD9] text-[#1E4425] dark:bg-[#1C2D20] dark:text-[#D1E8D1]',
             },
             {
-                id: 'drip-box',
-                name: 'Drip Bag Harian (Isi 10)',
+                id: 'drip-harian',
+                name: 'Kopi Drip Harian (Isi 10)',
                 category: 'Seduh',
                 price: 'Rp 65.000',
-                stock: 42,
-                note: 'Siap seduh di kantor atau perjalanan',
-                swatch: 'bg-[#EAE4DB] text-[#2D2926] dark:bg-[#262320] dark:text-[#E2DCD4]',
+                stock: 40,
+                note: 'Tinggal tuang air panas, praktis dibawa kerja atau traveling.',
+                swatch: 'bg-[#D8E4F8] text-[#14326E] dark:bg-[#1A263D] dark:text-[#CFE0FF]',
             },
             {
-                id: 'tasting-flight',
+                id: 'paket-cicip',
                 name: 'Paket Cicip 3 Daerah',
-                category: 'Bundling',
+                category: 'Paket',
                 price: 'Rp 185.000',
                 stock: 11,
-                note: '3 × 100g Gayo, Toraja, dan Bajawa',
-                swatch: 'bg-[#E5D7C6] text-[#3D2817] dark:bg-[#2E241B] dark:text-[#E8D6C2]',
+                note: '3 bungkus @100g: Gayo, Toraja, dan Flores Bajawa.',
+                swatch: 'bg-[#F5D5CE] text-[#5C1D13] dark:bg-[#351F1B] dark:text-[#F6CFC6]',
             },
         ],
     },
     {
         name: 'Batik Kirana',
         tagline:
-            'Busana batik cap dan tulis modern buatan perajin Solo dengan potongan siap pakai.',
-        phone: '0813-9876-5432',
+            'Pakaian batik cap dan tulis modern buatan perajin Solo yang nyaman dipakai harian.',
+        phone: '0815-2233-4455',
         city: 'Surakarta',
         categories: ['Semua', 'Outer', 'Kemeja', 'Aksesoris'],
         products: [
@@ -99,17 +146,17 @@ const DEMO_STORES: DemoStore[] = [
                 category: 'Outer',
                 price: 'Rp 285.000',
                 stock: 12,
-                note: 'Katun linen adem, saku samping',
-                swatch: 'bg-[#DFE2EA] text-[#1F273B] dark:bg-[#1E222E] dark:text-[#D7DDF0]',
+                note: 'Bahan katun linen adem dengan saku kanan-kiri.',
+                swatch: 'bg-[#D8E4F8] text-[#14326E] dark:bg-[#1A263D] dark:text-[#CFE0FF]',
             },
             {
                 id: 'kemeja-kawung',
-                name: 'Kemeja Kawung Slim',
+                name: 'Kemeja Kawung Lengan Pendek',
                 category: 'Kemeja',
                 price: 'Rp 240.000',
                 stock: 19,
-                note: 'Katun primisima, jahitan halus',
-                swatch: 'bg-[#EAE0D0] text-[#3A2C1A] dark:bg-[#2B241B] dark:text-[#E8DAC6]',
+                note: 'Katun primisima halus, potongan rapi untuk kerja maupun santai.',
+                swatch: 'bg-[#F8DFC1] text-[#5B2810] dark:bg-[#322417] dark:text-[#F5D9B8]',
             },
             {
                 id: 'scarf-sutra',
@@ -117,8 +164,8 @@ const DEMO_STORES: DemoStore[] = [
                 category: 'Aksesoris',
                 price: 'Rp 175.000',
                 stock: 9,
-                note: 'Pewarna alami indigo dan soga',
-                swatch: 'bg-[#EADCE0] text-[#3F1F28] dark:bg-[#2E1E23] dark:text-[#EED6DD]',
+                note: 'Pewarna alami indigo dan soga, lembut di kulit.',
+                swatch: 'bg-[#F5D5CE] text-[#5C1D13] dark:bg-[#351F1B] dark:text-[#F6CFC6]',
             },
             {
                 id: 'vest-truntum',
@@ -126,137 +173,83 @@ const DEMO_STORES: DemoStore[] = [
                 category: 'Outer',
                 price: 'Rp 310.000',
                 stock: 6,
-                note: 'Edisi terbatas perajin Laweyan',
-                swatch: 'bg-[#DCE5DF] text-[#183328] dark:bg-[#1A2922] dark:text-[#CFE2D7]',
-            },
-        ],
-    },
-    {
-        name: 'Karya Keramik',
-        tagline:
-            'Peralatan makan dan vas keramik stoneware buatan tangan untuk meja makan dan kafe.',
-        phone: '0815-2233-4455',
-        city: 'Yogyakarta',
-        categories: ['Semua', 'Mug', 'Piring', 'Vas'],
-        products: [
-            {
-                id: 'mug-matcha',
-                name: 'Mug Matcha Matte 280ml',
-                category: 'Mug',
-                price: 'Rp 115.000',
-                stock: 16,
-                note: 'Glasir doff tahan panas & microwave',
-                swatch: 'bg-[#DCE5DC] text-[#1D3520] dark:bg-[#1B2B1E] dark:text-[#D2E4D4]',
-            },
-            {
-                id: 'piring-oval',
-                name: 'Piring Saji Oval 28cm',
-                category: 'Piring',
-                price: 'Rp 160.000',
-                stock: 11,
-                note: 'Bintik tanah liat alami, pinggir tipis',
-                swatch: 'bg-[#E8E2D7] text-[#312B23] dark:bg-[#27231D] dark:text-[#E5DDD1]',
-            },
-            {
-                id: 'vas-sand',
-                name: 'Vas Leher Ramping Sand',
-                category: 'Vas',
-                price: 'Rp 195.000',
-                stock: 7,
-                note: 'Tinggi 22cm, tekstur pasir halus',
-                swatch: 'bg-[#E9DDD0] text-[#3B2B1D] dark:bg-[#2C231B] dark:text-[#EAD9C8]',
-            },
-            {
-                id: 'cangkir-espresso',
-                name: 'Set Cangkir Espresso (2 pcs)',
-                category: 'Mug',
-                price: 'Rp 145.000',
-                stock: 20,
-                note: 'Kapasitas 90ml dengan tatakan',
-                swatch: 'bg-[#DDE3E8] text-[#1E2B36] dark:bg-[#1C242B] dark:text-[#D4DFE8]',
+                note: 'Stok terbatas hasil karya perajin kampung Laweyan.',
+                swatch: 'bg-[#E2EBD9] text-[#1E4425] dark:bg-[#1C2D20] dark:text-[#D1E8D1]',
             },
         ],
     },
 ];
 
-const CAPABILITIES = [
+const BENEFITS = [
     {
-        title: 'Subdomain unik yang langsung aktif',
-        detail: 'Setiap toko mendapatkan alamat web sendiri begitu dibuat. Sistem mengecek ketersediaan subdomain secara langsung sehingga link toko siap ditempel di bio Instagram, TikTok, dan WhatsApp.',
-        tag: 'Multi-tenant domain',
+        label: 'STEMPEL LINK',
+        title: 'Link toko sendiri, siap tempel di bio IG & WhatsApp',
+        detail: 'Begitu toko dibuat, Anda langsung punya alamat khusus seperti dapur-kue-sari.toko.id. Tidak perlu lagi kirim foto dan daftar harga satu per satu di chat.',
     },
     {
-        title: 'Banyak brand dalam satu dashboard',
-        detail: 'Kelola lebih dari satu toko atau cabang tanpa keluar-masuk akun. Setiap toko memiliki daftar produk, kategori, kontak, dan status aktif/nonaktif yang sepenuhnya terpisah.',
-        tag: 'Isolasi data per toko',
+        label: 'TAG HARGA RAPI',
+        title: 'Ubah harga, foto, dan stok kapan saja',
+        detail: 'Stok baru datang atau ada produk yang habis? Perbarui dari dashboard dalam hitungan detik agar pembeli selalu melihat informasi terbaru.',
     },
     {
-        title: 'Katalog Rupiah, foto, dan stok yang rapi',
-        detail: 'Perbarui harga, jumlah stok, gambar produk, dan status tayang dalam beberapa klik. Produk yang habis atau sedang dinonaktifkan tidak akan membingungkan calon pembeli.',
-        tag: 'Manajemen katalog',
+        label: 'MULTI USAHA',
+        title: 'Punya beberapa usaha? Urus semua dalam satu akun',
+        detail: 'Jualan kue rumahan sekaligus katering, atau punya dua brand berbeda—kelola semuanya dari satu dashboard dengan etalase yang tetap terpisah rapi.',
     },
     {
-        title: 'Pencarian dan filter kategori instan',
-        detail: 'Pengunjung etalase dapat menyaring produk berdasarkan kategori dan mencari nama barang secara langsung tanpa memuat ulang halaman.',
-        tag: 'Pengalaman pembeli',
+        label: 'NYAMAN DI HP',
+        title: 'Pembeli gampang cari barang dari ponsel',
+        detail: 'Tampilan ringan dan bersih saat dibuka dari link WA, Instagram, atau TikTok. Pelanggan tinggal klik kategori atau ketik nama barang.',
     },
     {
-        title: 'Perlindungan akun berstandar modern',
-        detail: 'Masuk cepat menggunakan akun Google, aktifkan autentikasi dua faktor (2FA), atau gunakan Passkey agar kendali atas seluruh toko Anda tetap aman.',
-        tag: 'Google Auth · 2FA · Passkey',
+        label: 'AKUN AMAN',
+        title: 'Masuk cepat via Google, lengkap dengan 2FA & Passkey',
+        detail: 'Login praktis memakai akun Google tanpa repot hafal banyak sandi, sekaligus tetap aman berkat dukungan autentikasi dua faktor dan Passkey.',
     },
 ];
 
-const DASHBOARD_ROWS = [
+const STEPS = [
     {
-        name: 'Kopi Nusantara',
-        domain: 'kopi-nusantara.toko.id',
-        status: 'Aktif',
-        products: 28,
-        activeProducts: 26,
-        categories: 4,
+        stamp: 'DAFTAR',
+        title: 'Buat akun pakai email atau Google',
+        detail: 'Daftar dalam sekejap tanpa perlu paham coding, tanpa sewa hosting, dan tanpa pasang plugin tambahan.',
     },
     {
-        name: 'Batik Kirana',
-        domain: 'batik-kirana.toko.id',
-        status: 'Aktif',
-        products: 44,
-        activeProducts: 40,
-        categories: 6,
+        stamp: 'CAP TOKO',
+        title: 'Tulis nama usaha & pilih alamat link',
+        detail: 'Isi profil singkat, nomor kontak, lalu pilih subdomain pilihan Anda. Link etalase langsung aktif.',
     },
     {
-        name: 'Karya Keramik',
-        domain: 'karya-keramik.toko.id',
-        status: 'Aktif',
-        products: 19,
-        activeProducts: 19,
-        categories: 3,
+        stamp: 'BAGIKAN',
+        title: 'Pajang produk & tempel link di bio',
+        detail: 'Tambahkan foto, harga Rupiah, dan stok. Tinggal bagikan link toko Anda ke pelanggan di WA dan media sosial.',
     },
 ];
 
 const FAQS = [
     {
         question:
-            'Apakah saya bisa membuat lebih dari satu toko dalam satu akun?',
-        answer: 'Ya. Anda dapat membuat dan mengelola beberapa toko sekaligus dari satu dashboard. Setiap toko memiliki subdomain, kategori, kontak, dan daftar produknya masing-masing secara terpisah.',
-    },
-    {
-        question: 'Bagaimana cara kerja subdomain untuk etalase toko saya?',
-        answer: 'Saat Anda membuat toko baru, slug dan subdomain unik disiapkan otomatis dengan pengecekan ketersediaan langsung. Begitu toko berstatus aktif, halaman etalase publik langsung bisa dibuka pelanggan.',
+            'Saya tidak mengerti coding, apa tetap bisa bikin toko di sini?',
+        answer: 'Sangat bisa. Semua tampilan etalase dan halaman pengelolaannya sudah siap pakai. Anda tinggal isi nama toko, buat kategori, lalu masukkan foto dan harga produk seperti mengisi formulir biasa.',
     },
     {
         question:
-            'Apakah saya perlu mengerti coding atau menyewa hosting sendiri?',
-        answer: 'Tidak perlu. Seluruh tampilan etalase, dashboard pengelolaan produk, serta infrastruktur subdomain sudah siap pakai. Anda cukup mengisi profil toko, kategori, dan produk.',
+            'Kalau saya punya lebih dari satu jenis usaha, apakah harus bikin akun baru?',
+        answer: 'Tidak perlu. Satu akun bisa dipakai untuk mengelola beberapa toko sekaligus. Masing-masing toko tetap punya alamat subdomain, kategori, dan daftar produk sendiri.',
     },
     {
         question:
-            'Apakah tampilan etalase nyaman dibuka pelanggan dari smartphone?',
-        answer: 'Ya. Etalase dirancang ringan dan responsif untuk layar ponsel maupun desktop, sehingga calon pembeli yang datang dari WhatsApp atau media sosial dapat langsung mencari produk tanpa hambatan.',
+            'Bagaimana tampilannya kalau pelanggan klik link toko saya dari WhatsApp atau bio Instagram?',
+        answer: 'Etalase dibuat ringan dan rapi di layar HP. Pembeli bisa langsung melihat daftar produk, menyaring kategori, mencari barang, serta melihat nomor kontak toko Anda.',
     },
     {
-        question: 'Bagaimana keamanan akun dan data toko saya dijaga?',
-        answer: 'Data setiap toko terisolasi per tenant. Akun Anda juga dapat diamankan dengan masuk melalui Google, autentikasi dua faktor (2FA), serta Passkey.',
+        question:
+            'Apakah saya bisa menonaktifkan produk atau toko sementara saat sedang libur?',
+        answer: 'Bisa. Anda dapat mengatur status aktif/nonaktif untuk setiap produk maupun toko kapan saja dari dashboard tanpa menghapus data yang sudah diunggah.',
+    },
+    {
+        question: 'Apakah data toko dan akun saya aman?',
+        answer: 'Ya. Setiap toko dikelola terpisah sesuai pemiliknya, dan akun Anda mendukung masuk lewat Google, autentikasi dua faktor (2FA), serta Passkey.',
     },
 ];
 
@@ -282,11 +275,16 @@ export default function Welcome() {
     const [customStoreName, setCustomStoreName] = useState(DEMO_STORES[0].name);
     const [activeCategory, setActiveCategory] = useState('Semua');
     const [searchQuery, setSearchQuery] = useState('');
+    const [selectedProductId, setSelectedProductId] = useState<string | null>(
+        null,
+    );
+    const [copiedLink, setCopiedLink] = useState(false);
     const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
     const activeStore = DEMO_STORES[selectedStoreIndex];
     const displayStoreName = customStoreName.trim() || activeStore.name;
     const previewSlug = toSubdomainSlug(displayStoreName);
+    const previewUrl = `https://${previewSlug}.toko.id`;
 
     const filteredProducts = activeStore.products.filter((product) => {
         const matchesCategory =
@@ -300,11 +298,24 @@ export default function Welcome() {
         return matchesCategory && matchesQuery;
     });
 
+    const selectedProduct =
+        activeStore.products.find((item) => item.id === selectedProductId) ??
+        null;
+
     function handleSelectStore(index: number) {
         setSelectedStoreIndex(index);
         setCustomStoreName(DEMO_STORES[index].name);
         setActiveCategory('Semua');
         setSearchQuery('');
+        setSelectedProductId(null);
+    }
+
+    function handleCopyPreviewUrl() {
+        if (typeof navigator !== 'undefined' && navigator.clipboard) {
+            void navigator.clipboard.writeText(previewUrl);
+        }
+        setCopiedLink(true);
+        window.setTimeout(() => setCopiedLink(false), 1800);
     }
 
     function toggleTheme() {
@@ -313,43 +324,43 @@ export default function Welcome() {
 
     return (
         <>
-            <Head title="Platform Toko Online Multi-Tenant dengan Subdomain Sendiri" />
+            <Head title="Buat Toko Online Sendiri untuk UMKM & Brand Lokal" />
 
-            <div className="min-h-screen bg-[#F6F3EC] text-[#171614] selection:bg-[#0F3D2E] selection:text-[#F6F3EC] dark:bg-[#11100E] dark:text-[#F4F0E8] dark:selection:bg-[#E0A444] dark:selection:text-[#11100E]">
-                {/* Header */}
-                <header className="sticky top-0 z-40 border-b border-[#171614]/12 bg-[#F6F3EC] dark:border-[#F4F0E8]/12 dark:bg-[#11100E]">
+            <div className="min-h-screen bg-[#F5EFE2] text-[#1A1815] selection:bg-[#D13B24] selection:text-[#FFF9EE] dark:bg-[#141210] dark:text-[#F5EFE2] dark:selection:bg-[#E5533B] dark:selection:text-[#141210]">
+                {/* Header with Perforated Dashed Rule */}
+                <header className="sticky top-0 z-40 border-b-2 border-dashed border-[#1A1815]/20 bg-[#F5EFE2] dark:border-[#F5EFE2]/20 dark:bg-[#141210]">
                     <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
                         <Link href="/" className="flex items-center gap-2.5">
-                            <span className="flex size-8 items-center justify-center rounded-md bg-[#0F3D2E] text-[#F6F3EC] dark:bg-[#E0A444] dark:text-[#11100E]">
+                            <span className="flex size-8 -rotate-3 items-center justify-center rounded-md bg-[#D13B24] text-[#FFF9EE] dark:bg-[#E5533B] dark:text-[#141210]">
                                 <AppLogoIcon className="size-4 fill-current" />
                             </span>
-                            <span className="font-display text-base font-bold tracking-[-0.02em]">
+                            <span className="font-display text-base font-extrabold tracking-[-0.02em]">
                                 {brandName}
                             </span>
                         </Link>
 
-                        <nav className="hidden items-center gap-8 text-sm font-medium text-[#4D4A43] md:flex dark:text-[#B9B3A7]">
+                        <nav className="hidden items-center gap-8 text-sm font-semibold text-[#544D44] md:flex dark:text-[#BDB5A9]">
                             <a
-                                href="#etalase"
-                                className="transition-colors hover:text-[#171614] dark:hover:text-[#F4F0E8]"
+                                href="#coba-stempel"
+                                className="transition-colors hover:text-[#1A1815] dark:hover:text-[#F5EFE2]"
                             >
-                                Etalase
+                                Coba Stempel
                             </a>
                             <a
-                                href="#kemampuan"
-                                className="transition-colors hover:text-[#171614] dark:hover:text-[#F4F0E8]"
+                                href="#kenapa"
+                                className="transition-colors hover:text-[#1A1815] dark:hover:text-[#F5EFE2]"
                             >
-                                Kemampuan
+                                Kenapa di Sini
                             </a>
                             <a
-                                href="#alur"
-                                className="transition-colors hover:text-[#171614] dark:hover:text-[#F4F0E8]"
+                                href="#cara-mulai"
+                                className="transition-colors hover:text-[#1A1815] dark:hover:text-[#F5EFE2]"
                             >
-                                Alur Kerja
+                                Cara Mulai
                             </a>
                             <a
                                 href="#faq"
-                                className="transition-colors hover:text-[#171614] dark:hover:text-[#F4F0E8]"
+                                className="transition-colors hover:text-[#1A1815] dark:hover:text-[#F5EFE2]"
                             >
                                 Tanya Jawab
                             </a>
@@ -371,7 +382,7 @@ export default function Welcome() {
                                         ? 'Mode Terang'
                                         : 'Mode Gelap'
                                 }
-                                className="text-[#4D4A43] hover:bg-[#171614]/8 hover:text-[#171614] dark:text-[#B9B3A7] dark:hover:bg-[#F4F0E8]/10 dark:hover:text-[#F4F0E8]"
+                                className="text-[#544D44] hover:bg-[#1A1815]/8 hover:text-[#1A1815] dark:text-[#BDB5A9] dark:hover:bg-[#F5EFE2]/10 dark:hover:text-[#F5EFE2]"
                             >
                                 {resolvedAppearance === 'dark' ? (
                                     <Sun className="size-4" />
@@ -383,7 +394,7 @@ export default function Welcome() {
                             {auth.user ? (
                                 <Button
                                     asChild
-                                    className="rounded-md bg-[#0F3D2E] px-4 text-[#F6F3EC] hover:bg-[#15523E] dark:bg-[#E0A444] dark:text-[#11100E] dark:hover:bg-[#EAB45C]"
+                                    className="rounded-lg bg-[#1B4FD8] px-4 font-bold text-[#FFF9EE] hover:bg-[#1540B0] dark:bg-[#3B6FF0] dark:text-[#FFF9EE] dark:hover:bg-[#5280F5]"
                                 >
                                     <Link href={dashboard()} prefetch>
                                         Buka Dashboard
@@ -395,7 +406,7 @@ export default function Welcome() {
                                     <Button
                                         asChild
                                         variant="ghost"
-                                        className="text-[#171614] hover:bg-[#171614]/8 dark:text-[#F4F0E8] dark:hover:bg-[#F4F0E8]/10"
+                                        className="font-semibold text-[#1A1815] hover:bg-[#1A1815]/8 dark:text-[#F5EFE2] dark:hover:bg-[#F5EFE2]/10"
                                     >
                                         <Link href={login()} prefetch>
                                             Masuk
@@ -403,10 +414,10 @@ export default function Welcome() {
                                     </Button>
                                     <Button
                                         asChild
-                                        className="rounded-md bg-[#0F3D2E] px-4 text-[#F6F3EC] hover:bg-[#15523E] dark:bg-[#E0A444] dark:text-[#11100E] dark:hover:bg-[#EAB45C]"
+                                        className="rounded-lg bg-[#1B4FD8] px-4 font-bold text-[#FFF9EE] hover:bg-[#1540B0] dark:bg-[#3B6FF0] dark:text-[#FFF9EE] dark:hover:bg-[#5280F5]"
                                     >
                                         <Link href={register()} prefetch>
-                                            Buat Toko
+                                            Buat Toko Gratis
                                             <ArrowRight className="size-4" />
                                         </Link>
                                     </Button>
@@ -456,41 +467,41 @@ export default function Welcome() {
                     </div>
 
                     {mobileMenuOpen && (
-                        <div className="border-t border-[#171614]/12 bg-[#F6F3EC] px-4 py-4 md:hidden dark:border-[#F4F0E8]/12 dark:bg-[#11100E]">
+                        <div className="border-t-2 border-dashed border-[#1A1815]/15 bg-[#F5EFE2] px-4 py-4 md:hidden dark:border-[#F5EFE2]/15 dark:bg-[#141210]">
                             <div className="flex flex-col gap-2">
                                 <a
-                                    href="#etalase"
+                                    href="#coba-stempel"
                                     onClick={() => setMobileMenuOpen(false)}
-                                    className="rounded-md px-2 py-2 text-sm font-medium text-[#4D4A43] hover:bg-[#171614]/6 hover:text-[#171614] dark:text-[#B9B3A7] dark:hover:bg-[#F4F0E8]/8 dark:hover:text-[#F4F0E8]"
+                                    className="rounded-md px-2 py-2 text-sm font-semibold text-[#544D44] hover:bg-[#1A1815]/6 hover:text-[#1A1815] dark:text-[#BDB5A9] dark:hover:bg-[#F5EFE2]/8 dark:hover:text-[#F5EFE2]"
                                 >
-                                    Etalase
+                                    Coba Stempel
                                 </a>
                                 <a
-                                    href="#kemampuan"
+                                    href="#kenapa"
                                     onClick={() => setMobileMenuOpen(false)}
-                                    className="rounded-md px-2 py-2 text-sm font-medium text-[#4D4A43] hover:bg-[#171614]/6 hover:text-[#171614] dark:text-[#B9B3A7] dark:hover:bg-[#F4F0E8]/8 dark:hover:text-[#F4F0E8]"
+                                    className="rounded-md px-2 py-2 text-sm font-semibold text-[#544D44] hover:bg-[#1A1815]/6 hover:text-[#1A1815] dark:text-[#BDB5A9] dark:hover:bg-[#F5EFE2]/8 dark:hover:text-[#F5EFE2]"
                                 >
-                                    Kemampuan
+                                    Kenapa di Sini
                                 </a>
                                 <a
-                                    href="#alur"
+                                    href="#cara-mulai"
                                     onClick={() => setMobileMenuOpen(false)}
-                                    className="rounded-md px-2 py-2 text-sm font-medium text-[#4D4A43] hover:bg-[#171614]/6 hover:text-[#171614] dark:text-[#B9B3A7] dark:hover:bg-[#F4F0E8]/8 dark:hover:text-[#F4F0E8]"
+                                    className="rounded-md px-2 py-2 text-sm font-semibold text-[#544D44] hover:bg-[#1A1815]/6 hover:text-[#1A1815] dark:text-[#BDB5A9] dark:hover:bg-[#F5EFE2]/8 dark:hover:text-[#F5EFE2]"
                                 >
-                                    Alur Kerja
+                                    Cara Mulai
                                 </a>
                                 <a
                                     href="#faq"
                                     onClick={() => setMobileMenuOpen(false)}
-                                    className="rounded-md px-2 py-2 text-sm font-medium text-[#4D4A43] hover:bg-[#171614]/6 hover:text-[#171614] dark:text-[#B9B3A7] dark:hover:bg-[#F4F0E8]/8 dark:hover:text-[#F4F0E8]"
+                                    className="rounded-md px-2 py-2 text-sm font-semibold text-[#544D44] hover:bg-[#1A1815]/6 hover:text-[#1A1815] dark:text-[#BDB5A9] dark:hover:bg-[#F5EFE2]/8 dark:hover:text-[#F5EFE2]"
                                 >
                                     Tanya Jawab
                                 </a>
-                                <div className="mt-2 flex flex-col gap-2 border-t border-[#171614]/12 pt-3 dark:border-[#F4F0E8]/12">
+                                <div className="mt-2 flex flex-col gap-2 border-t-2 border-dashed border-[#1A1815]/15 pt-3 dark:border-[#F5EFE2]/15">
                                     {auth.user ? (
                                         <Button
                                             asChild
-                                            className="w-full bg-[#0F3D2E] text-[#F6F3EC] hover:bg-[#15523E] dark:bg-[#E0A444] dark:text-[#11100E]"
+                                            className="w-full bg-[#1B4FD8] font-bold text-[#FFF9EE] hover:bg-[#1540B0]"
                                         >
                                             <Link href={dashboard()}>
                                                 Buka Dashboard
@@ -501,7 +512,7 @@ export default function Welcome() {
                                             <Button
                                                 asChild
                                                 variant="outline"
-                                                className="w-full border-[#171614]/20 bg-transparent dark:border-[#F4F0E8]/20"
+                                                className="w-full border-2 border-[#1A1815]/25 bg-transparent font-semibold dark:border-[#F5EFE2]/25"
                                             >
                                                 <Link href={login()}>
                                                     Masuk
@@ -509,10 +520,10 @@ export default function Welcome() {
                                             </Button>
                                             <Button
                                                 asChild
-                                                className="w-full bg-[#0F3D2E] text-[#F6F3EC] hover:bg-[#15523E] dark:bg-[#E0A444] dark:text-[#11100E]"
+                                                className="w-full bg-[#1B4FD8] font-bold text-[#FFF9EE] hover:bg-[#1540B0]"
                                             >
                                                 <Link href={register()}>
-                                                    Buat Toko
+                                                    Buat Toko Gratis
                                                 </Link>
                                             </Button>
                                         </>
@@ -524,28 +535,31 @@ export default function Welcome() {
                 </header>
 
                 <main>
-                    {/* First Viewport: Editorial Thesis + Working Subdomain Action + Live Storefront Stage */}
+                    {/* First Viewport: Stamp Headline + Label Input Bar + Perforated Storefront Sheet */}
                     <section className="mx-auto max-w-6xl px-4 pt-12 pb-16 sm:px-6 md:pt-16 md:pb-24 lg:px-8">
                         <div className="grid items-end gap-8 lg:grid-cols-12">
                             <div className="lg:col-span-7">
-                                <h1 className="font-display text-4xl leading-[1.04] font-bold tracking-[-0.03em] text-balance sm:text-5xl lg:text-[4rem]">
-                                    Toko online dengan subdomain sendiri, siap
-                                    dibagikan hari ini.
+                                <h1 className="font-display text-4xl leading-[1.03] font-extrabold tracking-[-0.035em] text-balance sm:text-5xl lg:text-[3.85rem]">
+                                    Cap nama usaha Anda,{' '}
+                                    <span className="inline-block -rotate-1 rounded-md bg-[#D13B24] px-3 py-0.5 text-[#FFF9EE] dark:bg-[#E5533B] dark:text-[#141210]">
+                                        langsung jadi
+                                    </span>{' '}
+                                    etalase siap jual.
                                 </h1>
                             </div>
 
-                            <div className="flex flex-col gap-5 lg:col-span-5 lg:pb-1">
-                                <p className="max-w-md text-base leading-relaxed text-[#4D4A43] dark:text-[#B9B3A7]">
-                                    Kelola satu atau beberapa etalase, susun
-                                    kategori, dan perbarui stok produk dari satu
-                                    dashboard tanpa pusing urusan server.
+                            <div className="flex flex-col gap-4 lg:col-span-5 lg:pb-1">
+                                <p className="max-w-md text-base leading-relaxed text-[#4A443C] dark:text-[#C5BEB2]">
+                                    Seperti label kemasan yang rapi: ketik nama
+                                    toko, dapatkan link subdomain sendiri, lalu
+                                    tempel di bio Instagram dan WhatsApp.
                                 </p>
 
-                                {/* Working Primary Action: Subdomain Claim Bar */}
+                                {/* Tactile Label Input Bar */}
                                 <div className="flex flex-col gap-2">
-                                    <div className="flex flex-col gap-2 sm:flex-row sm:items-stretch">
-                                        <label className="flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-[#171614]/20 bg-[#FCFBF8] px-3 py-2.5 focus-within:border-[#0F3D2E] focus-within:ring-2 focus-within:ring-[#0F3D2E]/20 dark:border-[#F4F0E8]/20 dark:bg-[#191815] dark:focus-within:border-[#E0A444] dark:focus-within:ring-[#E0A444]/25">
-                                            <Globe className="size-4 shrink-0 text-[#0F3D2E] dark:text-[#E0A444]" />
+                                    <div className="flex flex-col gap-2 rounded-xl border-2 border-[#1A1815] bg-[#FFFDF7] p-2 sm:flex-row sm:items-stretch dark:border-[#F5EFE2]/30 dark:bg-[#1C1916]">
+                                        <label className="flex min-w-0 flex-1 items-center gap-2 px-2.5 py-2">
+                                            <Globe className="size-4 shrink-0 text-[#1B4FD8] dark:text-[#6694FF]" />
                                             <input
                                                 type="text"
                                                 value={customStoreName}
@@ -555,16 +569,16 @@ export default function Welcome() {
                                                         e.target.value,
                                                     )
                                                 }
-                                                aria-label="Nama toko untuk pratinjau subdomain"
-                                                placeholder="Ketik nama toko Anda"
-                                                className="w-full min-w-0 bg-transparent text-sm font-medium outline-none placeholder:text-[#78746B] dark:placeholder:text-[#8E887D]"
+                                                aria-label="Ketik nama usaha Anda untuk melihat pratinjau link toko"
+                                                placeholder="Tulis nama usaha Anda…"
+                                                className="w-full min-w-0 bg-transparent text-sm font-bold outline-none placeholder:font-normal placeholder:text-[#847C71] dark:placeholder:text-[#968E83]"
                                             />
                                         </label>
 
                                         <Button
                                             asChild
                                             size="lg"
-                                            className="h-auto rounded-lg bg-[#0F3D2E] px-5 py-2.5 text-sm font-semibold text-[#F6F3EC] hover:bg-[#15523E] dark:bg-[#E0A444] dark:text-[#11100E] dark:hover:bg-[#EAB45C]"
+                                            className="h-auto rounded-lg bg-[#D13B24] px-5 py-2.5 text-sm font-bold text-[#FFF9EE] hover:bg-[#B8301B] dark:bg-[#E5533B] dark:text-[#141210] dark:hover:bg-[#EF6852]"
                                         >
                                             <Link
                                                 href={
@@ -576,42 +590,65 @@ export default function Welcome() {
                                             >
                                                 {auth.user
                                                     ? 'Kelola Toko'
-                                                    : 'Klaim Subdomain'}
+                                                    : 'Klaim Link Toko'}
                                                 <ArrowRight className="size-4" />
                                             </Link>
                                         </Button>
                                     </div>
-                                    <p className="font-mono text-xs text-[#59554D] dark:text-[#A59F93]">
-                                        Pratinjau alamat:{' '}
-                                        <span className="font-medium text-[#0F3D2E] dark:text-[#E0A444]">
-                                            https://{previewSlug}.toko.id
+
+                                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#544D44] dark:text-[#B4ACA0]">
+                                        <span className="font-mono">
+                                            Alamat pratinjau:{' '}
+                                            <strong className="font-semibold text-[#1B4FD8] dark:text-[#7AA3FF]">
+                                                {previewUrl}
+                                            </strong>
                                         </span>
-                                    </p>
+                                        <button
+                                            type="button"
+                                            onClick={handleCopyPreviewUrl}
+                                            className="inline-flex items-center gap-1 font-semibold text-[#D13B24] underline-offset-4 hover:underline dark:text-[#F0715B]"
+                                        >
+                                            {copiedLink ? (
+                                                <>
+                                                    <Check className="size-3.5" />
+                                                    Disalin
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <Copy className="size-3.5" />
+                                                    Salin contoh link
+                                                </>
+                                            )}
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
 
-                        {/* Interactive Storefront Stage (Flat, Single-Layer, Real Working Filters) */}
+                        {/* Packaging Label Sheet — Interactive Storefront */}
                         <div
-                            id="etalase"
-                            className="mt-12 scroll-mt-24 overflow-hidden rounded-2xl border border-[#171614]/15 bg-[#FCFBF8] dark:border-[#F4F0E8]/15 dark:bg-[#191815]"
+                            id="coba-stempel"
+                            className="mt-10 scroll-mt-24 overflow-hidden rounded-2xl border-2 border-[#1A1815] bg-[#FFFDF7] dark:border-[#F5EFE2]/25 dark:bg-[#1C1916]"
                         >
-                            {/* Stage Top Bar: Address + Preset Switcher */}
-                            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#171614]/12 bg-[#EFECE3] px-4 py-3 sm:px-6 dark:border-[#F4F0E8]/12 dark:bg-[#141310]">
-                                <div className="flex min-w-0 items-center gap-2 font-mono text-xs text-[#4D4A43] dark:text-[#B9B3A7]">
-                                    <Lock className="size-3.5 shrink-0 text-[#0F3D2E] dark:text-[#E0A444]" />
+                            {/* Cobalt Shipping-Label Strip */}
+                            <div className="flex flex-wrap items-center justify-between gap-3 bg-[#1B4FD8] px-4 py-3 text-[#FFF9EE] sm:px-6 dark:bg-[#173FA8]">
+                                <div className="flex min-w-0 items-center gap-2 font-mono text-xs">
+                                    <Lock className="size-3.5 shrink-0 text-[#FDE047]" />
                                     <span className="truncate">
                                         https://
-                                        <strong className="font-semibold text-[#171614] dark:text-[#F4F0E8]">
+                                        <strong className="font-bold underline decoration-[#FDE047]/70 underline-offset-2">
                                             {previewSlug}
                                         </strong>
                                         .toko.id
                                     </span>
+                                    <span className="hidden rounded bg-[#FFF9EE]/15 px-2 py-0.5 text-[10px] font-bold tracking-wide uppercase sm:inline-block">
+                                        Etalase Aktif
+                                    </span>
                                 </div>
 
                                 <div className="flex flex-wrap items-center gap-1.5">
-                                    <span className="mr-1 text-xs text-[#59554D] dark:text-[#9E988D]">
-                                        Contoh etalase interaktif:
+                                    <span className="mr-1 text-xs text-[#DBE6FF]">
+                                        Contoh usaha:
                                     </span>
                                     {DEMO_STORES.map((store, index) => (
                                         <button
@@ -620,10 +657,10 @@ export default function Welcome() {
                                             onClick={() =>
                                                 handleSelectStore(index)
                                             }
-                                            className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                                            className={`rounded-full px-3 py-1 text-xs font-bold transition-colors ${
                                                 selectedStoreIndex === index
-                                                    ? 'bg-[#0F3D2E] text-[#F6F3EC] dark:bg-[#E0A444] dark:text-[#11100E]'
-                                                    : 'border border-[#171614]/15 bg-transparent text-[#4D4A43] hover:border-[#171614]/35 hover:text-[#171614] dark:border-[#F4F0E8]/15 dark:text-[#B9B3A7] dark:hover:border-[#F4F0E8]/35 dark:hover:text-[#F4F0E8]'
+                                                    ? 'bg-[#FFF9EE] text-[#1B4FD8]'
+                                                    : 'border border-[#FFF9EE]/30 bg-transparent text-[#FFF9EE] hover:bg-[#FFF9EE]/15'
                                             }`}
                                         >
                                             {store.name}
@@ -632,35 +669,35 @@ export default function Welcome() {
                                 </div>
                             </div>
 
-                            {/* Storefront Header */}
-                            <div className="border-b border-[#171614]/10 px-4 py-6 sm:px-6 dark:border-[#F4F0E8]/10">
+                            {/* Store Identity + Working Search & Category Pills */}
+                            <div className="border-b-2 border-dashed border-[#1A1815]/18 px-4 py-6 sm:px-6 dark:border-[#F5EFE2]/18">
                                 <div className="flex flex-wrap items-start justify-between gap-4">
                                     <div className="flex items-start gap-3.5">
-                                        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#0F3D2E] text-[#F6F3EC] dark:bg-[#E0A444] dark:text-[#11100E]">
+                                        <span className="flex size-11 shrink-0 -rotate-2 items-center justify-center rounded-xl bg-[#D13B24] text-[#FFF9EE] dark:bg-[#E5533B] dark:text-[#141210]">
                                             <Store className="size-5" />
                                         </span>
                                         <div>
-                                            <h2 className="font-display text-xl font-bold tracking-[-0.02em]">
+                                            <h2 className="font-display text-xl font-extrabold tracking-[-0.02em]">
                                                 {displayStoreName}
                                             </h2>
-                                            <p className="mt-1 max-w-2xl text-sm text-[#4D4A43] dark:text-[#B9B3A7]">
+                                            <p className="mt-1 max-w-2xl text-sm text-[#4A443C] dark:text-[#C5BEB2]">
                                                 {activeStore.tagline}
                                             </p>
                                         </div>
                                     </div>
-                                    <div className="flex items-center gap-4 text-xs font-medium text-[#4D4A43] dark:text-[#B9B3A7]">
+
+                                    <div className="flex items-center gap-4 text-xs font-semibold text-[#4A443C] dark:text-[#C5BEB2]">
                                         <span className="inline-flex items-center gap-1.5">
-                                            <Phone className="size-3.5 text-[#0F3D2E] dark:text-[#E0A444]" />
+                                            <Phone className="size-3.5 text-[#D13B24] dark:text-[#F0715B]" />
                                             {activeStore.phone}
                                         </span>
                                         <span>{activeStore.city}</span>
                                     </div>
                                 </div>
 
-                                {/* Working Search & Category Filter */}
-                                <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                                <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                     <div className="relative w-full sm:max-w-xs">
-                                        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[#6B675E] dark:text-[#9E988D]" />
+                                        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[#746D63] dark:text-[#9E968A]" />
                                         <input
                                             type="search"
                                             value={searchQuery}
@@ -668,7 +705,7 @@ export default function Welcome() {
                                                 setSearchQuery(e.target.value)
                                             }
                                             placeholder={`Cari di ${displayStoreName}…`}
-                                            className="w-full rounded-lg border border-[#171614]/15 bg-[#F6F3EC] py-2 pr-3 pl-9 text-sm outline-none focus:border-[#0F3D2E] dark:border-[#F4F0E8]/15 dark:bg-[#11100E] dark:focus:border-[#E0A444]"
+                                            className="w-full rounded-lg border-2 border-[#1A1815]/15 bg-[#F5EFE2] py-2 pr-3 pl-9 text-sm font-medium outline-none focus:border-[#1B4FD8] dark:border-[#F5EFE2]/20 dark:bg-[#141210] dark:focus:border-[#6694FF]"
                                         />
                                     </div>
 
@@ -683,11 +720,11 @@ export default function Welcome() {
                                                             category,
                                                         )
                                                     }
-                                                    className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
+                                                    className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors ${
                                                         activeCategory ===
                                                         category
-                                                            ? 'bg-[#171614] text-[#F6F3EC] dark:bg-[#F4F0E8] dark:text-[#11100E]'
-                                                            : 'border border-[#171614]/15 text-[#4D4A43] hover:text-[#171614] dark:border-[#F4F0E8]/15 dark:text-[#B9B3A7] dark:hover:text-[#F4F0E8]'
+                                                            ? 'bg-[#1A1815] text-[#FFF9EE] dark:bg-[#F5EFE2] dark:text-[#141210]'
+                                                            : 'border border-[#1A1815]/20 text-[#4A443C] hover:border-[#1A1815] hover:text-[#1A1815] dark:border-[#F5EFE2]/20 dark:text-[#BDB5A9] dark:hover:border-[#F5EFE2] dark:hover:text-[#F5EFE2]'
                                                     }`}
                                                 >
                                                     {category}
@@ -698,12 +735,62 @@ export default function Welcome() {
                                 </div>
                             </div>
 
-                            {/* Storefront Product Catalog (Hairline Grid, No Nested Cards) */}
+                            {/* Interactive Product Detail Strip */}
+                            {selectedProduct && (
+                                <div className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-dashed border-[#1A1815]/18 bg-[#F5EFE2] px-4 py-4 sm:px-6 dark:border-[#F5EFE2]/18 dark:bg-[#141210]">
+                                    <div className="min-w-0">
+                                        <p className="font-mono text-xs font-bold text-[#1B4FD8] uppercase dark:text-[#7AA3FF]">
+                                            Detail contoh ·{' '}
+                                            {selectedProduct.category} · Stok{' '}
+                                            {selectedProduct.stock}
+                                        </p>
+                                        <p className="mt-0.5 font-display text-base font-extrabold">
+                                            {selectedProduct.name} —{' '}
+                                            <span className="font-mono text-[#D13B24] tabular-nums dark:text-[#F0715B]">
+                                                {selectedProduct.price}
+                                            </span>
+                                        </p>
+                                        <p className="mt-0.5 text-xs text-[#4A443C] dark:text-[#C5BEB2]">
+                                            {selectedProduct.note}
+                                        </p>
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                        <Button
+                                            asChild
+                                            size="sm"
+                                            className="rounded-lg bg-[#D13B24] font-bold text-[#FFF9EE] hover:bg-[#B8301B] dark:bg-[#E5533B] dark:text-[#141210]"
+                                        >
+                                            <Link
+                                                href={
+                                                    auth.user
+                                                        ? dashboard()
+                                                        : register()
+                                                }
+                                                prefetch
+                                            >
+                                                Buat Etalase Seperti Ini
+                                            </Link>
+                                        </Button>
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                setSelectedProductId(null)
+                                            }
+                                            aria-label="Tutup detail produk"
+                                            className="rounded-md p-1.5 text-[#544D44] hover:bg-[#1A1815]/8 dark:text-[#BDB5A9] dark:hover:bg-[#F5EFE2]/10"
+                                        >
+                                            <X className="size-4" />
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Perforated Price-Tag Product Grid */}
                             {filteredProducts.length === 0 ? (
                                 <div className="px-6 py-14 text-center">
-                                    <p className="text-sm font-medium">
-                                        Tidak ada produk yang cocok dengan “
-                                        {searchQuery}”.
+                                    <p className="text-sm font-semibold">
+                                        Produk “{searchQuery}” tidak ditemukan
+                                        di contoh etalase ini.
                                     </p>
                                     <button
                                         type="button"
@@ -711,76 +798,94 @@ export default function Welcome() {
                                             setSearchQuery('');
                                             setActiveCategory('Semua');
                                         }}
-                                        className="mt-2 text-xs font-semibold text-[#0F3D2E] underline underline-offset-4 dark:text-[#E0A444]"
+                                        className="mt-2 text-xs font-bold text-[#D13B24] underline underline-offset-4 dark:text-[#F0715B]"
                                     >
                                         Tampilkan semua produk
                                     </button>
                                 </div>
                             ) : (
-                                <div className="grid divide-y divide-[#171614]/10 sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4 dark:divide-[#F4F0E8]/10">
-                                    {filteredProducts.map((product) => (
-                                        <div
-                                            key={product.id}
-                                            className="flex flex-col justify-between gap-4 p-5 transition-colors hover:bg-[#F6F3EC]/70 dark:hover:bg-[#11100E]/50"
-                                        >
-                                            <div className="flex flex-col gap-3">
-                                                <div
-                                                    className={`flex aspect-[4/3] items-end justify-between rounded-xl p-3.5 ${product.swatch}`}
-                                                >
-                                                    <span className="text-xs font-semibold tracking-tight opacity-85">
-                                                        {product.category}
-                                                    </span>
-                                                    <span className="font-mono text-[11px] tabular-nums opacity-75">
-                                                        Stok {product.stock}
-                                                    </span>
+                                <div className="grid divide-y-2 divide-dashed divide-[#1A1815]/15 sm:grid-cols-2 sm:divide-x-2 sm:divide-y-0 lg:grid-cols-4 dark:divide-[#F5EFE2]/15">
+                                    {filteredProducts.map((product) => {
+                                        const isSelected =
+                                            selectedProductId === product.id;
+                                        return (
+                                            <button
+                                                key={product.id}
+                                                type="button"
+                                                onClick={() =>
+                                                    setSelectedProductId(
+                                                        isSelected
+                                                            ? null
+                                                            : product.id,
+                                                    )
+                                                }
+                                                className={`flex flex-col justify-between gap-4 p-5 text-left transition-colors ${
+                                                    isSelected
+                                                        ? 'bg-[#F5EFE2] dark:bg-[#141210]'
+                                                        : 'hover:bg-[#F5EFE2]/60 dark:hover:bg-[#141210]/50'
+                                                }`}
+                                            >
+                                                <div className="flex w-full flex-col gap-3">
+                                                    <div
+                                                        className={`flex aspect-[4/3] items-end justify-between rounded-xl p-3.5 ${product.swatch}`}
+                                                    >
+                                                        <span className="font-mono text-[11px] font-bold uppercase">
+                                                            {product.category}
+                                                        </span>
+                                                        <span className="font-mono text-[11px] font-semibold tabular-nums">
+                                                            Stok {product.stock}
+                                                        </span>
+                                                    </div>
+
+                                                    <div>
+                                                        <h3 className="font-display text-base font-extrabold tracking-[-0.015em]">
+                                                            {product.name}
+                                                        </h3>
+                                                        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#544D44] dark:text-[#B4ACA0]">
+                                                            {product.note}
+                                                        </p>
+                                                    </div>
                                                 </div>
 
-                                                <div>
-                                                    <h3 className="font-display text-base font-semibold tracking-[-0.01em]">
-                                                        {product.name}
-                                                    </h3>
-                                                    <p className="mt-1 text-xs leading-relaxed text-[#59554D] dark:text-[#A59F93]">
-                                                        {product.note}
-                                                    </p>
+                                                <div className="flex w-full items-center justify-between border-t border-dashed border-[#1A1815]/20 pt-3 dark:border-[#F5EFE2]/20">
+                                                    <span className="font-mono text-sm font-bold text-[#D13B24] tabular-nums dark:text-[#F0715B]">
+                                                        {product.price}
+                                                    </span>
+                                                    <span className="text-xs font-bold text-[#1B4FD8] dark:text-[#7AA3FF]">
+                                                        {isSelected
+                                                            ? 'Sedang dilihat'
+                                                            : 'Lihat detail'}
+                                                    </span>
                                                 </div>
-                                            </div>
-
-                                            <div className="flex items-center justify-between border-t border-[#171614]/8 pt-3 dark:border-[#F4F0E8]/8">
-                                                <span className="font-mono text-sm font-semibold tabular-nums">
-                                                    {product.price}
-                                                </span>
-                                                <span className="text-xs font-medium text-[#0F3D2E] dark:text-[#E0A444]">
-                                                    Tersedia
-                                                </span>
-                                            </div>
-                                        </div>
-                                    ))}
+                                            </button>
+                                        );
+                                    })}
                                 </div>
                             )}
                         </div>
                     </section>
 
-                    {/* Committed Color Field: Deep Botanical Forest Band — Platform Capabilities */}
+                    {/* Committed Cobalt Band: Practical UMKM Benefits */}
                     <section
-                        id="kemampuan"
-                        className="scroll-mt-16 bg-[#0F3D2E] py-20 text-[#F6F3EC] sm:py-28 dark:bg-[#0B2D22]"
+                        id="kenapa"
+                        className="scroll-mt-16 bg-[#1B4FD8] py-20 text-[#FFF9EE] sm:py-28 dark:bg-[#14399E]"
                     >
                         <div className="mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
                             <div className="flex flex-col gap-5 lg:sticky lg:top-28 lg:col-span-5 lg:self-start">
-                                <h2 className="font-display text-3xl leading-[1.1] font-bold tracking-[-0.025em] text-balance sm:text-4xl">
-                                    Dibangun untuk pemilik bisnis yang ingin
-                                    bergerak cepat, bukan mengurus server.
+                                <h2 className="font-display text-3xl leading-[1.08] font-extrabold tracking-[-0.03em] text-balance sm:text-4xl">
+                                    Semua yang dibutuhkan pemilik UMKM, tanpa
+                                    ribet urusan teknis.
                                 </h2>
-                                <p className="max-w-md text-base leading-relaxed text-[#C6DDD4]">
-                                    Semua fondasi toko online—mulai dari isolasi
-                                    multi-toko, subdomain publik, sampai
-                                    keamanan akun—bekerja rapi di balik layar.
+                                <p className="max-w-md text-base leading-relaxed text-[#D8E5FF]">
+                                    Fokus siapkan produk terbaik Anda—etalase,
+                                    link subdomain, kategori, dan keamanan akun
+                                    langsung siap dipakai dari hari pertama.
                                 </p>
                                 <div className="pt-2">
                                     <Button
                                         asChild
                                         size="lg"
-                                        className="rounded-md bg-[#E0A444] px-5 font-semibold text-[#11100E] hover:bg-[#EAB45C]"
+                                        className="rounded-lg bg-[#FFF9EE] px-5 font-extrabold text-[#1B4FD8] hover:bg-[#F5EFE2]"
                                     >
                                         <Link
                                             href={
@@ -791,30 +896,30 @@ export default function Welcome() {
                                             prefetch
                                         >
                                             {auth.user
-                                                ? 'Masuk ke Dashboard'
-                                                : 'Mulai Gratis Sekarang'}
-                                            <ArrowUpRight className="size-4" />
+                                                ? 'Buka Dashboard Saya'
+                                                : 'Daftar & Buat Toko Pertama'}
+                                            <ArrowRight className="size-4" />
                                         </Link>
                                     </Button>
                                 </div>
                             </div>
 
-                            <div className="divide-y divide-[#F6F3EC]/15 border-t border-b border-[#F6F3EC]/15 lg:col-span-7">
-                                {CAPABILITIES.map((item) => (
+                            <div className="divide-y-2 divide-dashed divide-[#FFF9EE]/20 border-y-2 border-dashed border-[#FFF9EE]/20 lg:col-span-7">
+                                {BENEFITS.map((item) => (
                                     <div
                                         key={item.title}
-                                        className="grid gap-3 py-6 sm:grid-cols-12 sm:gap-6"
+                                        className="grid gap-2.5 py-6 sm:grid-cols-12 sm:gap-6"
                                     >
                                         <div className="sm:col-span-4">
-                                            <span className="font-mono text-xs text-[#E0A444]">
-                                                {item.tag}
+                                            <span className="inline-block rounded bg-[#FFF9EE]/15 px-2.5 py-1 font-mono text-[11px] font-bold tracking-wide text-[#FDE047]">
+                                                {item.label}
                                             </span>
                                         </div>
                                         <div className="flex flex-col gap-2 sm:col-span-8">
-                                            <h3 className="font-display text-xl font-semibold tracking-[-0.015em]">
+                                            <h3 className="font-display text-xl font-bold tracking-[-0.015em]">
                                                 {item.title}
                                             </h3>
-                                            <p className="text-sm leading-relaxed text-[#CFE3DB]">
+                                            <p className="text-sm leading-relaxed text-[#E2ECFF]">
                                                 {item.detail}
                                             </p>
                                         </div>
@@ -824,145 +929,60 @@ export default function Welcome() {
                         </div>
                     </section>
 
-                    {/* Workflow + Single-Layer Merchant Ledger */}
+                    {/* Perforated 3-Step Strip */}
                     <section
-                        id="alur"
-                        className="scroll-mt-16 border-b border-[#171614]/12 py-20 sm:py-28 dark:border-[#F4F0E8]/12"
+                        id="cara-mulai"
+                        className="scroll-mt-16 border-b-2 border-dashed border-[#1A1815]/18 py-20 sm:py-28 dark:border-[#F5EFE2]/18"
                     >
                         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
                             <div className="max-w-2xl">
-                                <h2 className="font-display text-3xl leading-[1.1] font-bold tracking-[-0.025em] text-balance sm:text-4xl">
-                                    Tiga langkah dari pendaftaran hingga link
-                                    etalase siap dibagikan.
+                                <h2 className="font-display text-3xl leading-[1.08] font-extrabold tracking-[-0.03em] text-balance sm:text-4xl">
+                                    Tiga langkah santai sampai link toko Anda
+                                    siap dibagikan.
                                 </h2>
                             </div>
 
-                            <div className="mt-12 grid divide-y divide-[#171614]/12 border-y border-[#171614]/12 md:grid-cols-3 md:divide-x md:divide-y-0 dark:divide-[#F4F0E8]/12 dark:border-[#F4F0E8]/12">
-                                <div className="flex flex-col gap-3 py-7 md:pr-8">
-                                    <h3 className="font-display text-xl font-bold tracking-[-0.015em]">
-                                        Daftar atau masuk via Google
-                                    </h3>
-                                    <p className="text-sm leading-relaxed text-[#4D4A43] dark:text-[#B9B3A7]">
-                                        Buat akun dengan email atau langsung
-                                        hubungkan akun Google Anda. Tidak ada
-                                        proses pemasangan plugin atau tema yang
-                                        berbelit.
-                                    </p>
-                                </div>
-                                <div className="flex flex-col gap-3 py-7 md:px-8">
-                                    <h3 className="font-display text-xl font-bold tracking-[-0.015em]">
-                                        Tentukan nama dan subdomain toko
-                                    </h3>
-                                    <p className="text-sm leading-relaxed text-[#4D4A43] dark:text-[#B9B3A7]">
-                                        Isi profil singkat, nomor kontak, dan
-                                        pilih subdomain yang mudah diingat
-                                        pelanggan. Etalase langsung aktif di
-                                        alamat tersebut.
-                                    </p>
-                                </div>
-                                <div className="flex flex-col gap-3 py-7 md:pl-8">
-                                    <h3 className="font-display text-xl font-bold tracking-[-0.015em]">
-                                        Susun katalog dan bagikan link
-                                    </h3>
-                                    <p className="text-sm leading-relaxed text-[#4D4A43] dark:text-[#B9B3A7]">
-                                        Tambahkan kategori dan produk beserta
-                                        foto serta stoknya, lalu bagikan link
-                                        etalase ke WhatsApp, Instagram, atau
-                                        TikTok Anda.
-                                    </p>
-                                </div>
-                            </div>
-
-                            {/* Single-Layer Merchant Dashboard Ledger */}
-                            <div className="mt-16 overflow-hidden rounded-2xl border border-[#171614]/15 bg-[#FCFBF8] dark:border-[#F4F0E8]/15 dark:bg-[#191815]">
-                                <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#171614]/12 px-5 py-4 sm:px-6 dark:border-[#F4F0E8]/12">
-                                    <div>
-                                        <h3 className="font-display text-lg font-bold tracking-[-0.015em]">
-                                            Gambaran Dashboard Pemilik Toko
+                            <div className="mt-12 grid divide-y-2 divide-dashed divide-[#1A1815]/18 border-y-2 border-dashed border-[#1A1815]/18 md:grid-cols-3 md:divide-x-2 md:divide-y-0 dark:divide-[#F5EFE2]/18 dark:border-[#F5EFE2]/18">
+                                {STEPS.map((step, index) => (
+                                    <div
+                                        key={step.title}
+                                        className={`flex flex-col gap-3 py-8 ${
+                                            index === 0
+                                                ? 'md:pr-8'
+                                                : index === 1
+                                                  ? 'md:px-8'
+                                                  : 'md:pl-8'
+                                        }`}
+                                    >
+                                        <span className="inline-flex w-fit -rotate-1 rounded border-2 border-[#D13B24] px-2.5 py-0.5 font-mono text-[11px] font-bold tracking-wider text-[#D13B24] dark:border-[#F0715B] dark:text-[#F0715B]">
+                                            {step.stamp}
+                                        </span>
+                                        <h3 className="font-display text-xl font-extrabold tracking-[-0.015em]">
+                                            {step.title}
                                         </h3>
-                                        <p className="text-xs text-[#59554D] dark:text-[#A59F93]">
-                                            Contoh tampilan pengelolaan beberapa
-                                            toko aktif dalam satu akun.
+                                        <p className="text-sm leading-relaxed text-[#4A443C] dark:text-[#C5BEB2]">
+                                            {step.detail}
                                         </p>
                                     </div>
-                                    <span className="font-mono text-xs text-[#0F3D2E] dark:text-[#E0A444]">
-                                        3 toko dikelola
-                                    </span>
-                                </div>
-
-                                <div className="overflow-x-auto">
-                                    <table className="w-full text-left text-sm">
-                                        <thead className="border-b border-[#171614]/10 bg-[#EFECE3]/60 text-xs font-medium text-[#59554D] dark:border-[#F4F0E8]/10 dark:bg-[#141310] dark:text-[#A59F93]">
-                                            <tr>
-                                                <th className="px-5 py-3 sm:px-6">
-                                                    Toko & Subdomain
-                                                </th>
-                                                <th className="px-4 py-3">
-                                                    Status
-                                                </th>
-                                                <th className="px-4 py-3 text-right">
-                                                    Produk
-                                                </th>
-                                                <th className="px-4 py-3 text-right">
-                                                    Tayang
-                                                </th>
-                                                <th className="px-5 py-3 text-right sm:px-6">
-                                                    Kategori
-                                                </th>
-                                            </tr>
-                                        </thead>
-                                        <tbody className="divide-y divide-[#171614]/10 dark:divide-[#F4F0E8]/10">
-                                            {DASHBOARD_ROWS.map((row) => (
-                                                <tr
-                                                    key={row.name}
-                                                    className="transition-colors hover:bg-[#F6F3EC]/70 dark:hover:bg-[#11100E]/50"
-                                                >
-                                                    <td className="px-5 py-4 sm:px-6">
-                                                        <p className="font-semibold">
-                                                            {row.name}
-                                                        </p>
-                                                        <p className="font-mono text-xs text-[#59554D] dark:text-[#A59F93]">
-                                                            {row.domain}
-                                                        </p>
-                                                    </td>
-                                                    <td className="px-4 py-4">
-                                                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0F3D2E]/10 px-2.5 py-0.5 text-xs font-medium text-[#0F3D2E] dark:bg-[#E0A444]/15 dark:text-[#E0A444]">
-                                                            <span className="size-1.5 rounded-full bg-current" />
-                                                            {row.status}
-                                                        </span>
-                                                    </td>
-                                                    <td className="px-4 py-4 text-right font-mono tabular-nums">
-                                                        {row.products}
-                                                    </td>
-                                                    <td className="px-4 py-4 text-right font-mono tabular-nums">
-                                                        {row.activeProducts}
-                                                    </td>
-                                                    <td className="px-5 py-4 text-right font-mono tabular-nums sm:px-6">
-                                                        {row.categories}
-                                                    </td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                </div>
+                                ))}
                             </div>
                         </div>
                     </section>
 
-                    {/* Editorial FAQ Section */}
+                    {/* Conversational FAQ */}
                     <section id="faq" className="scroll-mt-16 py-20 sm:py-28">
                         <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
                             <div className="flex flex-col gap-3 lg:col-span-4">
-                                <h2 className="font-display text-3xl leading-[1.1] font-bold tracking-[-0.025em] sm:text-4xl">
-                                    Pertanyaan sebelum memulai
+                                <h2 className="font-display text-3xl leading-[1.08] font-extrabold tracking-[-0.03em] sm:text-4xl">
+                                    Sering ditanyakan pemilik usaha
                                 </h2>
-                                <p className="text-sm leading-relaxed text-[#4D4A43] dark:text-[#B9B3A7]">
-                                    Hal-hal penting tentang subdomain,
-                                    multi-toko, dan keamanan akun Anda.
+                                <p className="text-sm leading-relaxed text-[#4A443C] dark:text-[#C5BEB2]">
+                                    Jawaban singkat dan jujur sebelum Anda
+                                    membuka etalase pertama.
                                 </p>
                             </div>
 
-                            <div className="divide-y divide-[#171614]/12 border-t border-b border-[#171614]/12 lg:col-span-8 dark:divide-[#F4F0E8]/12 dark:border-[#F4F0E8]/12">
+                            <div className="divide-y-2 divide-dashed divide-[#1A1815]/18 border-y-2 border-dashed border-[#1A1815]/18 lg:col-span-8 dark:divide-[#F5EFE2]/18 dark:border-[#F5EFE2]/18">
                                 {FAQS.map((faq, index) => {
                                     const isOpen = openFaqIndex === index;
                                     return (
@@ -975,11 +995,11 @@ export default function Welcome() {
                                                         isOpen ? null : index,
                                                     )
                                                 }
-                                                className="flex w-full items-center justify-between gap-4 py-5 text-left font-display text-base font-semibold tracking-[-0.01em] transition-colors hover:text-[#0F3D2E] sm:text-lg dark:hover:text-[#E0A444]"
+                                                className="flex w-full items-center justify-between gap-4 py-5 text-left font-display text-base font-bold tracking-[-0.01em] transition-colors hover:text-[#D13B24] sm:text-lg dark:hover:text-[#F0715B]"
                                             >
                                                 <span>{faq.question}</span>
                                                 <ChevronDown
-                                                    className={`size-4 shrink-0 text-[#59554D] transition-transform duration-200 dark:text-[#A59F93] ${
+                                                    className={`size-4 shrink-0 text-[#544D44] transition-transform duration-200 dark:text-[#B4ACA0] ${
                                                         isOpen
                                                             ? 'rotate-180'
                                                             : ''
@@ -987,7 +1007,7 @@ export default function Welcome() {
                                                 />
                                             </button>
                                             {isOpen && (
-                                                <p className="max-w-2xl pb-5 text-sm leading-relaxed text-[#4D4A43] dark:text-[#B9B3A7]">
+                                                <p className="max-w-2xl pb-5 text-sm leading-relaxed text-[#4A443C] dark:text-[#C5BEB2]">
                                                     {faq.answer}
                                                 </p>
                                             )}
@@ -998,17 +1018,17 @@ export default function Welcome() {
                         </div>
                     </section>
 
-                    {/* Anchored Closing Band */}
-                    <section className="bg-[#0F3D2E] text-[#F6F3EC] dark:bg-[#0B2D22]">
+                    {/* Anchored Ink Closing Band + Minimal Dashed Footer */}
+                    <section className="bg-[#1A1815] text-[#FFF9EE] dark:bg-[#0D0C0A]">
                         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 px-4 py-16 sm:px-6 md:flex-row md:items-end md:py-24 lg:px-8">
                             <div className="max-w-2xl">
-                                <h2 className="font-display text-3xl leading-[1.06] font-bold tracking-[-0.03em] text-balance sm:text-5xl">
-                                    Buka etalase pertama Anda hari ini.
+                                <h2 className="font-display text-3xl leading-[1.06] font-extrabold tracking-[-0.03em] text-balance sm:text-5xl">
+                                    Siap cap nama toko Anda dan mulai berjualan?
                                 </h2>
-                                <p className="mt-4 max-w-xl text-base text-[#C6DDD4]">
-                                    Daftar dalam hitungan detik, tentukan
-                                    subdomain toko Anda, dan mulai tampilkan
-                                    produk terbaik kepada calon pembeli.
+                                <p className="mt-4 max-w-xl text-base text-[#CFC8BC]">
+                                    Daftar gratis sekarang, pilih alamat
+                                    subdomain toko Anda, dan langsung pajang
+                                    produk terbaik untuk pelanggan.
                                 </p>
                             </div>
 
@@ -1017,7 +1037,7 @@ export default function Welcome() {
                                     <Button
                                         asChild
                                         size="lg"
-                                        className="h-11 rounded-md bg-[#E0A444] px-6 font-semibold text-[#11100E] hover:bg-[#EAB45C]"
+                                        className="h-11 rounded-lg bg-[#D13B24] px-6 font-bold text-[#FFF9EE] hover:bg-[#E54D35]"
                                     >
                                         <Link href={dashboard()} prefetch>
                                             Buka Dashboard
@@ -1029,7 +1049,7 @@ export default function Welcome() {
                                         <Button
                                             asChild
                                             size="lg"
-                                            className="h-11 rounded-md bg-[#E0A444] px-6 font-semibold text-[#11100E] hover:bg-[#EAB45C]"
+                                            className="h-11 rounded-lg bg-[#D13B24] px-6 font-bold text-[#FFF9EE] hover:bg-[#E54D35]"
                                         >
                                             <Link href={register()} prefetch>
                                                 Buat Toko Gratis
@@ -1040,10 +1060,10 @@ export default function Welcome() {
                                             asChild
                                             size="lg"
                                             variant="outline"
-                                            className="h-11 rounded-md border-[#F6F3EC]/25 bg-transparent px-6 text-[#F6F3EC] hover:bg-[#F6F3EC]/10 hover:text-[#F6F3EC]"
+                                            className="h-11 rounded-lg border-[#FFF9EE]/25 bg-transparent px-6 font-semibold text-[#FFF9EE] hover:bg-[#FFF9EE]/10 hover:text-[#FFF9EE]"
                                         >
                                             <Link href={login()} prefetch>
-                                                Masuk
+                                                Sudah Punya Akun? Masuk
                                             </Link>
                                         </Button>
                                     </>
@@ -1051,40 +1071,39 @@ export default function Welcome() {
                             </div>
                         </div>
 
-                        {/* Minimal Hairline Footer */}
-                        <footer className="border-t border-[#F6F3EC]/12">
-                            <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-4 py-8 text-xs text-[#B6D2C7] sm:flex-row sm:items-center sm:px-6 lg:px-8">
+                        <footer className="border-t-2 border-dashed border-[#FFF9EE]/15">
+                            <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-4 py-8 text-xs text-[#B5AEA2] sm:flex-row sm:items-center sm:px-6 lg:px-8">
                                 <div className="flex items-center gap-2.5">
-                                    <span className="flex size-6 items-center justify-center rounded bg-[#E0A444] text-[#11100E]">
+                                    <span className="flex size-6 -rotate-3 items-center justify-center rounded bg-[#D13B24] text-[#FFF9EE]">
                                         <AppLogoIcon className="size-3.5 fill-current" />
                                     </span>
-                                    <span className="font-display text-sm font-semibold text-[#F6F3EC]">
+                                    <span className="font-display text-sm font-bold text-[#FFF9EE]">
                                         {brandName}
                                     </span>
                                 </div>
 
                                 <div className="flex flex-wrap items-center gap-6">
                                     <a
-                                        href="#etalase"
-                                        className="hover:text-[#F6F3EC]"
+                                        href="#coba-stempel"
+                                        className="hover:text-[#FFF9EE]"
                                     >
-                                        Etalase
+                                        Coba Stempel
                                     </a>
                                     <a
-                                        href="#kemampuan"
-                                        className="hover:text-[#F6F3EC]"
+                                        href="#kenapa"
+                                        className="hover:text-[#FFF9EE]"
                                     >
-                                        Kemampuan
+                                        Kenapa di Sini
                                     </a>
                                     <a
-                                        href="#alur"
-                                        className="hover:text-[#F6F3EC]"
+                                        href="#cara-mulai"
+                                        className="hover:text-[#FFF9EE]"
                                     >
-                                        Alur Kerja
+                                        Cara Mulai
                                     </a>
                                     <a
                                         href="#faq"
-                                        className="hover:text-[#F6F3EC]"
+                                        className="hover:text-[#FFF9EE]"
                                     >
                                         Tanya Jawab
                                     </a>

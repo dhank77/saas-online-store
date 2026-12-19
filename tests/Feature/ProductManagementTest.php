@@ -5,6 +5,7 @@ use App\Models\Product;
 use App\Models\Store;
 use App\Models\User;
 use App\Services\StoreProvisioner;
+use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
     config([
@@ -199,6 +200,84 @@ test('product creation validates price and stock are non negative integers', fun
         test()->actingAs($user)
             ->post(route('products.store', $store), ['name' => 'X', 'price' => -5, 'stock' => -1])
             ->assertSessionHasErrors(['price', 'stock']);
+    } finally {
+        test()->actingAs($user)->delete(route('stores.destroy', $store));
+    }
+});
+
+test('owner can adjust stock in and out but stock never goes negative', function () {
+    $user = User::factory()->create();
+    $other = User::factory()->create();
+    $store = createShopFor($user, 'toko-produk-8');
+    $product = withinTenant($store, fn () => Product::create(['name' => 'Kopi', 'price' => 5000, 'stock' => 5]));
+
+    try {
+        test()->actingAs($user)
+            ->post(route('products.stock', [$store, $product]), ['direction' => 'in', 'quantity' => 4])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        expect(withinTenant($store, fn () => Product::firstOrFail()->stock))->toBe(9);
+
+        test()->actingAs($user)
+            ->post(route('products.stock', [$store, $product]), ['direction' => 'out', 'quantity' => 3])
+            ->assertSessionHasNoErrors();
+
+        expect(withinTenant($store, fn () => Product::firstOrFail()->stock))->toBe(6);
+
+        test()->actingAs($user)
+            ->post(route('products.stock', [$store, $product]), ['direction' => 'out', 'quantity' => 99])
+            ->assertSessionHasErrors('quantity');
+
+        test()->actingAs($user)
+            ->post(route('products.stock', [$store, $product]), ['direction' => 'sideways', 'quantity' => 1])
+            ->assertSessionHasErrors('direction');
+
+        test()->actingAs($user)
+            ->post(route('products.stock', [$store, $product]), ['direction' => 'in', 'quantity' => 0])
+            ->assertSessionHasErrors('quantity');
+
+        expect(withinTenant($store, fn () => Product::firstOrFail()->stock))->toBe(6);
+
+        test()->actingAs($other)
+            ->post(route('products.stock', [$store, $product]), ['direction' => 'in', 'quantity' => 1])
+            ->assertForbidden();
+
+        expect(withinTenant($store, fn () => Product::firstOrFail()->stock))->toBe(6);
+    } finally {
+        test()->actingAs($user)->delete(route('stores.destroy', $store));
+    }
+});
+
+test('product listing paginates at twelve per page for dashboard and storefront', function () {
+    $user = User::factory()->create();
+    $store = createShopFor($user, 'toko-produk-9');
+
+    try {
+        withinTenant($store, function () {
+            foreach (range(1, 14) as $i) {
+                Product::create(['name' => 'Produk '.$i, 'price' => 1000, 'stock' => 1]);
+            }
+        });
+
+        test()->actingAs($user)
+            ->get(route('products.index', $store))
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('products/index')
+                ->has('products.data', 12)
+                ->where('products.total', 14)
+            );
+
+        test()->get('http://'.$store->domain.'/')
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('products.data', 12)
+                ->where('products.total', 14)
+            );
+
+        test()->get('http://'.$store->domain.'/?page=2')
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('products.data', 2)
+            );
     } finally {
         test()->actingAs($user)->delete(route('stores.destroy', $store));
     }

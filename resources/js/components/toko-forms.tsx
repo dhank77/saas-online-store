@@ -1,5 +1,5 @@
 import { Form } from '@inertiajs/react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import CategoryController from '@/actions/App/Http/Controllers/CategoryController';
 import ProductController from '@/actions/App/Http/Controllers/ProductController';
 import StoreController from '@/actions/App/Http/Controllers/StoreController';
@@ -207,15 +207,31 @@ export function ProductForm({
     product?: Product;
     categories: Category[];
 }) {
+    const [preview, setPreview] = useState<string | null>(null);
+
+    useEffect(() => {
+        return () => {
+            if (preview) {
+                URL.revokeObjectURL(preview);
+            }
+        };
+    }, [preview]);
+
+    // File uploads must travel as multipart POST; Laravel's _method spoofing
+    // lets the server route the update to the PUT handler.
+    const formProps = product
+        ? {
+              action: ProductController.update.url({ store: store.slug, product: product.slug }),
+              method: 'post' as const,
+          }
+        : ProductController.store.form(store);
+
     return (
-        <Form
-            {...(product
-                ? ProductController.update.form({ store: store.slug, product: product.slug })
-                : ProductController.store.form(store))}
-            className="max-w-xl space-y-6"
-        >
+        <Form {...formProps} encType="multipart/form-data" className="max-w-xl space-y-6">
             {({ processing, errors }) => (
                 <>
+                    {product && <input type="hidden" name="_method" value="PUT" />}
+
                     <Field label="Nama produk" htmlFor="name" error={errors.name}>
                         <Input
                             id="name"
@@ -267,15 +283,31 @@ export function ProductForm({
                         </Field>
                     </div>
 
-                    <Field label="URL gambar" htmlFor="image_url" error={errors.image_url}>
-                        <Input
-                            id="image_url"
-                            name="image_url"
-                            type="url"
-                            defaultValue={product?.image_url ?? ''}
-                            placeholder="https://…"
-                        />
-                    </Field>
+                    <div className="grid gap-2">
+                        <Field label="Foto produk" htmlFor="image" error={errors.image}>
+                            {(preview ?? product?.image_url) && (
+                                <img
+                                    src={preview ?? product?.image_url ?? ''}
+                                    alt="Pratinjau foto produk"
+                                    className="aspect-square w-40 rounded-lg border object-cover"
+                                />
+                            )}
+                            <Input
+                                id="image"
+                                name="image"
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp"
+                                onChange={(event) => {
+                                    const file = event.target.files?.[0];
+                                    setPreview(file ? URL.createObjectURL(file) : null);
+                                }}
+                            />
+                        </Field>
+                        <p className="-mt-4 text-sm text-muted-foreground">
+                            JPG, PNG, atau WEBP, maksimal 5MB. Foto otomatis dikompres dan &#40;saat ganti
+                            foto&#41; file lama dihapus.
+                        </p>
+                    </div>
 
                     <Field label="Deskripsi" htmlFor="description" error={errors.description}>
                         <textarea

@@ -33,7 +33,8 @@ class StorefrontController extends Controller
             ->when($request->string('category')->isNotEmpty(), fn ($query) => $query->whereHas('category', fn ($q) => $q->where('slug', $request->string('category'))))
             ->latest()
             ->paginate(12)
-            ->withQueryString();
+            ->withQueryString()
+            ->through(fn (Product $product): array => $this->present($product));
 
         return Inertia::render('storefront/show', [
             'store' => $store,
@@ -60,8 +61,29 @@ class StorefrontController extends Controller
 
         return Inertia::render('storefront/product', [
             'store' => $store,
-            'product' => $product,
+            'product' => $this->present($product),
         ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function present(Product $product): array
+    {
+        return [
+            'id' => $product->id,
+            'category_id' => $product->category_id,
+            'category' => $product->category,
+            'name' => $product->name,
+            'slug' => $product->slug,
+            'description' => $product->description,
+            'price' => $product->price,
+            'stock' => $product->stock,
+            'image_url' => $product->image_path !== null
+                ? route('storefront.media', ['filename' => basename($product->image_path)], absolute: false)
+                : null,
+            'is_active' => $product->is_active,
+        ];
     }
 
     protected function currentStore(): Store

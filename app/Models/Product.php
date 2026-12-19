@@ -22,12 +22,12 @@ use Illuminate\Support\Carbon;
  * @property string|null $description
  * @property int $price
  * @property int $stock
- * @property string|null $image_url
+ * @property string|null $image_path
  * @property bool $is_active
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['category_id', 'name', 'slug', 'description', 'price', 'stock', 'image_url', 'is_active'])]
+#[Fillable(['category_id', 'name', 'slug', 'description', 'price', 'stock', 'image_path', 'is_active'])]
 class Product extends Model
 {
     /** @use HasFactory<ProductFactory> */

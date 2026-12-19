@@ -2,12 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\InvalidProductImageException;
 use App\Http\Requests\SaveProductRequest;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Store;
+use App\Services\ProductImageService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -17,6 +21,8 @@ use Inertia\Response;
  */
 class ProductController extends Controller
 {
+    public function __construct(protected ProductImageService $images) {}
+
     public function index(Request $request, Store $store): Response
     {
         $this->authorizeStore($store);
@@ -26,7 +32,8 @@ class ProductController extends Controller
             ->when($request->string('search')->isNotEmpty(), fn ($query) => $query->where('name', 'like', '%'.$request->string('search').'%'))
             ->latest()
             ->paginate(12)
-            ->withQueryString();
+            ->withQueryString()
+            ->through(fn (Product $product): array => $this->present($store, $product));
 
         return Inertia::render('products/index', [
             'store' => $store,
@@ -47,10 +54,21 @@ class ProductController extends Controller
 
     public function store(SaveProductRequest $request, Store $store): RedirectResponse
     {
-        Product::create([
-            ...$request->validated(),
-            'is_active' => $request->boolean('is_active', true),
-        ]);
+        $validated = $request->validated();
+        unset($validated['image']);
+
+        $imagePath = $this->storeUploadedImage($request);
+
+        try {
+            Product::create([
+                ...$validated,
+                'image_path' => $imagePath,
+                'is_active' => $request->boolean('is_active', true),
+            ]);
+        } catch (\Throwable $e) {
+            $this->images->delete($imagePath);
+            throw $e;
+        }
 
         return redirect()->route('products.index', $store)
             ->with('success', 'Produk berhasil ditambahkan.');
@@ -60,19 +78,39 @@ class ProductController extends Controller
     {
         $this->authorizeStore($store);
 
+        $product = $this->resolveProduct($product);
+        $product->loadMissing('category');
+
         return Inertia::render('products/edit', [
             'store' => $store,
-            'product' => $this->resolveProduct($product),
+            'product' => $this->present($store, $product),
             'categories' => Category::orderBy('name')->get(['id', 'name', 'slug']),
         ]);
     }
 
     public function update(SaveProductRequest $request, Store $store, string $product): RedirectResponse
     {
-        $this->resolveProduct($product)->update([
-            ...$request->validated(),
-            'is_active' => $request->boolean('is_active'),
-        ]);
+        $product = $this->resolveProduct($product);
+        $validated = $request->validated();
+        unset($validated['image']);
+
+        $oldPath = $product->image_path;
+        $newPath = $this->storeUploadedImage($request, $oldPath);
+
+        try {
+            $product->update([
+                ...$validated,
+                'image_path' => $newPath ?? $oldPath,
+                'is_active' => $request->boolean('is_active'),
+            ]);
+        } catch (\Throwable $e) {
+            $this->images->delete($newPath);
+            throw $e;
+        }
+
+        if ($newPath !== null) {
+            $this->images->delete($oldPath);
+        }
 
         return redirect()->route('products.index', $store)
             ->with('success', 'Produk berhasil diperbarui.');
@@ -82,10 +120,50 @@ class ProductController extends Controller
     {
         $this->authorizeStore($store);
 
-        $this->resolveProduct($product)->delete();
+        $product = $this->resolveProduct($product);
+        $imagePath = $product->image_path;
+
+        $product->delete();
+        $this->images->delete($imagePath);
 
         return redirect()->route('products.index', $store)
             ->with('success', 'Produk berhasil dihapus.');
+    }
+
+    protected function storeUploadedImage(Request $request, ?string $replacingPath = null): ?string
+    {
+        $file = $request->file('image');
+
+        if (! $file instanceof UploadedFile) {
+            return null;
+        }
+
+        try {
+            return $this->images->store($file, $replacingPath);
+        } catch (InvalidProductImageException $e) {
+            throw ValidationException::withMessages(['image' => $e->getMessage()]);
+        }
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function present(Store $store, Product $product): array
+    {
+        return [
+            'id' => $product->id,
+            'category_id' => $product->category_id,
+            'category' => $product->category,
+            'name' => $product->name,
+            'slug' => $product->slug,
+            'description' => $product->description,
+            'price' => $product->price,
+            'stock' => $product->stock,
+            'image_url' => $product->image_path !== null
+                ? route('products.media', ['store' => $store, 'filename' => basename($product->image_path)])
+                : null,
+            'is_active' => $product->is_active,
+        ];
     }
 
     protected function resolveProduct(string $slug): Product
