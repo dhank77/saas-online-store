@@ -4,6 +4,11 @@ export type Store = {
     tenant_id?: string | null;
     domain?: string;
     subscription_status?: string;
+    subscription_status_label?: string;
+    trial_ends_at?: string | null;
+    subscription_ends_at?: string | null;
+    grace_ends_at?: string | null;
+    billing_url?: string;
     name: string;
     slug: string;
     description: string | null;
@@ -115,6 +120,38 @@ export type TrackedOrder = {
 export type StatusOption = {
     value: string;
     label: string;
+};
+
+export type SubscriptionPayment = {
+    id: number;
+    reference: string;
+    status: string;
+    status_label: string;
+    amount: number;
+    payment_channel: string | null;
+    payment_method: string | null;
+    paid_at: string | null;
+    period_start: string | null;
+    period_end: string | null;
+    created_at: string | null;
+    invoice_url: string | null;
+};
+
+export type SubscriptionState = {
+    status: string;
+    status_label: string;
+    trial_ends_at: string | null;
+    subscription_ends_at: string | null;
+    grace_ends_at: string | null;
+    is_suspended: boolean;
+};
+
+export type BillingPlan = {
+    product_name: string;
+    price: number;
+    currency: string;
+    trial_days: number;
+    grace_days: number;
 };
 
 export type Paginated<T> = {

@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
@@ -62,6 +63,22 @@ class Store extends Model
     /** @use HasFactory<StoreFactory> */
     use HasFactory;
 
+    public const SUBSCRIPTION_TRIAL = 'trial';
+
+    public const SUBSCRIPTION_ACTIVE = 'active';
+
+    public const SUBSCRIPTION_GRACE = 'grace';
+
+    public const SUBSCRIPTION_SUSPENDED = 'suspended';
+
+    /** @var array<string, string> */
+    public const SUBSCRIPTION_STATUS_LABELS = [
+        self::SUBSCRIPTION_TRIAL => 'Masa Trial',
+        self::SUBSCRIPTION_ACTIVE => 'Aktif',
+        self::SUBSCRIPTION_GRACE => 'Masa Tenggang',
+        self::SUBSCRIPTION_SUSPENDED => 'Suspended',
+    ];
+
     /** @var list<string> */
     protected $appends = ['domain'];
 
@@ -85,6 +102,28 @@ class Store extends Model
     public function isProvisioned(): bool
     {
         return $this->tenant_id !== null;
+    }
+
+    /** @return HasMany<SubscriptionPayment, $this> */
+    public function payments(): HasMany
+    {
+        return $this->hasMany(SubscriptionPayment::class);
+    }
+
+    /** @return HasMany<SubscriptionReminder, $this> */
+    public function reminders(): HasMany
+    {
+        return $this->hasMany(SubscriptionReminder::class);
+    }
+
+    public function isSubscriptionSuspended(): bool
+    {
+        return $this->subscription_status === self::SUBSCRIPTION_SUSPENDED;
+    }
+
+    public function subscriptionStatusLabel(): string
+    {
+        return self::SUBSCRIPTION_STATUS_LABELS[$this->subscription_status] ?? ucfirst($this->subscription_status);
     }
 
     /**

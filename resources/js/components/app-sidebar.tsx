@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { BookOpen, FolderGit2, LayoutGrid, Store } from 'lucide-react';
+import { BookOpen, CreditCard, FolderGit2, LayoutGrid, Store } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
@@ -13,7 +13,7 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { dashboard } from '@/routes';
+import { dashboard, pricing } from '@/routes';
 import { index as storesIndex } from '@/routes/stores';
 import type { NavItem } from '@/types';
 
@@ -27,6 +27,11 @@ const mainNavItems: NavItem[] = [
         title: 'Toko Saya',
         href: storesIndex(),
         icon: Store,
+    },
+    {
+        title: 'Harga & Langganan',
+        href: pricing(),
+        icon: CreditCard,
     },
 ];
 

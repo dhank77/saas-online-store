@@ -25,6 +25,12 @@ return Application::configure(basePath: dirname(__DIR__))
             AddLinkHeadersForPreloadedAssets::class,
             VerifyRecaptcha::class,
         ]);
+
+        // iPaymu signs the raw callback body with the merchant VA number;
+        // there is no browser session/CSRF token on gateway callbacks.
+        $middleware->validateCsrfTokens(except: [
+            'ipaymu/callback',
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

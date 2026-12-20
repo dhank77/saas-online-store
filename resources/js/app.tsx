@@ -14,6 +14,8 @@ void createInertiaApp({
         switch (true) {
             case name === 'welcome':
                 return null;
+            case name === 'pricing' || name.startsWith('pricing/'):
+                return null;
             case name.startsWith('storefront/'):
                 return null;
             case name.startsWith('auth/'):

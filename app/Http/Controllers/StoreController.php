@@ -87,7 +87,7 @@ class StoreController extends Controller
                     'slug' => $slug,
                     'is_active' => $request->boolean('is_active', true),
                     'subscription_status' => 'trial',
-                    'trial_ends_at' => now()->addDays(7),
+                    'trial_ends_at' => now()->addDays((int) config('billing.trial_days', 7)),
                 ]);
             });
         } catch (UniqueConstraintViolationException) {
@@ -129,6 +129,7 @@ class StoreController extends Controller
             'store' => [
                 ...$store->toArray(),
                 'domain' => $store->domain,
+                'subscription_status_label' => $store->subscriptionStatusLabel(),
                 'products_count' => $data['products_count'],
                 'categories_count' => $data['categories_count'],
                 'orders_count' => $data['orders_count'],

@@ -18,7 +18,7 @@ import { useState } from 'react';
 import AppLogoIcon from '@/components/app-logo-icon';
 import { Button } from '@/components/ui/button';
 import { useAppearance } from '@/hooks/use-appearance';
-import { dashboard, login, register } from '@/routes';
+import { dashboard, login, pricing, register } from '@/routes';
 
 type DemoProduct = {
     id: string;
@@ -399,6 +399,16 @@ export default function Welcome({
                                 ) : (
                                     <Moon className="size-4" />
                                 )}
+                            </Button>
+
+                            <Button
+                                asChild
+                                variant="ghost"
+                                className="hidden font-semibold text-[#1A1815] hover:bg-[#1A1815]/8 sm:inline-flex dark:text-[#F5EFE2] dark:hover:bg-[#F5EFE2]/10"
+                            >
+                                <Link href={pricing()} prefetch>
+                                    Harga
+                                </Link>
                             </Button>
 
                             {auth.user ? (

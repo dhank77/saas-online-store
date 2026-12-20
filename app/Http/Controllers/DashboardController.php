@@ -45,10 +45,13 @@ class DashboardController extends Controller
                     'description' => $store->description,
                     'is_active' => $store->is_active,
                     'subscription_status' => $store->subscription_status,
+                    'subscription_status_label' => $store->subscriptionStatusLabel(),
                     'trial_ends_at' => $store->trial_ends_at,
                     'subscription_ends_at' => $store->subscription_ends_at,
+                    'grace_ends_at' => $store->grace_ends_at,
                     ...$counts,
                     'storefront_url' => 'https://'.$store->domain,
+                    'billing_url' => route('billing.show', ['store' => $store]),
                 ];
             });
 

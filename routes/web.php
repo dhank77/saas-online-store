@@ -1,10 +1,13 @@
 <?php
 
+use App\Http\Controllers\BillingController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GoogleAuthController;
+use App\Http\Controllers\IpaymuCallbackController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\OrderProofController;
+use App\Http\Controllers\PricingController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductMediaController;
 use App\Http\Controllers\ProductStockController;
@@ -35,6 +38,11 @@ foreach (config('tenancy.identification.central_domains') as $domain) {
 
         // Public storefront lives on tenant subdomains (routes/tenant.php).
 
+        Route::get('harga', PricingController::class)->name('pricing');
+
+        // iPaymu server-to-server webhook. Signature-verified in the controller.
+        Route::post('ipaymu/callback', IpaymuCallbackController::class)->name('ipaymu.callback');
+
         Route::get('auth/google', [GoogleAuthController::class, 'redirect'])->name('google.redirect');
         Route::get('auth/google/callback', [GoogleAuthController::class, 'callback'])->name('google.callback');
 
@@ -44,6 +52,20 @@ foreach (config('tenancy.identification.central_domains') as $domain) {
 
         Route::middleware(['auth', 'verified'])->group(function () {
             Route::get('dashboard', DashboardController::class)->name('dashboard');
+
+            Route::get('stores/{store}/billing', [BillingController::class, 'show'])
+                ->name('billing.show');
+            Route::get('stores/{store}/billing/payments', [BillingController::class, 'payments'])
+                ->name('billing.payments');
+            Route::post('stores/{store}/billing/pay', [BillingController::class, 'pay'])
+                ->middleware('throttle:10,1')
+                ->name('billing.pay');
+            Route::get('stores/{store}/billing/payments/{payment}/return', [BillingController::class, 'return'])
+                ->name('billing.return');
+            Route::get('stores/{store}/billing/payments/{payment}/cancel', [BillingController::class, 'cancel'])
+                ->name('billing.cancel');
+            Route::get('stores/{store}/billing/payments/{payment}/invoice', [BillingController::class, 'invoice'])
+                ->name('billing.invoice');
 
             Route::resource('stores', StoreController::class)
                 ->except(['show'])

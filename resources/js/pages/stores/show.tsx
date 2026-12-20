@@ -1,8 +1,9 @@
 import { Head, Link } from '@inertiajs/react';
-import { ExternalLink, LayoutGrid, Package, Pencil, ShoppingBag, Tags } from 'lucide-react';
+import { AlertTriangle, CreditCard, ExternalLink, LayoutGrid, Package, Pencil, ShoppingBag, Tags } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { formatRupiah } from '@/lib/format';
+import { formatDateTime, formatRupiah } from '@/lib/format';
 import { dashboard } from '@/routes';
+import { show as billingShow } from '@/routes/billing';
 import { index as categoriesIndex } from '@/routes/categories';
 import { index as ordersIndex } from '@/routes/orders';
 import { index as productsIndex } from '@/routes/products';
@@ -53,6 +54,11 @@ export default function ShowStore({
                     </div>
                     <div className="flex flex-wrap gap-2">
                         <Button asChild variant="outline">
+                            <Link href={billingShow({ store: store.slug })}>
+                                <CreditCard className="size-4" /> Langganan
+                            </Link>
+                        </Button>
+                        <Button asChild variant="outline">
                             <a href={`https://${store.domain}`} target="_blank" rel="noreferrer">
                                 <ExternalLink className="size-4" /> Lihat Etalase
                             </a>
@@ -64,6 +70,68 @@ export default function ShowStore({
                         </Button>
                     </div>
                 </div>
+
+                {(() => {
+                    const subStatus = store.subscription_status ?? 'trial';
+                    const statusLabel = store.subscription_status_label ?? subStatus;
+                    const deadline =
+                        subStatus === 'trial'
+                            ? store.trial_ends_at
+                            : subStatus === 'grace'
+                              ? store.grace_ends_at
+                              : store.subscription_ends_at;
+
+                    if (subStatus === 'suspended') {
+                        return (
+                            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-300">
+                                <span className="flex items-start gap-2">
+                                    <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+                                    Langganan {statusLabel}: toko sedang nonaktif. Perpanjang untuk mengaktifkan
+                                    etalase kembali.
+                                </span>
+                                <Button asChild size="sm">
+                                    <Link href={billingShow({ store: store.slug })}>Perpanjang Sekarang</Link>
+                                </Button>
+                            </div>
+                        );
+                    }
+
+                    if (subStatus === 'grace') {
+                        return (
+                            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-300">
+                                <span className="flex items-start gap-2">
+                                    <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+                                    Langganan {statusLabel} sampai {formatDateTime(deadline ?? null)}. Segera perpanjang agar
+                                    toko tidak dinonaktifkan.
+                                </span>
+                                <Button asChild size="sm">
+                                    <Link href={billingShow({ store: store.slug })}>Perpanjang</Link>
+                                </Button>
+                            </div>
+                        );
+                    }
+
+                    return (
+                        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sidebar-border/70 px-4 py-3 text-sm dark:border-sidebar-border">
+                            <span>
+                                Status langganan: <strong>{statusLabel}</strong>
+                                {deadline && (
+                                    <>
+                                        {' '}
+                                        &middot;{' '}
+                                        {subStatus === 'trial' ? 'Trial berakhir' : 'Jatuh tempo'}{' '}
+                                        {formatDateTime(deadline ?? null)}
+                                    </>
+                                )}
+                            </span>
+                            <Button asChild size="sm" variant="outline">
+                                <Link href={billingShow({ store: store.slug })}>
+                                    {subStatus === 'trial' ? 'Berlangganan' : 'Perpanjang'}
+                                </Link>
+                            </Button>
+                        </div>
+                    );
+                })()}
 
                 <div className="grid gap-4 sm:grid-cols-3">
                     {stats.map((stat) => (

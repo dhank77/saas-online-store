@@ -7,6 +7,7 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\OrderTrackingController;
 use App\Http\Controllers\ProductMediaController;
 use App\Http\Controllers\StorefrontController;
+use App\Http\Middleware\EnsureTenantSubscriptionIsActive;
 use Illuminate\Support\Facades\Route;
 use Stancl\Tenancy\Middleware;
 
@@ -26,6 +27,7 @@ Route::middleware([
     Middleware\InitializeTenancyByDomain::class,
     Middleware\PreventAccessFromUnwantedDomains::class,
     Middleware\ScopeSessions::class,
+    EnsureTenantSubscriptionIsActive::class,
 ])->group(function () {
     Route::get('/', [StorefrontController::class, 'show'])->name('storefront.show');
     Route::get('/media/products/{filename}', [ProductMediaController::class, 'storefront'])
