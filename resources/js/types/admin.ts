@@ -14,6 +14,7 @@ export type AdminTenant = {
     trial_ends_at: string | null;
     subscription_ends_at: string | null;
     grace_ends_at: string | null;
+    suspended_manually_at: string | null;
     is_active: boolean;
     tenant_id: string | null;
     owner: AdminTenantOwner;

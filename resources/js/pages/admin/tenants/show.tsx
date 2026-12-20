@@ -191,6 +191,10 @@ export default function AdminTenantShow({
                                 <dd>{formatDateTime(tenant.grace_ends_at)}</dd>
                             </div>
                             <div className="flex justify-between gap-3">
+                                <dt className="text-muted-foreground">Suspend manual</dt>
+                                <dd>{tenant.suspended_manually_at ? formatDateTime(tenant.suspended_manually_at) : '-'}</dd>
+                            </div>
+                            <div className="flex justify-between gap-3">
                                 <dt className="text-muted-foreground">Verifikasi email</dt>
                                 <dd>{tenant.owner?.email ?? '-'}</dd>
                             </div>

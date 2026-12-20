@@ -11,6 +11,7 @@ use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon as IlluminateCarbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Subscription checkout creation, verified webhook activation, and the
@@ -24,16 +25,61 @@ class SubscriptionService
     {
         $price = (int) config('billing.price', 19900);
         $discount = $promo !== null ? max(0, min($discountAmount, $price - 1)) : 0;
-        $reference = $this->generateReference();
 
-        return $store->payments()->create([
-            'promo_code_id' => $promo?->id,
-            'provider' => 'ipaymu',
-            'reference' => $reference,
-            'status' => SubscriptionPayment::STATUS_PENDING,
-            'amount' => $price - $discount,
-            'discount_amount' => $discount,
-        ]);
+        return DB::transaction(function () use ($store, $promo, $discount, $price): SubscriptionPayment {
+            if ($promo !== null) {
+                $lockedPromo = PromoCode::query()->lockForUpdate()->find($promo->id);
+
+                if ($lockedPromo === null) {
+                    throw ValidationException::withMessages([
+                        'promo_code' => 'Kode promo tidak ditemukan.',
+                    ]);
+                }
+
+                $this->assertPromoQuotaAvailable($lockedPromo);
+            }
+
+            return $store->payments()->create([
+                'promo_code_id' => $promo?->id,
+                'provider' => 'ipaymu',
+                'reference' => $this->generateReference(),
+                'status' => SubscriptionPayment::STATUS_PENDING,
+                'amount' => $price - $discount,
+                'discount_amount' => $discount,
+            ]);
+        });
+    }
+
+    /**
+     * Enforce the promo quota atomically while the promo row is locked, so
+     * several checkouts cannot all pass the check before any of them redeems.
+     * Pending checkouts older than the gateway expiry no longer count because
+     * their iPaymu session can no longer be paid.
+     */
+    protected function assertPromoQuotaAvailable(PromoCode $promo): void
+    {
+        if ($promo->max_redemptions === null) {
+            return;
+        }
+
+        $expiryHours = max(1, (int) config('billing.payment_expiry_hours', 24));
+
+        $used = SubscriptionPayment::query()
+            ->where('promo_code_id', $promo->id)
+            ->where(function ($query) use ($expiryHours): void {
+                $query->where('status', SubscriptionPayment::STATUS_PAID)
+                    ->orWhere(function ($pending) use ($expiryHours): void {
+                        $pending->where('status', SubscriptionPayment::STATUS_PENDING)
+                            ->where('created_at', '>=', now()->subHours($expiryHours));
+                    });
+            })
+            ->count();
+
+        if ($used >= $promo->max_redemptions) {
+            throw ValidationException::withMessages([
+                'promo_code' => 'Kuota kode promo sudah habis.',
+            ]);
+        }
     }
 
     public function attachGatewaySession(SubscriptionPayment $payment, ?string $sessionId): void
@@ -317,11 +363,16 @@ class SubscriptionService
                 'period_end' => $periodEnd,
             ]);
 
-            $store->update([
-                'subscription_status' => Store::SUBSCRIPTION_ACTIVE,
+            $storeUpdates = [
                 'subscription_ends_at' => $periodEnd,
                 'grace_ends_at' => null,
-            ]);
+            ];
+
+            if ($store->suspended_manually_at === null) {
+                $storeUpdates['subscription_status'] = Store::SUBSCRIPTION_ACTIVE;
+            }
+
+            $store->update($storeUpdates);
 
             return ['payment' => $lockedPayment, 'store' => $store];
         });
@@ -355,9 +406,7 @@ class SubscriptionService
     {
         $now = now();
 
-        if ($store->subscription_status === Store::SUBSCRIPTION_ACTIVE
-            && $store->subscription_ends_at !== null
-            && $store->subscription_ends_at->greaterThan($now)) {
+        if ($store->subscription_ends_at !== null && $store->subscription_ends_at->greaterThan($now)) {
             return $store->subscription_ends_at->copy();
         }
 

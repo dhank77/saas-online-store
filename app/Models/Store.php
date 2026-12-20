@@ -40,6 +40,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $trial_ends_at
  * @property Carbon|null $subscription_ends_at
  * @property Carbon|null $grace_ends_at
+ * @property Carbon|null $suspended_manually_at
  * @property string $domain
  * @property int $products_count
  * @property int $active_products_count
@@ -158,6 +159,7 @@ class Store extends Model
             'trial_ends_at' => 'datetime',
             'subscription_ends_at' => 'datetime',
             'grace_ends_at' => 'datetime',
+            'suspended_manually_at' => 'datetime',
         ];
     }
 }

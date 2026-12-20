@@ -5,9 +5,13 @@ import {
     CreditCard,
     FolderGit2,
     LayoutGrid,
+    Package,
     ScrollText,
     ShieldCheck,
+    ShoppingBag,
+    SlidersHorizontal,
     Store,
+    Tags,
     TicketPercent,
     Users,
 } from 'lucide-react';
@@ -23,15 +27,29 @@ import {
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
+    SidebarSeparator,
 } from '@/components/ui/sidebar';
+import { useCurrentUrl } from '@/hooks/use-current-url';
 import { dashboard, pricing } from '@/routes';
 import { dashboard as adminDashboard } from '@/routes/admin';
 import { index as adminAuditIndex } from '@/routes/admin/audit';
 import { index as adminOperationsIndex } from '@/routes/admin/operations';
 import { index as adminPromosIndex } from '@/routes/admin/promos';
 import { index as adminTenantsIndex } from '@/routes/admin/tenants';
-import { index as storesIndex } from '@/routes/stores';
+import { index as categoriesIndex } from '@/routes/categories';
+import { index as ordersIndex } from '@/routes/orders';
+import { index as productsIndex } from '@/routes/products';
+import {
+    edit as editStore,
+    index as storesIndex,
+    show as showStore,
+} from '@/routes/stores';
 import type { Auth, NavItem } from '@/types';
+
+type ActiveStoreProp = {
+    name: string;
+    slug: string;
+};
 
 const mainNavItems: NavItem[] = [
     {
@@ -93,8 +111,49 @@ const footerNavItems: NavItem[] = [
 ];
 
 export function AppSidebar() {
-    const { auth } = usePage<{ auth: Auth }>().props;
+    const { auth, store } = usePage<{
+        auth: Auth;
+        store?: ActiveStoreProp | null;
+    }>().props;
+    const { currentUrl, isCurrentUrl, isCurrentOrParentUrl } = useCurrentUrl();
     const isAdmin = auth.user?.role === 'admin';
+    const activeStore =
+        store &&
+        typeof store.slug === 'string' &&
+        currentUrl.startsWith('/stores/')
+            ? store
+            : null;
+
+    const storeNavItems: NavItem[] = activeStore
+        ? [
+              {
+                  title: 'Kelola',
+                  href: showStore(activeStore),
+                  icon: SlidersHorizontal,
+                  isActive:
+                      isCurrentUrl(showStore(activeStore)) ||
+                      isCurrentUrl(editStore(activeStore)),
+              },
+              {
+                  title: 'Produk',
+                  href: productsIndex(activeStore),
+                  icon: Package,
+                  isActive: isCurrentOrParentUrl(productsIndex(activeStore)),
+              },
+              {
+                  title: 'Kategori',
+                  href: categoriesIndex(activeStore),
+                  icon: Tags,
+                  isActive: isCurrentOrParentUrl(categoriesIndex(activeStore)),
+              },
+              {
+                  title: 'Pesanan',
+                  href: ordersIndex(activeStore),
+                  icon: ShoppingBag,
+                  isActive: isCurrentOrParentUrl(ordersIndex(activeStore)),
+              },
+          ]
+        : [];
 
     return (
         <Sidebar collapsible="icon" variant="inset">
@@ -112,7 +171,21 @@ export function AppSidebar() {
 
             <SidebarContent>
                 <NavMain items={mainNavItems} />
-                {isAdmin && <NavMain items={adminNavItems} label="Admin" />}
+                {activeStore && (
+                    <>
+                        <SidebarSeparator />
+                        <NavMain
+                            items={storeNavItems}
+                            label={activeStore.name}
+                        />
+                    </>
+                )}
+                {isAdmin && (
+                    <>
+                        {activeStore && <SidebarSeparator />}
+                        <NavMain items={adminNavItems} label="Admin" />
+                    </>
+                )}
             </SidebarContent>
 
             <SidebarFooter>

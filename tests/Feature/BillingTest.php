@@ -536,6 +536,30 @@ test('a paid callback reactivates a suspended store and clears grace', function 
         ->and($store->subscription_ends_at?->equalTo(now()->addMonthNoOverflow()))->toBeTrue();
 });
 
+test('a paid callback keeps a manually suspended store suspended but credits the paid period', function () {
+    Carbon::setTestNow(Carbon::parse('2026-12-20 05:00:00', 'UTC'));
+    Mail::fake();
+
+    $owner = User::factory()->create();
+    $remaining = now()->addDays(5)->startOfSecond();
+    $store = billingStore($owner, [
+        'subscription_status' => Store::SUBSCRIPTION_SUSPENDED,
+        'suspended_manually_at' => now(),
+        'subscription_ends_at' => $remaining,
+    ]);
+    $payment = billingPayment($store);
+
+    billingPostForm($this, billingNormalizedPayload($payment->reference))->assertOk();
+
+    $payment->refresh();
+    $store->refresh();
+
+    expect($store->subscription_status)->toBe(Store::SUBSCRIPTION_SUSPENDED)
+        ->and($store->suspended_manually_at)->not->toBeNull()
+        ->and($payment->period_start?->equalTo($remaining))->toBeTrue()
+        ->and($store->subscription_ends_at?->equalTo($payment->period_end))->toBeTrue();
+});
+
 test('invalid or missing callback signatures are rejected and never change state', function () {
     Mail::fake();
     $owner = User::factory()->create();

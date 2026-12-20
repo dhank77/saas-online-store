@@ -28,9 +28,10 @@ class AdminTenantService
             $previousStatus = $locked->subscription_status;
             $previousEndsAt = $locked->subscription_ends_at?->toIso8601String();
 
-            $locked->update([
+            $locked->forceFill([
                 'subscription_status' => Store::SUBSCRIPTION_SUSPENDED,
-            ]);
+                'suspended_manually_at' => now(),
+            ])->save();
 
             $this->audit->record(
                 actor: $actor,
@@ -69,13 +70,16 @@ class AdminTenantService
             }
 
             $previousStatus = $locked->subscription_status;
-            $updates = ['subscription_status' => $nextStatus];
+            $updates = [
+                'subscription_status' => $nextStatus,
+                'suspended_manually_at' => null,
+            ];
 
             if ($nextStatus === Store::SUBSCRIPTION_ACTIVE) {
                 $updates['grace_ends_at'] = null;
             }
 
-            $locked->update($updates);
+            $locked->forceFill($updates)->save();
 
             $this->audit->record(
                 actor: $actor,
@@ -111,11 +115,12 @@ class AdminTenantService
 
             $newEndsAt = $base->addDays($days);
 
-            $locked->update([
+            $locked->forceFill([
                 'subscription_status' => Store::SUBSCRIPTION_ACTIVE,
                 'subscription_ends_at' => $newEndsAt,
                 'grace_ends_at' => null,
-            ]);
+                'suspended_manually_at' => null,
+            ])->save();
 
             $this->audit->record(
                 actor: $actor,

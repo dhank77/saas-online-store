@@ -181,6 +181,7 @@ class TenantController extends Controller
             'trial_ends_at' => $store->trial_ends_at?->toIso8601String(),
             'subscription_ends_at' => $store->subscription_ends_at?->toIso8601String(),
             'grace_ends_at' => $store->grace_ends_at?->toIso8601String(),
+            'suspended_manually_at' => $store->suspended_manually_at?->toIso8601String(),
             'is_active' => $store->is_active,
             'tenant_id' => $store->tenant_id,
             'owner' => [

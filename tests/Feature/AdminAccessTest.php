@@ -169,7 +169,8 @@ test('suspending a tenant requires password confirmation and writes an audit log
         ->post(route('admin.tenants.suspend', $store), ['reason' => 'Pelanggaran aturan'])
         ->assertRedirect();
 
-    expect($store->fresh()->subscription_status)->toBe(Store::SUBSCRIPTION_SUSPENDED);
+    expect($store->fresh()->subscription_status)->toBe(Store::SUBSCRIPTION_SUSPENDED)
+        ->and($store->fresh()->suspended_manually_at)->not->toBeNull();
 
     $log = AdminAuditLog::query()->where('action', AdminAuditLog::ACTION_TENANT_SUSPENDED)->firstOrFail();
 
@@ -203,6 +204,7 @@ test('admin can reactivate a suspended tenant with active time remaining', funct
     $store = Store::factory()->create([
         'subscription_status' => Store::SUBSCRIPTION_SUSPENDED,
         'subscription_ends_at' => now()->addDays(10),
+        'suspended_manually_at' => now(),
     ]);
 
     $this->actingAs($admin)
@@ -213,6 +215,7 @@ test('admin can reactivate a suspended tenant with active time remaining', funct
 
     expect($fresh->subscription_status)->toBe(Store::SUBSCRIPTION_ACTIVE)
         ->and($fresh->grace_ends_at)->toBeNull()
+        ->and($fresh->suspended_manually_at)->toBeNull()
         ->and(AdminAuditLog::query()->where('action', AdminAuditLog::ACTION_TENANT_REACTIVATED)->count())->toBe(1);
 });
 
@@ -237,6 +240,7 @@ test('admin can manually extend a tenant subscription', function () {
     $store = Store::factory()->create([
         'subscription_status' => Store::SUBSCRIPTION_SUSPENDED,
         'subscription_ends_at' => null,
+        'suspended_manually_at' => now(),
     ]);
 
     $this->actingAs($admin)
@@ -247,7 +251,8 @@ test('admin can manually extend a tenant subscription', function () {
 
     expect($fresh->subscription_status)->toBe(Store::SUBSCRIPTION_ACTIVE)
         ->and($fresh->subscription_ends_at?->toDateTimeString())->toBe('2027-01-19 10:00:00')
-        ->and($fresh->grace_ends_at)->toBeNull();
+        ->and($fresh->grace_ends_at)->toBeNull()
+        ->and($fresh->suspended_manually_at)->toBeNull();
 
     $log = AdminAuditLog::query()->where('action', AdminAuditLog::ACTION_TENANT_EXTENDED)->firstOrFail();
 

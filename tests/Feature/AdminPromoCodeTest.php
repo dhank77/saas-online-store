@@ -216,6 +216,54 @@ test('checkout applies a fixed promo discount and clamps to leave a positive amo
         ->and($payment->amount)->toBe(14900);
 });
 
+test('a promo quota counts pending checkouts and rejects a second one', function () {
+    $owner = User::factory()->create();
+    $store = Store::factory()->for($owner)->create();
+    PromoCode::factory()->create([
+        'code' => 'SATUKALI',
+        'discount_type' => PromoCode::TYPE_FIXED,
+        'discount_value' => 5000,
+        'max_redemptions' => 1,
+    ]);
+
+    $this->actingAs($owner)
+        ->post(route('billing.pay', $store), ['promo_code' => 'SATUKALI'])
+        ->assertRedirect('https://sandbox.ipaymu.com/payment/session-promo');
+
+    $this->actingAs($owner)
+        ->post(route('billing.pay', $store), ['promo_code' => 'SATUKALI'])
+        ->assertSessionHasErrors(['promo_code' => 'Kuota kode promo sudah habis.']);
+
+    expect(SubscriptionPayment::query()->where('store_id', $store->id)->count())->toBe(1);
+});
+
+test('an abandoned pending promo checkout older than the gateway expiry does not hold the quota', function () {
+    config(['billing.payment_expiry_hours' => 24]);
+
+    $owner = User::factory()->create();
+    $store = Store::factory()->for($owner)->create();
+    PromoCode::factory()->create([
+        'code' => 'BASI',
+        'discount_type' => PromoCode::TYPE_FIXED,
+        'discount_value' => 5000,
+        'max_redemptions' => 1,
+    ]);
+
+    $this->actingAs($owner)
+        ->post(route('billing.pay', $store), ['promo_code' => 'BASI'])
+        ->assertRedirect('https://sandbox.ipaymu.com/payment/session-promo');
+
+    SubscriptionPayment::query()->firstOrFail()
+        ->forceFill(['created_at' => now()->subHours(25)])
+        ->save();
+
+    $this->actingAs($owner)
+        ->post(route('billing.pay', $store), ['promo_code' => 'BASI'])
+        ->assertRedirect('https://sandbox.ipaymu.com/payment/session-promo');
+
+    expect(SubscriptionPayment::query()->where('store_id', $store->id)->count())->toBe(2);
+});
+
 test('checkout rejects invalid, inactive, expired, exhausted, or full-price promo codes', function (array $attributes, string $code, string $message) {
     $owner = User::factory()->create();
     $store = Store::factory()->for($owner)->create();
