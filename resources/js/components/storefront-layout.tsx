@@ -2,6 +2,7 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
     Clock,
     Grid2x2,
+    HelpCircle,
     MapPin,
     MessageCircle,
     Moon,
@@ -9,6 +10,7 @@ import {
     Phone,
     Search,
     ShieldCheck,
+    ShoppingBag,
     ShoppingCart,
     Sparkles,
     Store as StoreIcon,
@@ -45,6 +47,7 @@ export default function StorefrontLayout({
     const waUrl = waNumber
         ? `https://wa.me/${waNumber}?text=${encodeURIComponent(`Halo ${store.name}, saya ingin bertanya mengenai produk.`)}`
         : null;
+    const template = store.template ?? 'default';
 
     function toggleTheme() {
         updateAppearance(resolvedAppearance === 'dark' ? 'light' : 'dark');
@@ -62,6 +65,410 @@ export default function StorefrontLayout({
             storefrontShow().url,
             { search: localSearch },
             { preserveState: true, preserveScroll: false },
+        );
+    }
+
+    if (template === 'sepatu') {
+        return (
+            <>
+                <Head title={title ? `${title} — ${store.name}` : store.name} />
+                <div className="flex min-h-screen flex-col bg-white text-[#111827] selection:bg-[#0A6B4E] selection:text-white dark:bg-[#0C1110] dark:text-[#F3F4F6]">
+                    <div className="bg-[#0A6B4E] px-4 py-2 text-center text-xs font-semibold text-white">
+                        Yeay, lagi ada promo spesial di {store.name}!{' '}
+                        <Link
+                            href={storefrontShow()}
+                            className="underline underline-offset-2"
+                        >
+                            Lihat semua koleksi
+                        </Link>
+                    </div>
+
+                    <header className="sticky top-0 z-40 border-b border-neutral-200/80 bg-white/95 backdrop-blur-md dark:border-[#1E2B26] dark:bg-[#101816]/95">
+                        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+                            <Link
+                                href={storefrontShow()}
+                                className="flex items-center gap-2.5"
+                            >
+                                <span className="flex size-9 items-center justify-center rounded-xl bg-[#0A6B4E] text-sm font-black tracking-tight text-white">
+                                    {store.name.slice(0, 2).toUpperCase()}
+                                </span>
+                                <span className="min-w-0">
+                                    <span className="block max-w-[180px] truncate text-base font-extrabold tracking-tight text-[#0A6B4E] dark:text-[#34D399]">
+                                        {store.name}
+                                    </span>
+                                    <span className="block max-w-[180px] truncate text-[11px] text-neutral-500 dark:text-neutral-400">
+                                        Official Store
+                                    </span>
+                                </span>
+                            </Link>
+
+                            <div className="flex items-center gap-2">
+                                <form
+                                    onSubmit={handleSearchSubmit}
+                                    className="relative hidden sm:block"
+                                >
+                                    <input
+                                        type="search"
+                                        value={localSearch}
+                                        onChange={(e) =>
+                                            setLocalSearch(e.target.value)
+                                        }
+                                        placeholder="Cari produk..."
+                                        className="h-9 w-48 rounded-full border border-neutral-200 bg-neutral-50 pr-9 pl-3.5 text-xs transition-all outline-none focus:w-60 focus:border-[#0A6B4E] focus:bg-white dark:border-[#24342E] dark:bg-[#15201C] dark:focus:border-[#34D399]"
+                                    />
+                                    <button
+                                        type="submit"
+                                        aria-label="Cari produk"
+                                        className="absolute top-1/2 right-2.5 -translate-y-1/2 text-neutral-400 hover:text-[#0A6B4E]"
+                                    >
+                                        <Search className="size-3.5" />
+                                    </button>
+                                </form>
+
+                                <Link
+                                    href={trackIndex()}
+                                    className="hidden h-9 items-center gap-1.5 rounded-full border border-neutral-200 px-3 text-xs font-medium text-neutral-700 transition-colors hover:border-[#0A6B4E] hover:text-[#0A6B4E] md:inline-flex dark:border-[#24342E] dark:text-neutral-300"
+                                >
+                                    <PackageSearch className="size-3.5" />
+                                    Lacak
+                                </Link>
+
+                                <button
+                                    type="button"
+                                    onClick={toggleTheme}
+                                    aria-label="Ganti tema"
+                                    className="flex size-9 items-center justify-center rounded-full border border-neutral-200 text-neutral-600 transition-colors hover:bg-neutral-100 dark:border-[#24342E] dark:text-neutral-300 dark:hover:bg-[#192622]"
+                                >
+                                    {resolvedAppearance === 'dark' ? (
+                                        <Sun className="size-4" />
+                                    ) : (
+                                        <Moon className="size-4" />
+                                    )}
+                                </button>
+
+                                <Link
+                                    href={cartIndex()}
+                                    className="inline-flex h-9 items-center gap-2 rounded-full bg-[#0A6B4E] px-3.5 text-xs font-bold text-white transition-colors hover:bg-[#08553E]"
+                                >
+                                    <ShoppingBag className="size-4" />
+                                    <span className="hidden sm:inline">
+                                        Keranjang
+                                    </span>
+                                    {cartCount > 0 && (
+                                        <span className="flex size-5 items-center justify-center rounded-full bg-[#FFD400] text-[10px] font-extrabold text-[#063F2E]">
+                                            {cartCount}
+                                        </span>
+                                    )}
+                                </Link>
+                            </div>
+                        </div>
+                    </header>
+
+                    {flash?.success && (
+                        <div className="mx-auto w-full max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
+                            <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-200">
+                                {flash.success}
+                            </div>
+                        </div>
+                    )}
+
+                    <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
+                        {children}
+                    </main>
+
+                    <footer className="mt-12 bg-[#063F2E] text-emerald-50">
+                        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-3 lg:px-8">
+                            <div>
+                                <p className="text-lg font-extrabold tracking-tight text-white">
+                                    {store.name}
+                                </p>
+                                <p className="mt-2 text-xs leading-relaxed text-emerald-100/80">
+                                    {store.description ||
+                                        'Belanja produk berkualitas langsung dari etalase resmi kami.'}
+                                </p>
+                            </div>
+                            <div>
+                                <p className="text-xs font-bold tracking-wider text-[#FFD400] uppercase">
+                                    Navigasi
+                                </p>
+                                <ul className="mt-3 space-y-2 text-xs text-emerald-100/90">
+                                    <li>
+                                        <Link
+                                            href={storefrontShow()}
+                                            className="hover:text-white"
+                                        >
+                                            Beranda Etalase
+                                        </Link>
+                                    </li>
+                                    <li>
+                                        <Link
+                                            href={cartIndex()}
+                                            className="hover:text-white"
+                                        >
+                                            Keranjang Belanja ({cartCount})
+                                        </Link>
+                                    </li>
+                                    <li>
+                                        <Link
+                                            href={trackIndex()}
+                                            className="hover:text-white"
+                                        >
+                                            Lacak Pesanan
+                                        </Link>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div>
+                                <p className="text-xs font-bold tracking-wider text-[#FFD400] uppercase">
+                                    Hubungi Kami
+                                </p>
+                                <div className="mt-3 space-y-2 text-xs text-emerald-100/90">
+                                    {store.phone && (
+                                        <p className="flex items-center gap-2">
+                                            <Phone className="size-3.5 text-[#FFD400]" />
+                                            <span>{store.phone}</span>
+                                        </p>
+                                    )}
+                                    {store.address && (
+                                        <p className="flex items-start gap-2">
+                                            <MapPin className="mt-0.5 size-3.5 shrink-0 text-[#FFD400]" />
+                                            <span>{store.address}</span>
+                                        </p>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                        <div className="border-t border-white/10">
+                            <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-emerald-200/80 sm:px-6 lg:px-8">
+                                <span>
+                                    &copy; {new Date().getFullYear()}{' '}
+                                    {store.name}. All rights reserved.
+                                </span>
+                                <span>Pengiriman ke seluruh Indonesia</span>
+                            </div>
+                        </div>
+                    </footer>
+
+                    {waUrl && (
+                        <div className="fixed right-4 bottom-4 z-40 flex flex-col items-end gap-2">
+                            <a
+                                href={waUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                aria-label="Chat WhatsApp"
+                                className="flex size-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg transition-transform hover:scale-105"
+                            >
+                                <MessageCircle className="size-6" />
+                            </a>
+                            <a
+                                href={waUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1.5 rounded-full bg-[#FACC15] px-4 py-1.5 text-xs font-bold text-[#063F2E] shadow-md transition-colors hover:bg-[#EAB308]"
+                            >
+                                <HelpCircle className="size-3.5" />
+                                Bantuan
+                            </a>
+                        </div>
+                    )}
+                </div>
+            </>
+        );
+    }
+
+    if (template === 'mizanstore') {
+        return (
+            <>
+                <Head title={title ? `${title} — ${store.name}` : store.name} />
+                <div className="flex min-h-screen flex-col bg-white text-[#1F2937] selection:bg-[#E03131] selection:text-white dark:bg-[#111114] dark:text-[#F3F4F6]">
+                    <div className="border-b border-neutral-100 bg-neutral-50/80 text-[11px] text-neutral-500 dark:border-neutral-800 dark:bg-[#16161A] dark:text-neutral-400">
+                        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-1.5 sm:px-6 lg:px-8">
+                            <span className="truncate">
+                                {store.address ||
+                                    'Pengiriman ke seluruh Indonesia'}
+                            </span>
+                            <div className="flex items-center gap-4">
+                                <Link
+                                    href={trackIndex()}
+                                    className="inline-flex items-center gap-1 hover:text-[#E03131]"
+                                >
+                                    <PackageSearch className="size-3" />
+                                    Tracking Order
+                                </Link>
+                                <button
+                                    type="button"
+                                    onClick={toggleTheme}
+                                    aria-label="Ganti tema"
+                                    className="inline-flex items-center gap-1 hover:text-[#E03131]"
+                                >
+                                    {resolvedAppearance === 'dark' ? (
+                                        <Sun className="size-3.5" />
+                                    ) : (
+                                        <Moon className="size-3.5" />
+                                    )}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <header className="sticky top-0 z-40 border-b border-neutral-200/80 bg-white/95 backdrop-blur-md dark:border-neutral-800 dark:bg-[#141418]/95">
+                        <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6 lg:px-8">
+                            <div className="flex flex-wrap items-center gap-4 md:flex-nowrap">
+                                <Link
+                                    href={storefrontShow()}
+                                    className="shrink-0 text-xl font-black tracking-tight text-[#E03131] sm:text-2xl dark:text-[#FF6B6B]"
+                                >
+                                    {store.name}
+                                </Link>
+
+                                <form
+                                    onSubmit={handleSearchSubmit}
+                                    className="order-3 w-full md:order-2 md:flex-1"
+                                >
+                                    <div className="relative mx-auto max-w-2xl">
+                                        <input
+                                            type="search"
+                                            value={localSearch}
+                                            onChange={(e) =>
+                                                setLocalSearch(e.target.value)
+                                            }
+                                            placeholder={`Cari produk di ${store.name}...`}
+                                            className="h-10 w-full rounded-full border border-neutral-200 bg-[#F5F5F7] pr-11 pl-4 text-sm transition-colors outline-none focus:border-[#E03131] focus:bg-white dark:border-neutral-700 dark:bg-[#1E1E24] dark:focus:border-[#FF6B6B]"
+                                        />
+                                        <button
+                                            type="submit"
+                                            aria-label="Cari produk"
+                                            className="absolute top-1/2 right-1.5 flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-neutral-500 transition-colors hover:bg-[#E03131] hover:text-white"
+                                        >
+                                            <Search className="size-4" />
+                                        </button>
+                                    </div>
+                                </form>
+
+                                <div className="order-2 ml-auto flex shrink-0 items-center gap-3 text-xs font-medium text-neutral-600 md:order-3 md:ml-0 dark:text-neutral-300">
+                                    <Link
+                                        href={cartIndex()}
+                                        className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 px-3.5 py-2 transition-colors hover:border-[#E03131] hover:text-[#E03131] dark:border-neutral-700"
+                                    >
+                                        <ShoppingBag className="size-4 text-[#E03131] dark:text-[#FF6B6B]" />
+                                        <span>{cartCount} item</span>
+                                    </Link>
+                                </div>
+                            </div>
+                        </div>
+                    </header>
+
+                    {flash?.success && (
+                        <div className="mx-auto w-full max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
+                            <div className="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-800 dark:border-green-900 dark:bg-green-950/60 dark:text-green-200">
+                                {flash.success}
+                            </div>
+                        </div>
+                    )}
+
+                    <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
+                        {children}
+                    </main>
+
+                    <footer className="mt-10 bg-[#D92B2B] text-white">
+                        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-3 lg:px-8">
+                            <div>
+                                <p className="text-2xl font-black tracking-tight">
+                                    {store.name}
+                                </p>
+                                <p className="mt-4 text-xs font-bold tracking-wider text-white/80 uppercase">
+                                    Contact Us
+                                </p>
+                                <div className="mt-2.5 space-y-2 text-xs text-white/90">
+                                    {store.phone && (
+                                        <p className="flex items-center gap-2">
+                                            <Phone className="size-3.5" />
+                                            <span>{store.phone}</span>
+                                        </p>
+                                    )}
+                                    {waUrl && (
+                                        <a
+                                            href={waUrl}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            className="inline-flex items-center gap-2 underline underline-offset-2 hover:text-white"
+                                        >
+                                            <MessageCircle className="size-3.5" />
+                                            Chat WhatsApp Customer Service
+                                        </a>
+                                    )}
+                                </div>
+                            </div>
+                            <div className="text-xs">
+                                <p className="font-bold text-white">Bantuan</p>
+                                <ul className="mt-3 space-y-2 text-white/85">
+                                    <li>
+                                        <Link
+                                            href={storefrontShow()}
+                                            className="hover:text-white"
+                                        >
+                                            Semua Produk
+                                        </Link>
+                                    </li>
+                                    <li>
+                                        <Link
+                                            href={cartIndex()}
+                                            className="hover:text-white"
+                                        >
+                                            Keranjang Belanja
+                                        </Link>
+                                    </li>
+                                    <li>
+                                        <Link
+                                            href={trackIndex()}
+                                            className="hover:text-white"
+                                        >
+                                            Lacak Pesanan
+                                        </Link>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div>
+                                <div className="rounded-xl bg-white p-4 text-[#1F2937] shadow-sm">
+                                    <p className="flex items-center gap-1.5 text-xs font-bold text-[#D92B2B]">
+                                        <MapPin className="size-3.5" />
+                                        {store.name}
+                                    </p>
+                                    <p className="mt-2 text-xs leading-relaxed text-neutral-600">
+                                        {store.address ||
+                                            'Pengiriman cepat dan aman ke seluruh wilayah Indonesia.'}
+                                    </p>
+                                    {store.phone && (
+                                        <p className="mt-2 font-mono text-xs font-semibold text-neutral-800">
+                                            {store.phone}
+                                        </p>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                        <div className="bg-[#B91C1C]">
+                            <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-white/85 sm:px-6 lg:px-8">
+                                <span>
+                                    &copy; {new Date().getFullYear()}{' '}
+                                    {store.name.toUpperCase()}. All Rights
+                                    Reserved.
+                                </span>
+                                {waUrl && (
+                                    <a
+                                        href={waUrl}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="inline-flex items-center gap-1.5 rounded-full bg-[#25D366] px-3.5 py-1.5 font-bold text-white transition-colors hover:bg-[#1FB857]"
+                                    >
+                                        <MessageCircle className="size-3.5" />
+                                        WhatsApp Kami
+                                    </a>
+                                )}
+                            </div>
+                        </div>
+                    </footer>
+                </div>
+            </>
         );
     }
 
