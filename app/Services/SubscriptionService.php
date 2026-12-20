@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Exceptions\InvalidPaymentCallbackException;
+use App\Models\PromoCode;
 use App\Models\Store;
 use App\Models\SubscriptionPayment;
 use Carbon\Carbon;
@@ -19,15 +20,19 @@ class SubscriptionService
 {
     public function __construct(protected SubscriptionNotificationService $notifications) {}
 
-    public function createPendingPayment(Store $store): SubscriptionPayment
+    public function createPendingPayment(Store $store, ?PromoCode $promo = null, int $discountAmount = 0): SubscriptionPayment
     {
+        $price = (int) config('billing.price', 19900);
+        $discount = $promo !== null ? max(0, min($discountAmount, $price - 1)) : 0;
         $reference = $this->generateReference();
 
         return $store->payments()->create([
+            'promo_code_id' => $promo?->id,
             'provider' => 'ipaymu',
             'reference' => $reference,
             'status' => SubscriptionPayment::STATUS_PENDING,
-            'amount' => (int) config('billing.price', 19900),
+            'amount' => $price - $discount,
+            'discount_amount' => $discount,
         ]);
     }
 
@@ -142,20 +147,42 @@ class SubscriptionService
      */
     protected function validateAmount(SubscriptionPayment $payment, array $payload): void
     {
-        $amounts = [];
+        $parsed = [];
 
-        foreach (['amount', 'total', 'sub_total'] as $key) {
+        foreach (['sub_total', 'amount', 'total'] as $key) {
             if (array_key_exists($key, $payload) && $payload[$key] !== null && $payload[$key] !== '') {
-                $amounts[$key] = $payload[$key];
+                if (! is_numeric($payload[$key])) {
+                    throw new InvalidPaymentCallbackException('Nominal pembayaran tidak cocok.', 422);
+                }
+
+                $parsed[$key] = (int) round((float) $payload[$key]);
             }
         }
 
-        if ($amounts === []) {
+        if ($parsed === []) {
             throw new InvalidPaymentCallbackException('Nominal pembayaran tidak ditemukan.', 422);
         }
 
-        foreach ($amounts as $value) {
-            if (! is_numeric($value) || (int) round((float) $value) !== $payment->amount) {
+        if (array_key_exists('amount', $parsed) && array_key_exists('total', $parsed) && $parsed['amount'] !== $parsed['total']) {
+            throw new InvalidPaymentCallbackException('Nominal pembayaran tidak cocok.', 422);
+        }
+
+        if (array_key_exists('sub_total', $parsed)) {
+            if ($parsed['sub_total'] !== $payment->amount) {
+                throw new InvalidPaymentCallbackException('Nominal pembayaran tidak cocok.', 422);
+            }
+
+            foreach (['amount', 'total'] as $key) {
+                if (array_key_exists($key, $parsed) && $parsed[$key] < $payment->amount) {
+                    throw new InvalidPaymentCallbackException('Nominal pembayaran tidak cocok.', 422);
+                }
+            }
+
+            return;
+        }
+
+        foreach ($parsed as $value) {
+            if ($value !== $payment->amount) {
                 throw new InvalidPaymentCallbackException('Nominal pembayaran tidak cocok.', 422);
             }
         }
@@ -197,7 +224,7 @@ class SubscriptionService
             return 'pending';
         }
 
-        if ($transactionStatus !== null && ! in_array($transactionStatus, [1, 6], true)) {
+        if ($transactionStatus !== null && ! in_array($transactionStatus, [1, 6, 7], true)) {
             if ($transactionStatus === 0) {
                 return 'pending';
             }
@@ -261,6 +288,14 @@ class SubscriptionService
 
             if ($trxAlreadyUsed) {
                 throw new InvalidPaymentCallbackException('ID transaksi sudah digunakan.', 422);
+            }
+
+            if ($lockedPayment->promo_code_id !== null) {
+                $promo = PromoCode::query()->lockForUpdate()->find($lockedPayment->promo_code_id);
+
+                if ($promo !== null) {
+                    $promo->increment('redeemed_count');
+                }
             }
 
             $store = Store::query()->lockForUpdate()->find($lockedPayment->store_id);

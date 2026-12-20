@@ -68,6 +68,13 @@ class IpaymuCallbackController extends Controller
             Log::warning('Rejected verified iPaymu callback.', [
                 'reason' => $e->getMessage(),
                 'http_status' => $e->httpStatus,
+                'reference' => $payload['reference_id'] ?? $payload['referenceId'] ?? null,
+                'amount' => $payload['amount'] ?? null,
+                'total' => $payload['total'] ?? null,
+                'sub_total' => $payload['sub_total'] ?? null,
+                'fee' => $payload['fee'] ?? null,
+                'unique_code' => $payload['unique_code'] ?? null,
+                'paid_off' => $payload['paid_off'] ?? null,
             ]);
 
             return response()->json([

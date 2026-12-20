@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\VerifyRecaptcha;
@@ -19,6 +20,10 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 
+        $middleware->alias([
+            'admin' => EnsureUserIsAdmin::class,
+        ]);
+
         $middleware->web(append: [
             HandleAppearance::class,
             HandleInertiaRequests::class,
@@ -37,7 +42,10 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
 
-        // Unknown tenant domains/ids are a plain 404, not a 500.
+        // Unknown tenant domains/ids are a plain 404, not a 500, and are not
+        // errors worth logging or turning into monitoring events.
+        $exceptions->dontReport(TenantCouldNotBeIdentifiedException::class);
+
         $exceptions->render(function (TenantCouldNotBeIdentifiedException $e, Request $request) {
             abort(404);
         });

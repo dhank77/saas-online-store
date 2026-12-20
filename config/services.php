@@ -24,6 +24,7 @@ return [
         'va' => env('IPAYMU_VA'),
         'api_key' => env('IPAYMU_API_KEY'),
         'sandbox' => filter_var(env('IPAYMU_SANDBOX', true), FILTER_VALIDATE_BOOL),
+        'callback_url' => env('IPAYMU_CALLBACK_URL'),
     ],
 
     'recaptcha' => [

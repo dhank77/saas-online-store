@@ -113,6 +113,13 @@
                     </td>
                     <td class="num">Rp {{ number_format($payment->amount, 0, ',', '.') }}</td>
                 </tr>
+                @if ($payment->discount_amount > 0)
+                    <tr>
+                        <td>Potongan promo{{ $payment->promoCode ? ' ('.$payment->promoCode->code.')' : '' }}</td>
+                        <td>-</td>
+                        <td class="num">- Rp {{ number_format($payment->discount_amount, 0, ',', '.') }}</td>
+                    </tr>
+                @endif
                 <tr class="total-row">
                     <td colspan="2">Total dibayar</td>
                     <td class="num">Rp {{ number_format($payment->amount, 0, ',', '.') }}</td>

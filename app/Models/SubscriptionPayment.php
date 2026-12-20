@@ -12,10 +12,12 @@ use Illuminate\Support\Carbon;
  *
  * @property int $id
  * @property int $store_id
+ * @property int|null $promo_code_id
  * @property string $provider
  * @property string $reference
  * @property string $status
  * @property int $amount
+ * @property int $discount_amount
  * @property string|null $provider_session_id
  * @property string|null $provider_trx_id
  * @property string|null $payment_channel
@@ -27,8 +29,8 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  */
 #[Fillable([
-    'store_id', 'provider', 'reference', 'status', 'amount',
-    'provider_session_id', 'provider_trx_id', 'payment_channel',
+    'store_id', 'promo_code_id', 'provider', 'reference', 'status', 'amount',
+    'discount_amount', 'provider_session_id', 'provider_trx_id', 'payment_channel',
     'payment_method', 'paid_at', 'period_start', 'period_end',
 ])]
 class SubscriptionPayment extends Model
@@ -55,6 +57,12 @@ class SubscriptionPayment extends Model
         return $this->belongsTo(Store::class);
     }
 
+    /** @return BelongsTo<PromoCode, $this> */
+    public function promoCode(): BelongsTo
+    {
+        return $this->belongsTo(PromoCode::class);
+    }
+
     public function getRouteKeyName(): string
     {
         return 'reference';
@@ -70,6 +78,7 @@ class SubscriptionPayment extends Model
     {
         return [
             'amount' => 'integer',
+            'discount_amount' => 'integer',
             'paid_at' => 'datetime',
             'period_start' => 'datetime',
             'period_end' => 'datetime',

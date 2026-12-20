@@ -6,6 +6,7 @@ use App\Models\Store;
 use App\Models\SubscriptionPayment;
 use App\Models\User;
 use App\Services\IpaymuService;
+use App\Services\PromoCodeService;
 use App\Services\StoreProvisioner;
 use App\Services\SubscriptionService;
 use Illuminate\Contracts\View\View;
@@ -22,6 +23,7 @@ class BillingController extends Controller
     public function __construct(
         protected IpaymuService $ipaymu,
         protected SubscriptionService $subscriptions,
+        protected PromoCodeService $promos,
     ) {}
 
     public function show(Request $request, Store $store): Response
@@ -30,6 +32,7 @@ class BillingController extends Controller
         StoreProvisioner::endTenancyIfInitialized();
 
         $payments = $store->payments()
+            ->with('promoCode')
             ->latest('id')
             ->limit(5)
             ->get()
@@ -51,6 +54,7 @@ class BillingController extends Controller
         StoreProvisioner::endTenancyIfInitialized();
 
         $payments = $store->payments()
+            ->with('promoCode')
             ->latest('id')
             ->paginate(20)
             ->through(fn (SubscriptionPayment $payment): array => $this->presentPayment($payment, $store));
@@ -76,7 +80,19 @@ class BillingController extends Controller
         $owner = $request->user();
         abort_if($owner === null, 403);
 
-        $payment = $this->subscriptions->createPendingPayment($store);
+        $validated = $request->validate([
+            'promo_code' => ['nullable', 'string', 'max:32'],
+        ]);
+
+        $price = (int) config('billing.price', 19900);
+        $promoCode = is_string($validated['promo_code'] ?? null) ? $validated['promo_code'] : null;
+        $resolved = $this->promos->resolveForBilling($promoCode, $price);
+
+        $payment = $this->subscriptions->createPendingPayment(
+            $store,
+            $resolved['promo_code'],
+            $resolved['discount_amount'],
+        );
 
         try {
             $gateway = $this->ipaymu->createPayment($payment, $store, $owner);
@@ -204,6 +220,8 @@ class BillingController extends Controller
             'status' => $payment->status,
             'status_label' => SubscriptionPayment::STATUS_LABELS[$payment->status] ?? ucfirst($payment->status),
             'amount' => $payment->amount,
+            'discount_amount' => $payment->discount_amount,
+            'promo_code' => $payment->promoCode?->code,
             'payment_channel' => $payment->payment_channel,
             'payment_method' => $payment->payment_method,
             'paid_at' => $payment->paid_at?->toIso8601String(),

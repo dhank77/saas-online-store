@@ -1,5 +1,16 @@
-import { Link } from '@inertiajs/react';
-import { BookOpen, CreditCard, FolderGit2, LayoutGrid, Store } from 'lucide-react';
+import { Link, usePage } from '@inertiajs/react';
+import {
+    Activity,
+    BookOpen,
+    CreditCard,
+    FolderGit2,
+    LayoutGrid,
+    ScrollText,
+    ShieldCheck,
+    Store,
+    TicketPercent,
+    Users,
+} from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
@@ -14,8 +25,13 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard, pricing } from '@/routes';
+import { dashboard as adminDashboard } from '@/routes/admin';
+import { index as adminAuditIndex } from '@/routes/admin/audit';
+import { index as adminOperationsIndex } from '@/routes/admin/operations';
+import { index as adminPromosIndex } from '@/routes/admin/promos';
+import { index as adminTenantsIndex } from '@/routes/admin/tenants';
 import { index as storesIndex } from '@/routes/stores';
-import type { NavItem } from '@/types';
+import type { Auth, NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
     {
@@ -35,6 +51,34 @@ const mainNavItems: NavItem[] = [
     },
 ];
 
+const adminNavItems: NavItem[] = [
+    {
+        title: 'Ringkasan Admin',
+        href: adminDashboard(),
+        icon: ShieldCheck,
+    },
+    {
+        title: 'Tenant',
+        href: adminTenantsIndex(),
+        icon: Users,
+    },
+    {
+        title: 'Kode Promo',
+        href: adminPromosIndex(),
+        icon: TicketPercent,
+    },
+    {
+        title: 'Audit Log',
+        href: adminAuditIndex(),
+        icon: ScrollText,
+    },
+    {
+        title: 'Operasional',
+        href: adminOperationsIndex(),
+        icon: Activity,
+    },
+];
+
 const footerNavItems: NavItem[] = [
     {
         title: 'Repository',
@@ -49,6 +93,9 @@ const footerNavItems: NavItem[] = [
 ];
 
 export function AppSidebar() {
+    const { auth } = usePage<{ auth: Auth }>().props;
+    const isAdmin = auth.user?.role === 'admin';
+
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
@@ -65,6 +112,7 @@ export function AppSidebar() {
 
             <SidebarContent>
                 <NavMain items={mainNavItems} />
+                {isAdmin && <NavMain items={adminNavItems} label="Admin" />}
             </SidebarContent>
 
             <SidebarFooter>

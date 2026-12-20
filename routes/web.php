@@ -1,5 +1,10 @@
 <?php
 
+use App\Http\Controllers\Admin\AuditLogController as AdminAuditLogController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\OperationsController as AdminOperationsController;
+use App\Http\Controllers\Admin\PromoCodeController as AdminPromoCodeController;
+use App\Http\Controllers\Admin\TenantController as AdminTenantController;
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
@@ -15,6 +20,7 @@ use App\Http\Controllers\StoreController;
 use App\Http\Controllers\SubdomainAvailabilityController;
 use App\Http\Middleware\InitializeTenancyFromStore;
 use App\Services\StoreProvisioner;
+use Illuminate\Auth\Middleware\RequirePassword;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -126,6 +132,65 @@ foreach (config('tenancy.identification.central_domains') as $domain) {
             });
         });
 
+        Route::prefix('admin')
+            ->name('admin.')
+            ->middleware(['auth', 'verified', 'admin'])
+            ->group(function (): void {
+                Route::get('/', AdminDashboardController::class)->name('dashboard');
+
+                Route::get('tenants', [AdminTenantController::class, 'index'])->name('tenants.index');
+                Route::get('tenants/{store}', [AdminTenantController::class, 'show'])->name('tenants.show');
+                Route::post('tenants/{store}/suspend', [AdminTenantController::class, 'suspend'])
+                    ->middleware(RequirePassword::class)
+                    ->name('tenants.suspend');
+                Route::post('tenants/{store}/reactivate', [AdminTenantController::class, 'reactivate'])
+                    ->name('tenants.reactivate');
+                Route::post('tenants/{store}/extend', [AdminTenantController::class, 'extend'])
+                    ->name('tenants.extend');
+                Route::delete('tenants/{store}', [AdminTenantController::class, 'destroy'])
+                    ->middleware(RequirePassword::class)
+                    ->name('tenants.destroy');
+
+                Route::get('promos', [AdminPromoCodeController::class, 'index'])->name('promos.index');
+                Route::post('promos', [AdminPromoCodeController::class, 'store'])->name('promos.store');
+                Route::patch('promos/{promo}/toggle', [AdminPromoCodeController::class, 'toggle'])
+                    ->middleware(RequirePassword::class)
+                    ->name('promos.toggle');
+                Route::delete('promos/{promo}', [AdminPromoCodeController::class, 'destroy'])
+                    ->middleware(RequirePassword::class)
+                    ->name('promos.destroy');
+
+                Route::get('audit', [AdminAuditLogController::class, 'index'])->name('audit.index');
+
+                Route::get('operations', [AdminOperationsController::class, 'index'])->name('operations.index');
+                Route::post('operations/backup', [AdminOperationsController::class, 'runBackup'])->name('operations.backup');
+                Route::post('operations/backups/{run}/restore-test', [AdminOperationsController::class, 'restoreTest'])
+                    ->name('operations.restore-test');
+                Route::post('operations/monitor-check', [AdminOperationsController::class, 'monitorCheck'])
+                    ->name('operations.monitor-check');
+            });
+
         require __DIR__.'/settings.php';
     });
+}
+
+$ipaymuCallbackUrl = trim((string) config('services.ipaymu.callback_url'));
+$ipaymuCallbackHost = $ipaymuCallbackUrl !== '' ? parse_url($ipaymuCallbackUrl, PHP_URL_HOST) : null;
+
+if (is_string($ipaymuCallbackHost) && $ipaymuCallbackHost !== '') {
+    $ipaymuCallbackPath = ltrim((string) parse_url($ipaymuCallbackUrl, PHP_URL_PATH), '/');
+    $ipaymuCallbackPath = $ipaymuCallbackPath !== '' ? $ipaymuCallbackPath : 'ipaymu/callback';
+
+    $callbackHosts = [$ipaymuCallbackHost];
+
+    if (app()->isLocal()) {
+        $callbackHosts[] = '127.0.0.1';
+        $callbackHosts[] = 'localhost';
+    }
+
+    foreach (array_unique($callbackHosts) as $callbackHost) {
+        if (! in_array($callbackHost, config('tenancy.identification.central_domains'), true)) {
+            Route::domain($callbackHost)->post($ipaymuCallbackPath, IpaymuCallbackController::class);
+        }
+    }
 }

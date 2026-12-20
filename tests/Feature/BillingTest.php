@@ -20,6 +20,7 @@ beforeEach(function () {
         'services.ipaymu.va' => '1234567890',
         'services.ipaymu.api_key' => 'secret-api-key',
         'services.ipaymu.sandbox' => true,
+        'services.ipaymu.callback_url' => null,
     ]);
 });
 
@@ -277,6 +278,7 @@ test('starting a payment redirects to the signed iPaymu checkout session', funct
 
         return $request->url() === 'https://sandbox.ipaymu.com/api/v2/payment'
             && $request->method() === 'POST'
+            && ! str_contains($request->body(), '\\/')
             && ($request->header('va')[0] ?? null) === $va
             && ($request->header('signature')[0] ?? null) === $expectedSignature
             && preg_match('/^\d{14}$/', $request->header('timestamp')[0] ?? '') === 1
@@ -292,6 +294,35 @@ test('starting a payment redirects to the signed iPaymu checkout session', funct
     });
 
     expect($store->fresh()->subscription_status)->toBe(Store::SUBSCRIPTION_TRIAL);
+});
+
+test('starting a payment uses the configured iPaymu callback url when set', function () {
+    config(['services.ipaymu.callback_url' => 'https://tunnel.example.com/ipaymu/callback']);
+
+    $owner = User::factory()->create();
+    $store = billingStore($owner);
+
+    Http::fake([
+        'https://sandbox.ipaymu.com/api/v2/payment' => Http::response([
+            'Status' => 200,
+            'Message' => 'success',
+            'Data' => [
+                'SessionID' => 'session-tunnel',
+                'Url' => 'https://sandbox.ipaymu.com/payment/session-tunnel',
+            ],
+        ]),
+    ]);
+
+    $this->actingAs($owner)
+        ->post(route('billing.pay', $store))
+        ->assertRedirect('https://sandbox.ipaymu.com/payment/session-tunnel');
+
+    Http::assertSent(function (ClientRequest $request): bool {
+        $body = json_decode($request->body(), true);
+
+        return is_array($body)
+            && $body['notifyUrl'] === 'https://tunnel.example.com/ipaymu/callback';
+    });
 });
 
 test('billing pay reports an error and marks the payment failed when the gateway fails', function () {
@@ -548,6 +579,10 @@ test('signed callbacks with mismatched amount merchant session or reference are 
 
     billingPostForm($this, billingNormalizedPayload($payment->reference, ['amount' => '1000', 'total' => '1000', 'sub_total' => '1000']))
         ->assertStatus(422);
+    billingPostForm($this, billingNormalizedPayload($payment->reference, ['amount' => '19000', 'total' => '19000', 'sub_total' => '19900']))
+        ->assertStatus(422);
+    billingPostForm($this, billingNormalizedPayload($payment->reference, ['amount' => '20259', 'total' => '19900', 'sub_total' => '19900']))
+        ->assertStatus(422);
     billingPostForm($this, billingNormalizedPayload($payment->reference, ['merchant' => '9999999999']))
         ->assertStatus(422);
     billingPostForm($this, billingNormalizedPayload($payment->reference, ['sid' => 'OTHER-SESSION']))
@@ -561,6 +596,28 @@ test('signed callbacks with mismatched amount merchant session or reference are 
         ->and($store->fresh()->subscription_status)->toBe(Store::SUBSCRIPTION_TRIAL);
 
     Mail::assertNothingSent();
+});
+
+test('signed paid callback succeeds when gateway adds channel fee to total and amount while sub_total matches', function () {
+    Mail::fake();
+    $owner = User::factory()->create();
+    $store = billingStore($owner);
+    $payment = billingPayment($store);
+
+    billingPostForm($this, billingNormalizedPayload($payment->reference, [
+        'sub_total' => '19900',
+        'amount' => '20259',
+        'total' => '20259',
+        'fee' => '459',
+        'paid_off' => 19800,
+        'transaction_status_code' => 7,
+        'settlement_status' => 'settled',
+        'via' => 'qris',
+        'channel' => 'qris',
+    ]))->assertOk();
+
+    expect($payment->fresh()->status)->toBe(SubscriptionPayment::STATUS_PAID)
+        ->and($store->fresh()->subscription_status)->toBe(Store::SUBSCRIPTION_ACTIVE);
 });
 
 test('replayed paid callbacks are idempotent and do not double-extend or email twice', function () {

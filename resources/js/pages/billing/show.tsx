@@ -2,7 +2,10 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import { AlertTriangle, ArrowLeft, CreditCard, ReceiptText, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
 import Heading from '@/components/heading';
+import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { formatDateTime, formatRupiah } from '@/lib/format';
 import { dashboard } from '@/routes';
 import { pay, payments as paymentsIndex } from '@/routes/billing';
@@ -59,8 +62,12 @@ export default function BillingShow({
     payments: SubscriptionPayment[];
     paymentsUrl: string;
 }) {
-    const { flash } = usePage<{ flash?: { success?: string | null; error?: string | null } }>().props;
+    const { flash, errors } = usePage<{
+        flash?: { success?: string | null; error?: string | null };
+        errors: Record<string, string>;
+    }>().props;
     const [processing, setProcessing] = useState(false);
+    const [promoCode, setPromoCode] = useState('');
 
     const deadline =
         subscription.status === 'trial'
@@ -73,7 +80,7 @@ export default function BillingShow({
         setProcessing(true);
         router.post(
             pay({ store: store.slug }).url,
-            {},
+            { promo_code: promoCode.trim() === '' ? null : promoCode.trim() },
             {
                 onFinish: () => setProcessing(false),
             },
@@ -166,6 +173,16 @@ export default function BillingShow({
                                     <span className="text-sm font-normal text-muted-foreground">/ bulan</span>
                                 </p>
                                 <p className="text-sm text-muted-foreground">{billing.product_name}</p>
+                            </div>
+                            <div className="grid w-full max-w-xs gap-2">
+                                <Label htmlFor="promo-code">Kode Promo (opsional)</Label>
+                                <Input
+                                    id="promo-code"
+                                    value={promoCode}
+                                    onChange={(event) => setPromoCode(event.target.value.toUpperCase())}
+                                    placeholder="mis. HEMAT50"
+                                />
+                                <InputError message={errors.promo_code} />
                             </div>
                             <Button onClick={startPayment} disabled={!gatewayReady || processing}>
                                 {processing ? (

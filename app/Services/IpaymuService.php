@@ -31,6 +31,17 @@ class IpaymuService
             : 'https://my.ipaymu.com/api/v2';
     }
 
+    public function notifyUrl(): string
+    {
+        $configured = trim((string) config('services.ipaymu.callback_url'));
+
+        if ($configured !== '') {
+            return $configured;
+        }
+
+        return route('ipaymu.callback');
+    }
+
     /**
      * Create a hosted redirect payment session and return its checkout URL.
      *
@@ -51,7 +62,7 @@ class IpaymuService
             'price' => [(string) $payment->amount],
             'description' => ['Perpanjangan langganan toko '.$store->name.' selama 1 bulan'],
             'returnUrl' => route('billing.return', ['store' => $store, 'payment' => $payment]),
-            'notifyUrl' => route('ipaymu.callback'),
+            'notifyUrl' => $this->notifyUrl(),
             'cancelUrl' => route('billing.cancel', ['store' => $store, 'payment' => $payment]),
             'referenceId' => $payment->reference,
             'buyerName' => $owner->name,
@@ -60,7 +71,7 @@ class IpaymuService
             'expired' => (int) config('billing.payment_expiry_hours', 24),
         ];
 
-        $body = json_encode($payload, JSON_THROW_ON_ERROR);
+        $body = json_encode($payload, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
         $timestamp = now()->timezone('Asia/Jakarta')->format('YmdHis');
         $signature = $this->requestSignature('POST', $va, $body, $apiKey);
 
@@ -89,6 +100,7 @@ class IpaymuService
                 'store_id' => $store->id,
                 'reference' => $payment->reference,
                 'http_status' => $response->status(),
+                'gateway_message' => $response->json('Message'),
             ]);
 
             throw new RuntimeException('Gateway pembayaran sedang bermasalah. Coba lagi beberapa saat.');

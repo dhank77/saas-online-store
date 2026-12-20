@@ -11,3 +11,15 @@ Artisan::command('inspire', function () {
 Schedule::command('billing:process')
     ->everyFiveMinutes()
     ->withoutOverlapping();
+
+Schedule::command('backup:run')
+    ->dailyAt('02:00')
+    ->withoutOverlapping();
+
+Schedule::command('backup:restore-test --latest')
+    ->weeklyOn(0, '03:00')
+    ->withoutOverlapping();
+
+Schedule::command('monitor:errors')
+    ->everyFiveMinutes()
+    ->withoutOverlapping();

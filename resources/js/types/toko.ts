@@ -128,6 +128,8 @@ export type SubscriptionPayment = {
     status: string;
     status_label: string;
     amount: number;
+    discount_amount?: number;
+    promo_code?: string | null;
     payment_channel: string | null;
     payment_method: string | null;
     paid_at: string | null;

@@ -46,6 +46,13 @@ class UserFactory extends Factory
         ]);
     }
 
+    public function admin(): static
+    {
+        return $this
+            ->afterMaking(fn (User $user) => $user->forceFill(['role' => User::ROLE_ADMIN]))
+            ->afterCreating(fn (User $user) => $user->forceFill(['role' => User::ROLE_ADMIN])->save());
+    }
+
     /**
      * Indicate that the model has two-factor authentication configured.
      */
