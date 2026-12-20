@@ -20,6 +20,8 @@ import {
     Zap,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import MizanstoreTemplate from '@/components/storefront/mizanstore-template';
+import SepatuTemplate from '@/components/storefront/sepatu-template';
 import StorefrontLayout from '@/components/storefront-layout';
 import { formatRupiah, formatWeightKilograms } from '@/lib/format';
 import {
@@ -187,19 +189,33 @@ function formatCountdown(totalSeconds: number): {
     };
 }
 
-export default function StorefrontShow({
-    store,
-    products,
-    categories,
-    filters,
-    cartCount,
-}: {
+type StorefrontShowProps = {
     store: Store;
     products: Paginated<Product>;
     categories: Category[];
     filters: { search: string; category: string };
     cartCount: number;
-}) {
+};
+
+export default function StorefrontShow(props: StorefrontShowProps) {
+    if (props.store.template === 'sepatu') {
+        return <SepatuTemplate {...props} />;
+    }
+
+    if (props.store.template === 'mizanstore') {
+        return <MizanstoreTemplate {...props} />;
+    }
+
+    return <DefaultStorefrontTemplate {...props} />;
+}
+
+function DefaultStorefrontTemplate({
+    store,
+    products,
+    categories,
+    filters,
+    cartCount,
+}: StorefrontShowProps) {
     const [activeSlide, setActiveSlide] = useState(0);
     const [countdownSeconds, setCountdownSeconds] = useState(
         2 * 3600 + 25 * 60 + 29,
@@ -600,7 +616,7 @@ export default function StorefrontShow({
                                                           -{item.discount}
                                                       </span>
                                                   </div>
-                                                  <p className="font-mono text-[11px] text-[#9CA3AF] line-through tabular-nums">
+                                                  <p className="font-mono text-[11px] text-[#9CA3AF] tabular-nums line-through">
                                                       {formatRupiah(
                                                           item.originalPrice,
                                                       )}

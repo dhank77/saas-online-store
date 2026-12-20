@@ -36,6 +36,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $payment_gateway_url
  * @property string|null $whatsapp_template
  * @property bool $is_active
+ * @property string $template
  * @property string $subscription_status
  * @property Carbon|null $trial_ends_at
  * @property Carbon|null $subscription_ends_at
@@ -53,7 +54,7 @@ use Illuminate\Support\Carbon;
     'shipping_mode', 'shipping_flat_cost', 'shipping_per_kg_cost',
     'bank_name', 'bank_account_number', 'bank_account_name',
     'payment_instructions', 'payment_gateway_url', 'whatsapp_template',
-    'is_active', 'subscription_status', 'trial_ends_at', 'subscription_ends_at', 'grace_ends_at',
+    'is_active', 'template', 'subscription_status', 'trial_ends_at', 'subscription_ends_at', 'grace_ends_at',
 ])]
 class Store extends Model
 {
@@ -63,6 +64,59 @@ class Store extends Model
     // unique index, and explicit changes go through StoreProvisioner.
     /** @use HasFactory<StoreFactory> */
     use HasFactory;
+
+    public const TEMPLATE_DEFAULT = 'default';
+
+    public const TEMPLATE_SEPATU = 'sepatu';
+
+    public const TEMPLATE_MIZANSTORE = 'mizanstore';
+
+    /** @var list<string> */
+    public const TEMPLATE_KEYS = [
+        self::TEMPLATE_DEFAULT,
+        self::TEMPLATE_SEPATU,
+        self::TEMPLATE_MIZANSTORE,
+    ];
+
+    /**
+     * @return list<array{
+     *     key: string,
+     *     name: string,
+     *     category: string,
+     *     description: string,
+     *     accent: string,
+     *     highlights: list<string>,
+     * }>
+     */
+    public static function availableTemplates(): array
+    {
+        return [
+            [
+                'key' => self::TEMPLATE_DEFAULT,
+                'name' => 'Katalog Marketplace',
+                'category' => 'Umum & Elektronik',
+                'description' => 'Tata letak marketplace modern dengan banner promo dinamis, bar pencarian cepat, dan grid produk padat informasi.',
+                'accent' => '#0077FF',
+                'highlights' => ['Banner promo multi-slide', 'Filter kategori instan', 'Grid katalog informatif'],
+            ],
+            [
+                'key' => self::TEMPLATE_SEPATU,
+                'name' => 'Sepatu & Fashion',
+                'category' => 'Alas Kaki & Brand D2C',
+                'description' => 'Tampilan brand fashion berkarakter dengan bar pengumuman hijau zamrud, hero penuh, dan kartu produk berbingkai lengkap dengan badge hemat.',
+                'accent' => '#0A6B4E',
+                'highlights' => ['Bar promo hijau zamrud', 'Kartu produk berbingkai fitur', 'Tombol bantuan WhatsApp mengambang'],
+            ],
+            [
+                'key' => self::TEMPLATE_MIZANSTORE,
+                'name' => 'Mizanstore & Buku',
+                'category' => 'Buku, Hobi & Editorial',
+                'description' => 'Gaya toko buku editorial dengan aksen merah khas, rak koleksi berkartu promo warna-warni di sisi kiri, dan footer informasi lengkap.',
+                'accent' => '#E03131',
+                'highlights' => ['Rak kategori berkartu warna', 'Kartu produk bergaya sampul', 'Footer merah khas dengan info toko'],
+            ],
+        ];
+    }
 
     public const SUBSCRIPTION_TRIAL = 'trial';
 

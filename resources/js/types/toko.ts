@@ -1,3 +1,14 @@
+export type StoreTemplateKey = 'default' | 'sepatu' | 'mizanstore';
+
+export type StoreTemplateOption = {
+    key: StoreTemplateKey;
+    name: string;
+    category: string;
+    description: string;
+    accent: string;
+    highlights: string[];
+};
+
 export type Store = {
     id: number;
     user_id?: number;
@@ -24,6 +35,7 @@ export type Store = {
     payment_gateway_url?: string | null;
     whatsapp_template?: string | null;
     is_active: boolean;
+    template?: StoreTemplateKey;
     products_count?: number;
     active_products_count?: number;
     categories_count?: number;

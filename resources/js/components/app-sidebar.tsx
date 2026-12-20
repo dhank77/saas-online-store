@@ -6,6 +6,7 @@ import {
     FolderGit2,
     LayoutGrid,
     Package,
+    Palette,
     ScrollText,
     ShieldCheck,
     ShoppingBag,
@@ -44,6 +45,7 @@ import {
     index as storesIndex,
     show as showStore,
 } from '@/routes/stores';
+import { edit as editStoreTemplate } from '@/routes/stores/template';
 import type { Auth, NavItem } from '@/types';
 
 type ActiveStoreProp = {
@@ -151,6 +153,12 @@ export function AppSidebar() {
                   href: ordersIndex(activeStore),
                   icon: ShoppingBag,
                   isActive: isCurrentOrParentUrl(ordersIndex(activeStore)),
+              },
+              {
+                  title: 'Template',
+                  href: editStoreTemplate(activeStore),
+                  icon: Palette,
+                  isActive: isCurrentUrl(editStoreTemplate(activeStore)),
               },
           ]
         : [];

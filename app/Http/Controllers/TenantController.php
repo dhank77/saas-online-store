@@ -66,6 +66,9 @@ abstract class TenantController extends Controller
             'phone' => $store->phone,
             'address' => $store->address,
             'is_active' => $store->is_active,
+            'template' => in_array($store->template, Store::TEMPLATE_KEYS, true)
+                ? $store->template
+                : Store::TEMPLATE_DEFAULT,
         ];
     }
 

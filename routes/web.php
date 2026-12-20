@@ -17,6 +17,7 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductMediaController;
 use App\Http\Controllers\ProductStockController;
 use App\Http\Controllers\StoreController;
+use App\Http\Controllers\StoreTemplateController;
 use App\Http\Controllers\SubdomainAvailabilityController;
 use App\Http\Middleware\InitializeTenancyFromStore;
 use App\Services\StoreProvisioner;
@@ -88,6 +89,11 @@ foreach (config('tenancy.identification.central_domains') as $domain) {
                 ->middleware(InitializeTenancyFromStore::class)
                 ->name('stores.show')
                 ->scopeBindings();
+
+            Route::get('stores/{store}/template', [StoreTemplateController::class, 'edit'])
+                ->name('stores.template.edit');
+            Route::patch('stores/{store}/template', [StoreTemplateController::class, 'update'])
+                ->name('stores.template.update');
 
             Route::middleware(InitializeTenancyFromStore::class)->group(function () {
                 Route::get('stores/{store}/products/media/{filename}', [ProductMediaController::class, 'manage'])
