@@ -8,9 +8,11 @@ use App\Models\User;
 use App\Services\CpanelService;
 use App\Services\StoreProvisioner;
 use App\Tenancy\DatabaseManagers\CpanelMySQLDatabaseManager;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Process;
 use Illuminate\Validation\ValidationException;
 
 beforeEach(function () {
@@ -263,4 +265,79 @@ test('cpanel api exceptions never leak the api token', function () {
     } catch (CpanelApiException $e) {
         expect($e->getMessage())->not->toContain('SUPERSECRETTOKEN123');
     }
+});
+
+test('cpanel service supports local cli uapi binary without hitting port 2083', function () {
+    config([
+        'services.cpanel.driver' => 'cli',
+        'services.cpanel.uapi_binary' => '/usr/bin/uapi',
+        'services.cpanel.api_token' => '',
+    ]);
+
+    Process::fake([
+        '*' => Process::result(output: json_encode([
+            'apiversion' => 3,
+            'module' => 'Mysql',
+            'func' => 'create_database',
+            'result' => [
+                'status' => 1,
+                'errors' => null,
+                'data' => 1,
+            ],
+        ], JSON_THROW_ON_ERROR)),
+    ]);
+
+    $cpanel = app(CpanelService::class);
+    $cpanel->createDatabase('cpuser_t_1234567890abcdef');
+
+    expect($cpanel->activeTransport())->toBe('cli (/usr/bin/uapi)');
+
+    Process::assertRan(fn ($process): bool => is_array($process->command)
+        && in_array('/usr/bin/uapi', $process->command, true)
+        && in_array('--output=json', $process->command, true)
+        && in_array('set_privileges_on_database', $process->command, true)
+        && in_array('privileges=ALL PRIVILEGES', $process->command, true));
+});
+
+test('cpanel service falls back from firewalled 127.0.0.1:2083 to cpanel.domain port 443 proxy automatically', function () {
+    config([
+        'services.cpanel.driver' => 'http',
+        'services.cpanel.host' => '127.0.0.1',
+        'services.cpanel.port' => 2083,
+        'services.cpanel.root_domain' => 'tokosaas.id',
+    ]);
+
+    Http::fake([
+        'https://127.0.0.1:2083/*' => fn () => throw new ConnectionException('cURL error 7: Failed to connect to 127.0.0.1 port 2083: Connection refused'),
+        'https://cpanel.tokosaas.id/execute/Mysql/list_databases*' => Http::response([
+            'status' => 1,
+            'data' => [['database' => 'cpuser_central']],
+        ]),
+    ]);
+
+    $cpanel = app(CpanelService::class);
+
+    expect($cpanel->databaseExists('cpuser_central'))->toBeTrue()
+        ->and($cpanel->activeTransport())->toBe('http (https://cpanel.tokosaas.id)');
+});
+
+test('cpanel service accepts full browser url in CPANEL_HOST and blocks cpanel service subdomain slugs', function () {
+    config([
+        'services.cpanel.host' => 'https://srv42.hostingprovider.co.id:2083/cpsess123456/frontend/jupiter/index.html',
+        'services.cpanel.port' => 2083,
+    ]);
+
+    Http::fake([
+        'https://srv42.hostingprovider.co.id:2083/execute/Mysql/list_databases*' => Http::response([
+            'status' => 1,
+            'data' => [],
+        ]),
+    ]);
+
+    $cpanel = app(CpanelService::class);
+
+    expect($cpanel->databaseExists('cpuser_t_none'))->toBeFalse()
+        ->and(StoreProvisioner::isReservedSlug('cpanel'))->toBeTrue()
+        ->and(StoreProvisioner::isReservedSlug('whm'))->toBeTrue()
+        ->and(StoreProvisioner::isReservedSlug('webmail'))->toBeTrue();
 });

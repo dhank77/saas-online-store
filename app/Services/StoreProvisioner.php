@@ -19,7 +19,9 @@ class StoreProvisioner
         'billing', 'support', 'help', 'blog', 'app', 'static', 'cdn',
         'ftp', 'ns1', 'ns2', 'toko', 'store', 'checkout', 'payment',
         'verifikasi', 'verify', 'auth', 'account', 'settings', 'tenant',
-        'central', 'root', 'test', 'demo', 'localhost',
+        'central', 'root', 'test', 'demo', 'localhost', 'cpanel', 'whm',
+        'webmail', 'webdisk', 'cpcalendars', 'cpcontacts', 'autodiscover',
+        'autoconfig',
     ];
 
     public static function isReservedSlug(string $slug): bool

@@ -3,18 +3,26 @@
 namespace App\Services;
 
 use App\Exceptions\CpanelApiException;
+use App\Exceptions\CpanelTransportException;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Throwable;
 
 /**
  * Automates cPanel shared-hosting tenant database and subdomain lifecycle via
- * cPanel UAPI (port 2083, API token authentication). Disabled by default so
- * local development and VPS deployments run standard SQL/wildcard workflows.
+ * cPanel UAPI. Supports two transports:
+ * 1. Local `/usr/bin/uapi` CLI binary (bypasses port 2083 firewall & SSL issues)
+ * 2. HTTPS UAPI with automatic fallback from `127.0.0.1:2083` to `https://cpanel.<domain>`
+ *    (port 443 service proxy) and the server's native WHM hostname.
  */
 class CpanelService
 {
+    protected ?string $resolvedHttpBaseUrl = null;
+
+    protected ?string $activeTransport = null;
+
     public function isEnabled(): bool
     {
         return (bool) config('services.cpanel.enabled', false);
@@ -23,6 +31,11 @@ class CpanelService
     public function managesSubdomains(): bool
     {
         return (bool) config('services.cpanel.manage_subdomains', true);
+    }
+
+    public function activeTransport(): ?string
+    {
+        return $this->activeTransport;
     }
 
     public function username(): string
@@ -299,6 +312,7 @@ class CpanelService
      * Non-destructive health check for `php artisan tenancy:cpanel-check`.
      *
      * @return array{
+     *     transport: string,
      *     host: string,
      *     port: int,
      *     username: string,
@@ -324,9 +338,12 @@ class CpanelService
             $subdomainsCount = count($subdomains);
         }
 
+        [$host, $port] = $this->parseConfiguredEndpoint();
+
         return [
-            'host' => $this->host(),
-            'port' => $this->port(),
+            'transport' => $this->activeTransport ?? 'unknown',
+            'host' => $host,
+            'port' => $port,
             'username' => $this->username(),
             'db_user' => $this->databaseUser(),
             'db_prefix' => $this->databasePrefix(),
@@ -340,7 +357,10 @@ class CpanelService
     }
 
     /**
-     * Execute a cPanel UAPI call over HTTPS port 2083 using an API token.
+     * Execute a cPanel UAPI call via local CLI `/usr/bin/uapi` (when running on
+     * the cPanel server with `proc_open` enabled) or HTTPS UAPI (with automatic
+     * port-443 proxy subdomain & server hostname fallback when `127.0.0.1:2083`
+     * is blocked by the shared-hosting firewall).
      *
      * @param  array<string, scalar>  $params
      * @return array<string, mixed>
@@ -351,6 +371,106 @@ class CpanelService
             throw new CpanelApiException('Modul atau fungsi UAPI cPanel tidak valid.');
         }
 
+        foreach (array_keys($params) as $paramKey) {
+            if (preg_match('/^[A-Za-z0-9_-]+$/', (string) $paramKey) !== 1) {
+                throw new CpanelApiException('Nama parameter UAPI cPanel tidak valid: '.$paramKey);
+            }
+        }
+
+        $driver = strtolower(trim((string) config('services.cpanel.driver', 'auto')));
+
+        if ($driver === '') {
+            $driver = 'auto';
+        }
+
+        if (! in_array($driver, ['auto', 'cli', 'http'], true)) {
+            throw new CpanelApiException('CPANEL_DRIVER tidak valid (gunakan auto, cli, atau http).');
+        }
+
+        $cliError = null;
+
+        if ($driver === 'cli' || $driver === 'auto') {
+            $binary = $this->resolveCliBinary($driver);
+
+            if ($binary !== null) {
+                try {
+                    return $this->uapiViaCli($binary, $module, $function, $params);
+                } catch (CpanelTransportException $e) {
+                    if ($driver === 'cli') {
+                        throw new CpanelApiException($e->getMessage(), 0, $e);
+                    }
+
+                    $cliError = $e->getMessage();
+                }
+            } elseif ($driver === 'cli') {
+                throw new CpanelApiException('Binary CLI cPanel UAPI (/usr/bin/uapi) tidak ditemukan atau proc_open dinonaktifkan.');
+            }
+        }
+
+        return $this->uapiViaHttp($module, $function, $params, $cliError);
+    }
+
+    /**
+     * @param  array<string, scalar>  $params
+     * @return array<string, mixed>
+     */
+    protected function uapiViaCli(string $binary, string $module, string $function, array $params): array
+    {
+        $command = [$binary, '--output=json'];
+
+        if (function_exists('posix_geteuid') && posix_geteuid() === 0) {
+            $command[] = '--user='.$this->username();
+        }
+
+        $command[] = $module;
+        $command[] = $function;
+
+        foreach ($params as $key => $value) {
+            $command[] = $key.'='.(string) $value;
+        }
+
+        $timeout = max(5, (int) config('services.cpanel.timeout', 30));
+
+        try {
+            $result = Process::timeout($timeout)->run($command);
+        } catch (Throwable $e) {
+            throw new CpanelTransportException('Eksekusi CLI uapi gagal: '.$e->getMessage(), 0, $e);
+        }
+
+        $stdout = trim($result->output());
+
+        if ($stdout === '') {
+            $stderr = trim($result->errorOutput());
+            throw new CpanelTransportException(
+                'CLI uapi tidak mengembalikan output JSON'.($stderr !== '' ? ' ('.mb_substr($stderr, 0, 200).')' : '.'),
+            );
+        }
+
+        $decoded = json_decode($stdout, true);
+
+        if (! is_array($decoded)) {
+            throw new CpanelTransportException('Output CLI uapi bukan JSON yang valid: '.mb_substr($stdout, 0, 200));
+        }
+
+        $payload = isset($decoded['result']) && is_array($decoded['result'])
+            ? $decoded['result']
+            : $decoded;
+
+        if (! array_key_exists('status', $payload)) {
+            throw new CpanelTransportException('Struktur JSON CLI uapi tidak dikenali.');
+        }
+
+        $this->activeTransport = 'cli ('.$binary.')';
+
+        return $this->ensureUapiStatusSucceeded($module, $function, $payload);
+    }
+
+    /**
+     * @param  array<string, scalar>  $params
+     * @return array<string, mixed>
+     */
+    protected function uapiViaHttp(string $module, string $function, array $params, ?string $cliError = null): array
+    {
         $username = $this->username();
         $token = trim((string) config('services.cpanel.api_token', ''));
 
@@ -358,46 +478,98 @@ class CpanelService
             throw new CpanelApiException('CPANEL_API_TOKEN belum diatur di .env.');
         }
 
-        $url = sprintf('https://%s:%d/execute/%s/%s', $this->host(), $this->port(), $module, $function);
         $verifySsl = (bool) config('services.cpanel.verify_ssl', true);
         $timeout = max(5, (int) config('services.cpanel.timeout', 30));
+        $connectTimeout = min(5, $timeout);
+        $candidates = $this->candidateHttpBaseUrls();
+        $attemptErrors = [];
 
-        try {
-            $response = Http::withHeaders([
-                'Authorization' => 'cpanel '.$username.':'.$token,
-                'Accept' => 'application/json',
-            ])
-                ->withOptions(['verify' => $verifySsl])
-                ->timeout($timeout)
-                ->get($url, $params);
-        } catch (ConnectionException $e) {
-            throw new CpanelApiException(
-                sprintf('Tidak dapat terhubung ke cPanel UAPI (%s::%s di %s:%d). Periksa CPANEL_HOST, CPANEL_PORT, dan CPANEL_VERIFY_SSL.', $module, $function, $this->host(), $this->port()),
-                0,
-                $e,
-            );
+        if ($cliError !== null) {
+            $attemptErrors[] = 'cli -> '.$this->sanitizeMessage($cliError, $token);
         }
 
-        if ($response->status() === 401 || $response->status() === 403) {
-            throw new CpanelApiException(
-                sprintf('Autentikasi cPanel UAPI ditolak (HTTP %d) pada %s::%s. Periksa CPANEL_USERNAME dan CPANEL_API_TOKEN.', $response->status(), $module, $function),
-            );
+        foreach ($candidates as $index => $baseUrl) {
+            $isLast = $index === count($candidates) - 1;
+            $url = $baseUrl.'/execute/'.$module.'/'.$function;
+
+            try {
+                $response = Http::withHeaders([
+                    'Authorization' => 'cpanel '.$username.':'.$token,
+                    'Accept' => 'application/json',
+                ])
+                    ->withOptions(['verify' => $verifySsl])
+                    ->connectTimeout($connectTimeout)
+                    ->timeout($timeout)
+                    ->get($url, $params);
+            } catch (ConnectionException $e) {
+                $attemptErrors[] = $baseUrl.' -> '.$this->sanitizeMessage($e->getMessage(), $token);
+
+                if ($this->resolvedHttpBaseUrl === $baseUrl) {
+                    $this->resolvedHttpBaseUrl = null;
+                }
+
+                continue;
+            }
+
+            if ($response->status() === 401 || $response->status() === 403) {
+                throw new CpanelApiException(
+                    sprintf('Autentikasi cPanel UAPI ditolak (HTTP %d) pada %s::%s di %s. Periksa CPANEL_USERNAME dan CPANEL_API_TOKEN.', $response->status(), $module, $function, $baseUrl),
+                );
+            }
+
+            if (! $response->successful()) {
+                if (! $isLast && in_array($response->status(), [404, 502, 503, 504], true)) {
+                    $attemptErrors[] = $baseUrl.' -> HTTP '.$response->status();
+
+                    continue;
+                }
+
+                throw new CpanelApiException(
+                    sprintf('cPanel UAPI %s::%s di %s gagal dengan HTTP %d.', $module, $function, $baseUrl, $response->status()),
+                );
+            }
+
+            $decoded = $response->json();
+            $payload = is_array($decoded) && isset($decoded['result']) && is_array($decoded['result'])
+                ? $decoded['result']
+                : $decoded;
+
+            if (! is_array($payload) || ! array_key_exists('status', $payload)) {
+                if (! $isLast) {
+                    $attemptErrors[] = $baseUrl.' -> respons bukan JSON cPanel UAPI';
+
+                    continue;
+                }
+
+                throw new CpanelApiException(
+                    sprintf('Respons cPanel UAPI %s::%s di %s bukan JSON cPanel yang valid.', $module, $function, $baseUrl),
+                );
+            }
+
+            $this->resolvedHttpBaseUrl = $baseUrl;
+            $this->activeTransport = 'http ('.$baseUrl.')';
+
+            return $this->ensureUapiStatusSucceeded($module, $function, $payload);
         }
 
-        if (! $response->successful()) {
-            throw new CpanelApiException(
-                sprintf('cPanel UAPI %s::%s gagal dengan HTTP %d.', $module, $function, $response->status()),
-            );
-        }
+        $summary = implode(' | ', $attemptErrors);
 
-        $payload = $response->json();
+        throw new CpanelApiException(
+            sprintf(
+                'Tidak dapat terhubung ke cPanel UAPI (%s::%s). Percobaan: [%s]. Jika port 2083 diblokir firewall hosting, set CPANEL_HOST=cpanel.<domainanda> & CPANEL_PORT=443 (atau isi hostname server dari URL login cPanel Anda). Jika sedang berjalan di laptop lokal tanpa cPanel, set CPANEL_ENABLED=false.',
+                $module,
+                $function,
+                $summary !== '' ? $summary : 'tidak ada endpoint',
+            ),
+        );
+    }
 
-        if (! is_array($payload)) {
-            throw new CpanelApiException(
-                sprintf('Respons cPanel UAPI %s::%s bukan JSON yang valid.', $module, $function),
-            );
-        }
-
+    /**
+     * @param  array<string, mixed>  $payload
+     * @return array<string, mixed>
+     */
+    protected function ensureUapiStatusSucceeded(string $module, string $function, array $payload): array
+    {
         if ((int) ($payload['status'] ?? 0) !== 1) {
             $rawErrors = $payload['errors'] ?? [];
             $messages = is_array($rawErrors)
@@ -417,28 +589,171 @@ class CpanelService
         return $payload;
     }
 
-    protected function host(): string
+    protected function resolveCliBinary(string $driver): ?string
     {
-        $host = trim((string) config('services.cpanel.host', '127.0.0.1'));
-        $host = (string) preg_replace('#^https?://#i', '', $host);
-        $host = rtrim($host, '/');
+        $configured = trim((string) config('services.cpanel.uapi_binary', ''));
 
-        if ($host === '' || preg_match('/^[a-zA-Z0-9.-]+$/', $host) !== 1) {
-            throw new CpanelApiException('CPANEL_HOST tidak valid.');
+        if ($driver === 'auto' && app()->runningUnitTests() && $configured === '') {
+            return null;
         }
 
-        return $host;
+        if (! function_exists('proc_open')) {
+            return null;
+        }
+
+        if ($configured !== '') {
+            if ($driver === 'cli' && app()->runningUnitTests()) {
+                return $configured;
+            }
+
+            return is_file($configured) && is_executable($configured) ? $configured : null;
+        }
+
+        foreach (['/usr/bin/uapi', '/usr/local/cpanel/bin/uapi'] as $candidate) {
+            if (is_file($candidate) && is_executable($candidate)) {
+                return $candidate;
+            }
+        }
+
+        return null;
     }
 
-    protected function port(): int
+    /**
+     * Ordered list of HTTPS base URLs to try for cPanel UAPI.
+     *
+     * @return list<string>
+     */
+    protected function candidateHttpBaseUrls(): array
     {
-        $port = (int) config('services.cpanel.port', 2083);
+        [$host, $port] = $this->parseConfiguredEndpoint();
+        $urls = [];
+
+        if ($this->resolvedHttpBaseUrl !== null) {
+            $urls[] = $this->resolvedHttpBaseUrl;
+        }
+
+        $urls[] = $this->formatHttpsBaseUrl($host, $port);
+
+        if (str_starts_with($host, 'cpanel.') && $port !== 443) {
+            $urls[] = $this->formatHttpsBaseUrl($host, 443);
+        }
+
+        $allowFallbacks = (bool) config('services.cpanel.http_fallbacks', true);
+        $isLoopback = in_array($host, ['127.0.0.1', 'localhost'], true);
+
+        if ($allowFallbacks && $isLoopback) {
+            $rootDomain = strtolower(trim((string) config('services.cpanel.root_domain', '')));
+            if ($rootDomain === '') {
+                $rootDomain = strtolower(StoreProvisioner::centralDomain());
+            }
+
+            if ($this->isRoutablePublicDomain($rootDomain)) {
+                $urls[] = $this->formatHttpsBaseUrl('cpanel.'.$rootDomain, 443);
+                $urls[] = $this->formatHttpsBaseUrl($rootDomain, 2083);
+            }
+
+            $serverHostname = $this->detectServerHostname();
+            if ($serverHostname !== null && $this->isRoutablePublicDomain($serverHostname)) {
+                $urls[] = $this->formatHttpsBaseUrl($serverHostname, 2083);
+                $urls[] = $this->formatHttpsBaseUrl('cpanel.'.$serverHostname, 443);
+            }
+        }
+
+        return array_values(array_unique($urls));
+    }
+
+    /**
+     * Parse `CPANEL_HOST` and `CPANEL_PORT`, tolerating full URLs pasted from
+     * a browser bar (e.g. `https://srv1.hosting.com:2083/cpsess.../index.html`).
+     *
+     * @return array{0: string, 1: int}
+     */
+    protected function parseConfiguredEndpoint(): array
+    {
+        $rawHost = trim((string) config('services.cpanel.host', '127.0.0.1'));
+        $configuredPort = (int) config('services.cpanel.port', 2083);
+        $portFromHost = null;
+
+        if (str_contains($rawHost, '://')) {
+            $parsed = parse_url($rawHost);
+            $host = is_array($parsed) ? (string) ($parsed['host'] ?? '') : '';
+            $portFromHost = is_array($parsed) && isset($parsed['port']) ? (int) $parsed['port'] : null;
+
+            if ($portFromHost === null && str_starts_with(strtolower($host), 'cpanel.') && $configuredPort === 2083) {
+                $portFromHost = 443;
+            }
+        } else {
+            $clean = explode('/', $rawHost)[0];
+            if (str_contains($clean, ':')) {
+                [$hostPart, $portPart] = explode(':', $clean, 2);
+                $host = $hostPart;
+                if (ctype_digit($portPart)) {
+                    $portFromHost = (int) $portPart;
+                }
+            } else {
+                $host = $clean;
+            }
+        }
+
+        $host = strtolower(trim($host));
+
+        if ($host === '' || preg_match('/^[a-z0-9.-]+$/', $host) !== 1) {
+            throw new CpanelApiException('CPANEL_HOST tidak valid: '.$rawHost);
+        }
+
+        $port = $portFromHost ?? $configuredPort;
 
         if ($port < 1 || $port > 65535) {
             throw new CpanelApiException('CPANEL_PORT tidak valid.');
         }
 
-        return $port;
+        return [$host, $port];
+    }
+
+    protected function formatHttpsBaseUrl(string $host, int $port): string
+    {
+        return $port === 443
+            ? 'https://'.$host
+            : sprintf('https://%s:%d', $host, $port);
+    }
+
+    protected function isRoutablePublicDomain(string $domain): bool
+    {
+        if ($domain === '' || ! str_contains($domain, '.') || preg_match('/^[a-z0-9.-]+$/', $domain) !== 1) {
+            return false;
+        }
+
+        if (filter_var($domain, FILTER_VALIDATE_IP) !== false) {
+            return ! in_array($domain, ['127.0.0.1', '0.0.0.0'], true);
+        }
+
+        foreach (['.test', '.local', '.localhost', '.invalid', '.example', '.lan', '.internal'] as $reservedTld) {
+            if (str_ends_with($domain, $reservedTld)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    protected function detectServerHostname(): ?string
+    {
+        if (app()->runningUnitTests()) {
+            $override = config('services.cpanel.server_hostname');
+
+            return is_string($override) && $override !== '' ? strtolower(trim($override)) : null;
+        }
+
+        $hostname = gethostname();
+
+        return is_string($hostname) && $hostname !== '' ? strtolower(trim($hostname)) : null;
+    }
+
+    protected function sanitizeMessage(string $message, string $token): string
+    {
+        $sanitized = $token !== '' ? str_replace($token, '[REDACTED]', $message) : $message;
+
+        return mb_substr(trim($sanitized), 0, 240);
     }
 
     protected function assertValidDatabaseName(string $database): void

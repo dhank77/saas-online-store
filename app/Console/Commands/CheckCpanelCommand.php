@@ -33,7 +33,8 @@ class CheckCpanelCommand extends Command
         $this->table(
             ['Pengaturan', 'Nilai'],
             [
-                ['Endpoint UAPI', sprintf('https://%s:%d', $info['host'], $info['port'])],
+                ['Transport Aktif', $info['transport']],
+                ['Konfigurasi Host:Port', sprintf('%s:%d', $info['host'], $info['port'])],
                 ['Username cPanel', $info['username']],
                 ['User MySQL Tenant', $info['db_user']],
                 ['Prefix DB Tenant', $info['db_prefix']],

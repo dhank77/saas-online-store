@@ -35,8 +35,11 @@ return [
 
     'cpanel' => [
         'enabled' => filter_var(env('CPANEL_ENABLED', false), FILTER_VALIDATE_BOOL),
+        'driver' => env('CPANEL_DRIVER', 'auto'),
+        'uapi_binary' => env('CPANEL_UAPI_BINARY'),
         'host' => env('CPANEL_HOST', '127.0.0.1'),
         'port' => (int) env('CPANEL_PORT', 2083),
+        'http_fallbacks' => filter_var(env('CPANEL_HTTP_FALLBACKS', true), FILTER_VALIDATE_BOOL),
         'username' => env('CPANEL_USERNAME'),
         'api_token' => env('CPANEL_API_TOKEN'),
         'verify_ssl' => filter_var(env('CPANEL_VERIFY_SSL', true), FILTER_VALIDATE_BOOL),

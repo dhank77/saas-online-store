@@ -80,11 +80,12 @@ DB_USERNAME=<user mysql dari 3.2>
 DB_PASSWORD=<password dari 3.2>
 
 CPANEL_ENABLED=true
-CPANEL_HOST=127.0.0.1                # atau hostname SSL server cPanel (set CPANEL_VERIFY_SSL=true bila hostname cocok)
-CPANEL_PORT=2083
+CPANEL_DRIVER=auto                   # auto: pakai /usr/bin/uapi lokal bila tersedia, lalu fallback HTTPS
+CPANEL_HOST=cpanel.domainutama       # atau hostname server dari URL login cPanel (mis. srv12.hosting.com)
+CPANEL_PORT=443                      # gunakan 443 via cpanel.<domain> bila port 2083 diblokir firewall CSF, atau 2083 untuk hostname langsung
 CPANEL_USERNAME=<username login cPanel>
 CPANEL_API_TOKEN=<API token dari Security -> Manage API Tokens>
-CPANEL_VERIFY_SSL=false              # ubah ke true jika CPANEL_HOST memakai hostname SSL server yang valid
+CPANEL_VERIFY_SSL=false              # ubah ke true jika sertifikat SSL CPANEL_HOST valid
 CPANEL_MANAGE_SUBDOMAINS=true        # otomatis buat/hapus subdomain di cPanel
 CPANEL_ROOT_DOMAIN=domainutama       # opsional; default mengikuti host APP_URL
 CPANEL_SUBDOMAIN_DOCROOT=public_html # path folder public Laravel relatif dari /home/<cpuser>/ (mis. public_html atau saas-online-store/public)
