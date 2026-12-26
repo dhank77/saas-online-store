@@ -196,3 +196,94 @@ test('store index only lists own stores', function () {
             ->where('stores.0.name', 'Milikku')
         );
 });
+
+test('user can create a store with a custom domain', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->post(route('stores.store'), [
+        'name' => 'Toko Custom',
+        'slug' => 'toko-custom',
+        'custom_domain' => 'toko.kedai.jabardigital.id',
+        'is_active' => true,
+    ]);
+
+    $store = Store::first();
+
+    expect($store->custom_domain)->toBe('toko.kedai.jabardigital.id')
+        ->and($store->domain)->toBe('toko.kedai.jabardigital.id');
+
+    $domains = DB::table('domains')
+        ->where('tenant_id', $store->tenant_id)
+        ->pluck('domain');
+
+    expect($domains)->toContain('toko.kedai.jabardigital.id')
+        ->and($domains)->toContain('toko-custom.saas-toko-online.test');
+
+    $store->delete();
+});
+
+test('updating a store to set a custom domain creates the domain row', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->post(route('stores.store'), ['name' => 'Pindah Custom', 'slug' => 'pindah-custom']);
+    $store = Store::first();
+
+    try {
+        $this->actingAs($user)
+            ->put(route('stores.update', $store), [
+                'name' => 'Pindah Custom',
+                'slug' => 'pindah-custom',
+                'custom_domain' => 'toko.kedai.jabardigital.id',
+                'is_active' => true,
+            ]);
+
+        $store = $store->fresh();
+
+        expect($store->custom_domain)->toBe('toko.kedai.jabardigital.id')
+            ->and($store->domain)->toBe('toko.kedai.jabardigital.id');
+
+        $domains = DB::table('domains')
+            ->where('tenant_id', $store->tenant_id)
+            ->pluck('domain');
+
+        expect($domains)->toContain('toko.kedai.jabardigital.id')
+            ->and($domains)->toContain('pindah-custom.saas-toko-online.test');
+    } finally {
+        $store->delete();
+    }
+});
+
+test('duplicate custom domain is rejected', function () {
+    $user1 = User::factory()->create();
+    $user2 = User::factory()->create();
+
+    $this->actingAs($user1)->post(route('stores.store'), [
+        'name' => 'A',
+        'slug' => 'a-slug',
+        'custom_domain' => 'taken.id',
+    ]);
+
+    $this->actingAs($user2)
+        ->post(route('stores.store'), [
+            'name' => 'B',
+            'slug' => 'b-slug',
+            'custom_domain' => 'taken.id',
+        ])
+        ->assertSessionHasErrors('custom_domain');
+
+    expect(Store::count())->toBe(1);
+});
+
+test('invalid custom domain format is rejected', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->post(route('stores.store'), [
+            'name' => 'X',
+            'slug' => 'x-slug',
+            'custom_domain' => 'bukan-domain',
+        ])
+        ->assertSessionHasErrors('custom_domain');
+
+    expect(Store::count())->toBe(0);
+});

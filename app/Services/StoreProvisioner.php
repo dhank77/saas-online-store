@@ -52,6 +52,13 @@ class StoreProvisioner
             $tenant->save();
 
             $tenant->createDomain($store->domain);
+
+            // Keep the subdomain domain row around (redirect window) even
+            // when a custom domain is set.
+            $slugDomain = $store->slug.'.'.self::centralDomain();
+            if (! $tenant->domains()->where('domain', $slugDomain)->exists()) {
+                $tenant->createDomain($slugDomain);
+            }
         } catch (\Throwable $e) {
             $tenant->delete();
             $this->deleteTenantStorage($tenant);
@@ -112,9 +119,43 @@ class StoreProvisioner
             $tenant->createDomain($newDomain);
         }
 
-        // Enforce the 30-day redirect window: drop stale non-current domains.
+        $this->pruneStaleDomains($tenant, $newDomain);
+    }
+
+    /**
+     * Set a store's active domain (custom domain or subdomain-derived)
+     * on its tenant, keeping the other domain row for the 30-day
+     * redirect window.
+     */
+    public function setDomain(Store $store, string $domain): void
+    {
+        $tenant = $store->tenant;
+
+        if ($tenant === null) {
+            return;
+        }
+
+        if (! $tenant->domains()->where('domain', $domain)->exists()) {
+            $tenant->createDomain($domain);
+        }
+
+        // Keep the subdomain domain row around (redirect window) even
+        // when a custom domain is set.
+        $slugDomain = $store->slug.'.'.self::centralDomain();
+        if (! $tenant->domains()->where('domain', $slugDomain)->exists()) {
+            $tenant->createDomain($slugDomain);
+        }
+
+        $this->pruneStaleDomains($tenant, $domain);
+    }
+
+    /**
+     * Enforce the 30-day redirect window: drop stale non-current domains.
+     */
+    protected function pruneStaleDomains(Tenant $tenant, string $currentDomain): void
+    {
         $tenant->domains()
-            ->where('domain', '!=', $newDomain)
+            ->where('domain', '!=', $currentDomain)
             ->where('created_at', '<', now()->subDays(30))
             ->delete();
     }

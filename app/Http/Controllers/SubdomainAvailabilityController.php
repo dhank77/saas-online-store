@@ -12,6 +12,12 @@ class SubdomainAvailabilityController extends Controller
 {
     public function __invoke(Request $request): JsonResponse
     {
+        $domain = trim((string) $request->query('domain', ''));
+
+        if ($domain !== '') {
+            return $this->checkDomain($domain);
+        }
+
         $slug = strtolower(trim((string) $request->query('slug', '')));
 
         if ($slug === '' || preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug) !== 1 || strlen($slug) < 3 || strlen($slug) > 30) {
@@ -46,6 +52,36 @@ class SubdomainAvailabilityController extends Controller
             'available' => true,
             'reason' => 'available',
             'message' => 'Subdomain tersedia: '.$domain,
+        ]);
+    }
+
+    /**
+     * Availability check for a full custom domain (e.g. toko.kedai.jabardigital.id).
+     */
+    private function checkDomain(string $domain): JsonResponse
+    {
+        if (preg_match('/^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/', $domain) !== 1) {
+            return response()->json([
+                'available' => false,
+                'reason' => 'invalid',
+                'message' => 'Domain harus format hostname (mis. toko.kedai.jabardigital.id).',
+            ]);
+        }
+
+        $taken = DB::table('domains')->where('domain', $domain)->exists();
+
+        if ($taken) {
+            return response()->json([
+                'available' => false,
+                'reason' => 'taken',
+                'message' => 'Domain sudah dipakai.',
+            ]);
+        }
+
+        return response()->json([
+            'available' => true,
+            'reason' => 'available',
+            'message' => 'Domain tersedia: '.$domain,
         ]);
     }
 }

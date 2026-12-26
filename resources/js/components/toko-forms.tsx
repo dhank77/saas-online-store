@@ -54,7 +54,9 @@ function ActiveCheckbox({ defaultChecked, id }: { defaultChecked: boolean; id: s
 
 export function StoreForm({ store }: { store?: Store }) {
     const [slugStatus, setSlugStatus] = useState<{ available: boolean; message: string } | null>(null);
+    const [domainStatus, setDomainStatus] = useState<{ available: boolean; message: string } | null>(null);
     const slugTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const domainTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     function checkSlug(value: string) {
         if (slugTimer.current) {
@@ -76,6 +78,29 @@ export function StoreForm({ store }: { store?: Store }) {
                 .then((response) => response.json())
                 .then((data: { available: boolean; message: string }) => setSlugStatus(data))
                 .catch(() => setSlugStatus(null));
+        }, 400);
+    }
+
+    function checkDomain(value: string) {
+        if (domainTimer.current) {
+            clearTimeout(domainTimer.current);
+        }
+
+        const domain = value.trim().toLowerCase();
+
+        if (domain === '' || domain === store?.custom_domain) {
+            setDomainStatus(null);
+            return;
+        }
+
+        domainTimer.current = setTimeout(() => {
+            fetch(`/subdomain-availability?domain=${encodeURIComponent(domain)}`, {
+                credentials: 'same-origin',
+                headers: { Accept: 'application/json' },
+            })
+                .then((response) => response.json())
+                .then((data: { available: boolean; message: string }) => setDomainStatus(data))
+                .catch(() => setDomainStatus(null));
         }, 400);
     }
 
@@ -115,6 +140,27 @@ export function StoreForm({ store }: { store?: Store }) {
                     <p className="-mt-4 text-sm text-muted-foreground">
                         Alamat toko kamu: <span className="font-medium">subdomain.domain-utamamu</span>.
                         Boleh diganti kapan saja — alamat lama dialihkan selama 30 hari.
+                    </p>
+
+                    <Field label="Domain kustom (opsional)" htmlFor="custom_domain" error={errors.custom_domain}>
+                        <Input
+                            id="custom_domain"
+                            name="custom_domain"
+                            defaultValue={store?.custom_domain ?? ''}
+                            placeholder="mis. toko.kedai.jabardigital.id"
+                            onChange={(event) => checkDomain(event.target.value)}
+                        />
+                    </Field>
+                    {domainStatus && (
+                        <p
+                            className={`-mt-4 text-sm ${domainStatus.available ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}
+                        >
+                            {domainStatus.message}
+                        </p>
+                    )}
+                    <p className="-mt-4 text-sm text-muted-foreground">
+                        Jika diisi, domain kustom jadi alamat toko. Subdomain tetap
+                        tersedia sebagai redirect selama 30 hari.
                     </p>
 
                     <Field label="Deskripsi" htmlFor="description" error={errors.description}>

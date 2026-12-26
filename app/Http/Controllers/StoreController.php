@@ -61,6 +61,12 @@ class StoreController extends Controller
         $slug = $validated['slug'] ?? null;
         unset($validated['slug']);
 
+        $customDomain = $validated['custom_domain'] ?? null;
+        if (is_string($customDomain) && $customDomain !== ''
+            && DB::table('domains')->where('domain', $customDomain)->exists()) {
+            return back()->withInput()->withErrors(['custom_domain' => 'Domain kustom sudah dipakai.']);
+        }
+
         if ($slug === null || $slug === '') {
             $baseSlug = Str::slug($validated['name']) ?: 'toko';
             $slug = $baseSlug;
@@ -104,7 +110,7 @@ class StoreController extends Controller
         }
 
         return redirect()->route('stores.show', $store)
-            ->with('success', 'Toko berhasil dibuat. Subdomain: '.$store->domain);
+            ->with('success', 'Toko berhasil dibuat. Domain: '.$store->domain);
     }
 
     public function show(Store $store): Response
@@ -154,6 +160,13 @@ class StoreController extends Controller
         $newSlug = $validated['slug'] ?? $store->slug;
         unset($validated['slug']);
 
+        $newCustomDomain = $validated['custom_domain'] ?? $store->custom_domain;
+        if (is_string($newCustomDomain) && $newCustomDomain !== '' && $newCustomDomain !== $store->custom_domain) {
+            if (DB::table('domains')->where('domain', $newCustomDomain)->exists()) {
+                return back()->withInput()->withErrors(['custom_domain' => 'Domain kustom sudah dipakai.']);
+            }
+        }
+
         $slugChanged = $newSlug !== $store->slug;
 
         $store->update([
@@ -162,8 +175,12 @@ class StoreController extends Controller
             'is_active' => $request->boolean('is_active'),
         ]);
 
-        if ($slugChanged && $store->isProvisioned()) {
-            $this->provisioner->changeDomain($store, $newSlug);
+        if ($store->isProvisioned()) {
+            if ($store->wasChanged('custom_domain')) {
+                $this->provisioner->setDomain($store, (string) $store->domain);
+            } elseif ($slugChanged) {
+                $this->provisioner->changeDomain($store, $newSlug);
+            }
         }
 
         return redirect()->route('stores.show', $store)

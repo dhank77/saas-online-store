@@ -22,6 +22,7 @@ export type Store = {
     billing_url?: string;
     name: string;
     slug: string;
+    custom_domain?: string | null;
     description: string | null;
     phone: string | null;
     address: string | null;

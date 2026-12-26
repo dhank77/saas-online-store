@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 
 export type ResolvedAppearance = 'light' | 'dark';
 export type Appearance = ResolvedAppearance | 'system';
@@ -88,11 +88,20 @@ export function initializeTheme(): void {
 }
 
 export function useAppearance(): UseAppearanceReturn {
-    const appearance: Appearance = useSyncExternalStore(
+    const storedAppearance: Appearance = useSyncExternalStore(
         subscribe,
         () => currentAppearance,
         () => 'system',
     );
+
+    // The server cannot know the browser's theme preference (localStorage or
+    // prefers-color-scheme), so the first client render must match the
+    // server output ("system" / light) to avoid hydration mismatches.
+    // The stored appearance is applied after mount.
+    const [mounted, setMounted] = useState(false);
+    useEffect(() => setMounted(true), []);
+
+    const appearance: Appearance = mounted ? storedAppearance : 'system';
 
     const resolvedAppearance: ResolvedAppearance = isDarkMode(appearance)
         ? 'dark'

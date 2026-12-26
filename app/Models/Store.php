@@ -42,6 +42,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $subscription_ends_at
  * @property Carbon|null $grace_ends_at
  * @property Carbon|null $suspended_manually_at
+ * @property string|null $custom_domain
  * @property string $domain
  * @property int $products_count
  * @property int $active_products_count
@@ -50,7 +51,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  */
 #[Fillable([
-    'user_id', 'tenant_id', 'name', 'slug', 'description', 'phone', 'address',
+    'user_id', 'tenant_id', 'name', 'slug', 'custom_domain', 'description', 'phone', 'address',
     'shipping_mode', 'shipping_flat_cost', 'shipping_per_kg_cost',
     'bank_name', 'bank_account_number', 'bank_account_name',
     'payment_instructions', 'payment_gateway_url', 'whatsapp_template',
@@ -187,6 +188,12 @@ class Store extends Model
     protected function domain(): Attribute
     {
         return Attribute::get(function (): string {
+            $customDomain = $this->getAttribute('custom_domain');
+
+            if (is_string($customDomain) && $customDomain !== '') {
+                return $customDomain;
+            }
+
             $centralDomain = config('tenancy.identification.central_domains')[0] ?? 'localhost';
 
             return $this->slug.'.'.$centralDomain;

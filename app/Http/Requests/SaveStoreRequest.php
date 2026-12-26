@@ -20,6 +20,15 @@ class SaveStoreRequest extends FormRequest
         return $this->user()?->can('create', Store::class) ?? false;
     }
 
+    protected function prepareForValidation(): void
+    {
+        $customDomain = $this->input('custom_domain');
+
+        if (is_string($customDomain) && trim($customDomain) !== '') {
+            $this->merge(['custom_domain' => strtolower(trim($customDomain))]);
+        }
+    }
+
     /** @return array<string, mixed> */
     public function rules(): array
     {
@@ -35,6 +44,12 @@ class SaveStoreRequest extends FormRequest
                 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/',
                 'not_in:'.implode(',', StoreProvisioner::RESERVED_SLUGS),
                 Rule::unique('stores', 'slug')->ignore($store instanceof Store ? $store->id : null),
+            ],
+            'custom_domain' => [
+                'nullable',
+                'string',
+                'max:255',
+                'regex:/^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/',
             ],
             'description' => ['nullable', 'string', 'max:2000'],
             'phone' => ['nullable', 'string', 'max:30'],
