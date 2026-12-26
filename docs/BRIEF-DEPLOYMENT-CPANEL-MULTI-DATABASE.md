@@ -15,15 +15,15 @@ tersebut.
 
 Catatan arsitektur yang mempengaruhi langkah:
 
-- Saat `TenantCreated` event, job `CreateDatabase` + `MigrateDatabase` ter-dispatch
-  (queued). Artinya **butuh queue worker** (cron `queue:work --once`) agar database
-  dan migrasi tenant terbentuk saat tenant baru dibuat.
-- Dengan manager MySQL standar (default, bukan `PermissionControlledMySQLDatabaseManager`),
-  tenant connection memakai kredensial user MySQL yang sama dengan central, dan
-  `CREATE DATABASE` dijalankan melalui koneksi central. User DB harus punya
-  privilege CREATE/DROP + akses ke database tenant (mis. GRANT ALL ON `tenant%`.*),
-  **atau** aktifkan `PermissionControlledMySQLDatabaseManager` (sudah tersedia di
-  `config/tenancy.php` sebagai komentar).
+- Saat `TenantCreated` event, pipeline `CreateDatabase` + `MigrateDatabase` berjalan
+  sinkron (`shouldBeQueued(false)`), diikuti pembuatan domain yang memicu `DomainCreated`.
+- Di shared hosting cPanel, user MySQL biasa **tidak memiliki privilege SQL `CREATE DATABASE`
+  maupun `DROP DATABASE`**, dan nama database wajib memakai prefix akun cPanel
+  (`<cpuser>_...`) tanpa karakter tanda hubung (`-`). Oleh karena itu, proyek ini
+  menyediakan `CpanelService` + `CpanelMySQLDatabaseManager` + listener `CreateCpanelSubdomain`
+  / `DeleteCpanelSubdomain` yang memanggil **cPanel UAPI** (`Mysql::create_database`,
+  `Mysql::set_privileges_on_database`, `Mysql::delete_database`, `SubDomain::addsubdomain`,
+  `SubDomain::delsubdomain`) secara otomatis saat `CPANEL_ENABLED=true`.
 
 ## 2. Prasyarat (go/no-go)
 
@@ -45,19 +45,22 @@ Catatan arsitektur yang mempengaruhi langkah:
    `.id` / domain kustom). Verifikasi ulang semua prasyarat Bagian 2.
 2. Domain utama (central) dan wildcard `*.domainutama` harus didukung DNS + SSL.
 
-### 3.2 Database MySQL (multi-database)
+### 3.2 Database MySQL & API Token cPanel (multi-database + subdomain otomatis)
 
-1. Buat database MySQL central (mis. `saas_online_store`) via cPanel (MySQL →
-   Create Database).
-2. Catatan privilege (pilih salah satu):
-   - **Pilihan A (default)**: gunakan user MySQL yang sama untuk central dan tenant
-     (kredensial `.env`). Pastikan user memiliki privilege `CREATE`, `DROP`
-     (untuk `CREATE DATABASE tenant...` via koneksi central) dan akses ke database
-     tenant, mis. GRANT ALL ON `tenant%`.* TO 'user'@'localhost';
-   - **Pilihan B**: aktifkan `PermissionControlledMySQLDatabaseManager` di
-     `config/tenancy.php` (`'mysql' => PermissionControlledMySQLDatabaseManager::class`)
-     sehingga stancl membuat user per tenant beserta grant-nya.
-3. Simpan DB name, username, password untuk `.env`.
+1. Buat database MySQL central (mis. `<cpuser>_tokosaas`) dan user MySQL
+   (mis. `<cpuser>_app`) via cPanel (**Databases → MySQL Databases**), lalu berikan
+   `ALL PRIVILEGES` user tersebut ke database central.
+2. Buat API Token di cPanel (**Security → Manage API Tokens → Create**), simpan token-nya
+   untuk diisi ke `CPANEL_API_TOKEN` di `.env`.
+3. Saat `CPANEL_ENABLED=true`, setiap kali toko/tenant baru dibuat (baik saat registrasi
+   maupun dari dashboard):
+   - Database tenant dibuat otomatis melalui UAPI `Mysql::create_database` dengan format
+     `<cpuser>_t_<32hex_uuid>` (tanpa tanda hubung, <= 64 karakter), lalu user `DB_USERNAME`
+     otomatis diberi `ALL PRIVILEGES` via `Mysql::set_privileges_on_database`.
+   - Subdomain `<slug>.<root_domain>` dibuat otomatis di cPanel melalui UAPI
+     `SubDomain::addsubdomain` mengarah ke folder `public` aplikasi Laravel (dan dihapus
+     otomatis via `SubDomain::delsubdomain` saat toko dihapus atau redirect 30 hari kedaluwarsa).
+4. Simpan DB name, DB username, DB password, cPanel username, dan cPanel API token untuk `.env`.
 
 ### 3.3 File & `.env`
 
@@ -72,9 +75,25 @@ APP_URL=https://domainutama        # domain pusat (membaca config/tenancy.php ce
 DB_CONNECTION=mysql
 DB_HOST=localhost                    # socket cPanel (atau 127.0.0.1)
 DB_PORT=3306
-DB_DATABASE=saas_online_store
+DB_DATABASE=<cpuser>_tokosaas
 DB_USERNAME=<user mysql dari 3.2>
 DB_PASSWORD=<password dari 3.2>
+
+CPANEL_ENABLED=true
+CPANEL_HOST=127.0.0.1                # atau hostname SSL server cPanel (set CPANEL_VERIFY_SSL=true bila hostname cocok)
+CPANEL_PORT=2083
+CPANEL_USERNAME=<username login cPanel>
+CPANEL_API_TOKEN=<API token dari Security -> Manage API Tokens>
+CPANEL_VERIFY_SSL=false              # ubah ke true jika CPANEL_HOST memakai hostname SSL server yang valid
+CPANEL_MANAGE_SUBDOMAINS=true        # otomatis buat/hapus subdomain di cPanel
+CPANEL_ROOT_DOMAIN=domainutama       # opsional; default mengikuti host APP_URL
+CPANEL_SUBDOMAIN_DOCROOT=public_html # path folder public Laravel relatif dari /home/<cpuser>/ (mis. public_html atau saas-online-store/public)
+```
+
+Verifikasi konfigurasi UAPI langsung dari terminal cPanel:
+
+```bash
+php artisan tenancy:cpanel-check
 ```
 
 3. `php artisan key:generate`, ganti kredensial Mailtrap di `.env` dengan SMTP

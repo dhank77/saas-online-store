@@ -4,14 +4,20 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Services\CpanelService;
+use App\Tenancy\Listeners\CreateCpanelSubdomain;
+use App\Tenancy\Listeners\DeleteCpanelSubdomain;
 use Illuminate\Contracts\Database\Eloquent\Builder;
 use Illuminate\Contracts\Http\Kernel;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Stancl\JobPipeline\JobPipeline;
 use Stancl\Tenancy\Actions\CloneRoutesAsTenant;
 use Stancl\Tenancy\Bootstrappers\RootUrlBootstrapper;
+use Stancl\Tenancy\Database\Contracts\TenantWithDatabase;
+use Stancl\Tenancy\Database\DatabaseConfig;
 use Stancl\Tenancy\Events;
 use Stancl\Tenancy\Jobs;
 use Stancl\Tenancy\Listeners;
@@ -91,13 +97,17 @@ class TenancyServiceProvider extends ServiceProvider
 
             // Domain events
             Events\CreatingDomain::class => [],
-            Events\DomainCreated::class => [],
+            Events\DomainCreated::class => [
+                CreateCpanelSubdomain::class,
+            ],
             Events\SavingDomain::class => [],
             Events\DomainSaved::class => [],
             Events\UpdatingDomain::class => [],
             Events\DomainUpdated::class => [],
             Events\DeletingDomain::class => [],
-            Events\DomainDeleted::class => [],
+            Events\DomainDeleted::class => [
+                DeleteCpanelSubdomain::class,
+            ],
 
             // Database events
             Events\DatabaseCreated::class => [],
@@ -191,6 +201,7 @@ class TenancyServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->configureDatabaseNameGenerator();
         $this->bootEvents();
         $this->mapRoutes();
 
@@ -208,6 +219,26 @@ class TenancyServiceProvider extends ServiceProvider
         // Livewire::setUpdateRoute(function ($handle) {
         //     return Route::post('/livewire/update', $handle)->middleware(['web', 'universal', \Stancl\Tenancy\Tenancy::defaultMiddleware()]);
         // });
+    }
+
+    protected function configureDatabaseNameGenerator(): void
+    {
+        DatabaseConfig::generateDatabaseNamesUsing(function (Model&TenantWithDatabase $tenant, DatabaseConfig $config): string {
+            $cpanel = app(CpanelService::class);
+            $driver = $config->getTemplateConnectionDriver();
+
+            if ($cpanel->isEnabled() && in_array($driver, ['mysql', 'mariadb'], true)) {
+                return $cpanel->formatTenantDatabaseName((string) $tenant->getTenantKey());
+            }
+
+            $suffix = (string) config('tenancy.database.suffix', '');
+
+            if ($suffix === '' && $driver === 'sqlite') {
+                $suffix = '.sqlite';
+            }
+
+            return config('tenancy.database.prefix').$tenant->getTenantKey().$suffix;
+        });
     }
 
     protected function bootEvents(): void

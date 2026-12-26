@@ -33,6 +33,21 @@ return [
         'min_score' => env('RECAPTCHA_MIN_SCORE', 0.5),
     ],
 
+    'cpanel' => [
+        'enabled' => filter_var(env('CPANEL_ENABLED', false), FILTER_VALIDATE_BOOL),
+        'host' => env('CPANEL_HOST', '127.0.0.1'),
+        'port' => (int) env('CPANEL_PORT', 2083),
+        'username' => env('CPANEL_USERNAME'),
+        'api_token' => env('CPANEL_API_TOKEN'),
+        'verify_ssl' => filter_var(env('CPANEL_VERIFY_SSL', true), FILTER_VALIDATE_BOOL),
+        'timeout' => (int) env('CPANEL_TIMEOUT', 30),
+        'db_user' => env('CPANEL_DB_USER'),
+        'db_prefix' => env('CPANEL_DB_PREFIX'),
+        'manage_subdomains' => filter_var(env('CPANEL_MANAGE_SUBDOMAINS', true), FILTER_VALIDATE_BOOL),
+        'root_domain' => env('CPANEL_ROOT_DOMAIN'),
+        'subdomain_docroot' => env('CPANEL_SUBDOMAIN_DOCROOT'),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

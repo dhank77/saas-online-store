@@ -3,12 +3,12 @@
 declare(strict_types=1);
 
 use App\Models\Tenant;
+use App\Tenancy\DatabaseManagers\CpanelMySQLDatabaseManager;
 use Stancl\Tenancy\Bootstrappers;
 use Stancl\Tenancy\Concerns\UsableWithEarlyIdentification;
 use Stancl\Tenancy\Database\Models\Domain;
 use Stancl\Tenancy\Database\Models\ImpersonationToken;
 use Stancl\Tenancy\Database\TenantDatabaseManagers\MicrosoftSQLDatabaseManager;
-use Stancl\Tenancy\Database\TenantDatabaseManagers\MySQLDatabaseManager;
 use Stancl\Tenancy\Database\TenantDatabaseManagers\PostgreSQLDatabaseManager;
 use Stancl\Tenancy\Database\TenantDatabaseManagers\SQLiteDatabaseManager;
 use Stancl\Tenancy\Enums\RouteMode;
@@ -217,7 +217,9 @@ return [
      * Database tenancy config. Used by DatabaseTenancyBootstrapper.
      */
     'database' => [
-        'central_connection' => env('DB_CONNECTION', 'central'),
+        // Default to DB_CONNECTION's actual driver connection; never fall back to a
+        // non-existent 'central' connection name (causes "connection [central] not configured").
+        'central_connection' => env('DB_CONNECTION', 'mysql'),
 
         /**
          * Connection used as a "template" for the dynamically created tenant database connection.
@@ -242,8 +244,8 @@ return [
          */
         'managers' => [
             'sqlite' => SQLiteDatabaseManager::class,
-            'mysql' => MySQLDatabaseManager::class,
-            'mariadb' => MySQLDatabaseManager::class,
+            'mysql' => CpanelMySQLDatabaseManager::class,
+            'mariadb' => CpanelMySQLDatabaseManager::class,
             'pgsql' => PostgreSQLDatabaseManager::class,
             'sqlsrv' => MicrosoftSQLDatabaseManager::class,
 

@@ -285,8 +285,15 @@ class BackupRestoreService
     {
         $centralConnectionName = (string) config('tenancy.database.central_connection', config('database.default'));
         $config = (array) config('database.connections.'.$centralConnectionName, []);
-        $baseDatabase = preg_replace('/[^A-Za-z0-9_]/', '_', (string) ($config['database'] ?? 'central'));
-        $tempDatabase = mb_substr((string) $baseDatabase, 0, 40).'_restore_'.Str::lower(Str::random(8));
+        $cpanel = app(CpanelService::class);
+        $useCpanel = $cpanel->isEnabled();
+
+        if ($useCpanel) {
+            $tempDatabase = $cpanel->formatTenantDatabaseName('restore'.Str::lower(Str::random(12)));
+        } else {
+            $baseDatabase = preg_replace('/[^A-Za-z0-9_]/', '_', (string) ($config['database'] ?? 'central'));
+            $tempDatabase = mb_substr((string) $baseDatabase, 0, 40).'_restore_'.Str::lower(Str::random(8));
+        }
 
         $host = (string) ($config['host'] ?? '127.0.0.1');
         $port = (string) ($config['port'] ?? 3306);
@@ -313,7 +320,11 @@ class BackupRestoreService
                 throw new RuntimeException('File SQL sementara tidak dapat ditulis.');
             }
 
-            $pdo->exec('CREATE DATABASE `'.$tempDatabase.'` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
+            if ($useCpanel) {
+                $cpanel->createDatabase($tempDatabase);
+            } else {
+                $pdo->exec('CREATE DATABASE `'.$tempDatabase.'` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
+            }
 
             $binary = (string) config('backup.mysql.restore_binary', 'mysql');
             $command = [
@@ -374,7 +385,11 @@ class BackupRestoreService
             $verifyPdo = null;
         } finally {
             try {
-                $pdo->exec('DROP DATABASE IF EXISTS `'.$tempDatabase.'`');
+                if ($useCpanel) {
+                    $cpanel->deleteDatabase($tempDatabase);
+                } else {
+                    $pdo->exec('DROP DATABASE IF EXISTS `'.$tempDatabase.'`');
+                }
             } catch (Throwable) {
                 // Best-effort cleanup of the temporary test database.
             }

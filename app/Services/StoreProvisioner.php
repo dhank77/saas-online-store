@@ -42,9 +42,11 @@ class StoreProvisioner
             return $store->tenant;
         }
 
-        $tenant = Tenant::create();
+        $tenant = new Tenant;
 
         try {
+            $tenant->save();
+
             // VirtualColumn: extra attributes are persisted into the tenant's
             // JSON `data` column. Setting them as virtual attributes works;
             // passing a 'data' array at create time does not survive encoding.
@@ -60,8 +62,16 @@ class StoreProvisioner
                 $tenant->createDomain($slugDomain);
             }
         } catch (\Throwable $e) {
-            $tenant->delete();
-            $this->deleteTenantStorage($tenant);
+            if ($tenant->exists) {
+                try {
+                    $tenant->delete();
+                } catch (\Throwable $cleanupException) {
+                    report($cleanupException);
+                }
+
+                $this->deleteTenantStorage($tenant);
+            }
+
             throw $e;
         }
 
@@ -157,6 +167,8 @@ class StoreProvisioner
         $tenant->domains()
             ->where('domain', '!=', $currentDomain)
             ->where('created_at', '<', now()->subDays(30))
+            ->get()
+            ->each
             ->delete();
     }
 
