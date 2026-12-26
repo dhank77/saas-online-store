@@ -15,28 +15,28 @@ sudah mendukung subdomain tersebut.
 
 1. **Sinkronkan subdomain tenant ke hosts file** (terminal PowerShell **Run as administrator**):
 
-   ```powershell
-   cd C:\Users\itham\Laravel\saas-toko-online
-   php artisan tenancy:sync-hosts
-   ```
+    ```powershell
+    cd C:\Users\itham\Laravel\saas-toko-online
+    php artisan tenancy:sync-hosts
+    ```
 
-   Command ini membaca semua domain dari tabel `domains` dan menulis blok bertanda
-   khusus ke `C:\Windows\System32\drivers\etc\hosts`:
+    Command ini membaca semua domain dari tabel `domains` dan menulis blok bertanda
+    khusus ke `C:\Windows\System32\drivers\etc\hosts`:
 
-   ```
-   # BEGIN tokosaas tenant hosts (php artisan tenancy:sync-hosts)
-   127.0.0.1 toko-demo.saas-toko-online.test
-   # END tokosaas tenant hosts
-   ```
+    ```
+    # BEGIN tokosaas tenant hosts (php artisan tenancy:sync-hosts)
+    127.0.0.1 toko-demo.saas-toko-online.test
+    # END tokosaas tenant hosts
+    ```
 
-   Jalankan ulang setiap kali tenant/subdomain baru dibuat atau diganti — blok akan
-   diganti (bukan diduplikasi). Command menolak berjalan di environment `production`.
-   Opsi: `--dry-run` untuk melihat isi blok tanpa menulis.
+    Jalankan ulang setiap kali tenant/subdomain baru dibuat atau diganti — blok akan
+    diganti (bukan diduplikasi). Command menolak berjalan di environment `production`.
+    Opsi: `--dry-run` untuk melihat isi blok tanpa menulis.
 
 2. **Buka di browser:**
-   - Central: <http://saas-toko-online.test>
-   - Tenant demo: <http://toko-demo.saas-toko-online.test>
-   - Tenant baru akan beralamat `http://{subdomain}.saas-toko-online.test`
+    - Central: <http://saas-toko-online.test>
+    - Tenant demo: <http://toko-demo.saas-toko-online.test>
+    - Tenant baru akan beralamat `http://{subdomain}.saas-toko-online.test`
 
 3. **Login pemilik** (central): `test@example.com` / `password`, atau registrasi akun baru lalu buat toko — subdomain tokonya langsung bisa dibuka setelah langkah 1 diulang.
 

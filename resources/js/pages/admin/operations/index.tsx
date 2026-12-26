@@ -1,5 +1,11 @@
 import { Head, router, usePage } from '@inertiajs/react';
-import { Activity, DatabaseBackup, ExternalLink, HeartPulse, ShieldCheck } from 'lucide-react';
+import {
+    Activity,
+    DatabaseBackup,
+    ExternalLink,
+    HeartPulse,
+    ShieldCheck,
+} from 'lucide-react';
 import { useState } from 'react';
 import Heading from '@/components/heading';
 import { Button } from '@/components/ui/button';
@@ -67,7 +73,11 @@ export default function AdminOperationsIndex({
 
     function handleRunBackup() {
         setProcessing('backup');
-        router.post(runBackup.url(), {}, { preserveScroll: true, onFinish: () => setProcessing(null) });
+        router.post(
+            runBackup.url(),
+            {},
+            { preserveScroll: true, onFinish: () => setProcessing(null) },
+        );
     }
 
     function handleRestoreTest(run: BackupRun) {
@@ -81,7 +91,11 @@ export default function AdminOperationsIndex({
 
     function handleMonitorCheck() {
         setProcessing('monitor');
-        router.post(monitorCheck.url(), {}, { preserveScroll: true, onFinish: () => setProcessing(null) });
+        router.post(
+            monitorCheck.url(),
+            {},
+            { preserveScroll: true, onFinish: () => setProcessing(null) },
+        );
     }
 
     return (
@@ -110,10 +124,22 @@ export default function AdminOperationsIndex({
                             <HeartPulse className="size-4" /> Health Check
                         </h2>
                         <p className="mt-2 text-muted-foreground">
-                            Endpoint uptime publik: <span className="font-mono text-xs">{monitoring.health_url}</span>
+                            Endpoint uptime publik:{' '}
+                            <span className="font-mono text-xs">
+                                {monitoring.health_url}
+                            </span>
                         </p>
-                        <Button asChild size="sm" variant="outline" className="mt-3">
-                            <a href={monitoring.health_url} target="_blank" rel="noreferrer">
+                        <Button
+                            asChild
+                            size="sm"
+                            variant="outline"
+                            className="mt-3"
+                        >
+                            <a
+                                href={monitoring.health_url}
+                                target="_blank"
+                                rel="noreferrer"
+                            >
                                 Buka /up <ExternalLink className="size-3.5" />
                             </a>
                         </Button>
@@ -124,12 +150,16 @@ export default function AdminOperationsIndex({
                             <Activity className="size-4" /> Monitoring Error
                         </h2>
                         <p className="mt-2 text-muted-foreground">
-                            <span className="font-semibold text-foreground">{monitoring.recent_error_count}</span>{' '}
-                            error dalam {monitoring.spike_window_minutes} menit terakhir. Ambang alert:{' '}
-                            {monitoring.spike_threshold} error.
+                            <span className="font-semibold text-foreground">
+                                {monitoring.recent_error_count}
+                            </span>{' '}
+                            error dalam {monitoring.spike_window_minutes} menit
+                            terakhir. Ambang alert: {monitoring.spike_threshold}{' '}
+                            error.
                         </p>
                         <p className="mt-1 text-xs text-muted-foreground">
-                            Email alert: {monitoring.alert_email || 'belum dikonfigurasi'}
+                            Email alert:{' '}
+                            {monitoring.alert_email || 'belum dikonfigurasi'}
                         </p>
                         <Button
                             type="button"
@@ -139,7 +169,9 @@ export default function AdminOperationsIndex({
                             disabled={processing !== null}
                             onClick={handleMonitorCheck}
                         >
-                            {processing === 'monitor' ? 'Memeriksa...' : 'Periksa Sekarang'}
+                            {processing === 'monitor'
+                                ? 'Memeriksa...'
+                                : 'Periksa Sekarang'}
                         </Button>
                     </div>
 
@@ -148,8 +180,12 @@ export default function AdminOperationsIndex({
                             <DatabaseBackup className="size-4" /> Backup
                         </h2>
                         <p className="mt-2 text-muted-foreground">
-                            Disk: <span className="font-mono text-xs">{monitoring.backup_disk}</span> • Retensi{' '}
-                            {monitoring.retention_days} hari. Jadwal: harian 02:00 dan uji restore mingguan.
+                            Disk:{' '}
+                            <span className="font-mono text-xs">
+                                {monitoring.backup_disk}
+                            </span>{' '}
+                            • Retensi {monitoring.retention_days} hari. Jadwal:
+                            harian 02:00 dan uji restore mingguan.
                         </p>
                         <Button
                             type="button"
@@ -158,7 +194,9 @@ export default function AdminOperationsIndex({
                             disabled={processing !== null}
                             onClick={handleRunBackup}
                         >
-                            {processing === 'backup' ? 'Membuat backup...' : 'Jalankan Backup Sekarang'}
+                            {processing === 'backup'
+                                ? 'Membuat backup...'
+                                : 'Jalankan Backup Sekarang'}
                         </Button>
                     </div>
                 </div>
@@ -167,23 +205,48 @@ export default function AdminOperationsIndex({
                     <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sidebar-border/70 p-5 text-sm dark:border-sidebar-border">
                         <div>
                             <h2 className="flex items-center gap-2 font-medium">
-                                <ShieldCheck className="size-4" /> Backup Selesai Terbaru
+                                <ShieldCheck className="size-4" /> Backup
+                                Selesai Terbaru
                             </h2>
                             <p className="mt-1 text-muted-foreground">
-                                <span className="font-mono text-xs">{monitoring.latest_completed_backup.filename}</span> •{' '}
-                                {formatBytes(monitoring.latest_completed_backup.size_bytes)} •{' '}
-                                {monitoring.latest_completed_backup.tenant_count} tenant
+                                <span className="font-mono text-xs">
+                                    {
+                                        monitoring.latest_completed_backup
+                                            .filename
+                                    }
+                                </span>{' '}
+                                •{' '}
+                                {formatBytes(
+                                    monitoring.latest_completed_backup
+                                        .size_bytes,
+                                )}{' '}
+                                •{' '}
+                                {
+                                    monitoring.latest_completed_backup
+                                        .tenant_count
+                                }{' '}
+                                tenant
                             </p>
-                            {monitoring.latest_completed_backup.restore_test_result && (
+                            {monitoring.latest_completed_backup
+                                .restore_test_result && (
                                 <p
                                     className={`mt-1 text-xs ${
-                                        monitoring.latest_completed_backup.restore_test_result === 'passed'
+                                        monitoring.latest_completed_backup
+                                            .restore_test_result === 'passed'
                                             ? 'text-green-700 dark:text-green-400'
                                             : 'text-red-700 dark:text-red-400'
                                     }`}
                                 >
-                                    Uji restore terakhir: {monitoring.latest_completed_backup.restore_test_result} •{' '}
-                                    {formatDateTime(monitoring.latest_completed_backup.restore_tested_at)}
+                                    Uji restore terakhir:{' '}
+                                    {
+                                        monitoring.latest_completed_backup
+                                            .restore_test_result
+                                    }{' '}
+                                    •{' '}
+                                    {formatDateTime(
+                                        monitoring.latest_completed_backup
+                                            .restore_tested_at,
+                                    )}
                                 </p>
                             )}
                         </div>
@@ -192,9 +255,14 @@ export default function AdminOperationsIndex({
                             size="sm"
                             variant="outline"
                             disabled={processing !== null}
-                            onClick={() => handleRestoreTest(monitoring.latest_completed_backup as BackupRun)}
+                            onClick={() =>
+                                handleRestoreTest(
+                                    monitoring.latest_completed_backup as BackupRun,
+                                )
+                            }
                         >
-                            {processing === `restore-${monitoring.latest_completed_backup.id}`
+                            {processing ===
+                            `restore-${monitoring.latest_completed_backup.id}`
                                 ? 'Menguji restore...'
                                 : 'Uji Restore Backup Terbaru'}
                         </Button>
@@ -207,20 +275,35 @@ export default function AdminOperationsIndex({
                     </div>
                     {backups.data.length === 0 ? (
                         <p className="px-5 py-8 text-center text-sm text-muted-foreground">
-                            Belum ada backup. Jalankan backup manual atau tunggu jadwal harian.
+                            Belum ada backup. Jalankan backup manual atau tunggu
+                            jadwal harian.
                         </p>
                     ) : (
                         <div className="overflow-x-auto">
                             <table className="w-full text-sm">
                                 <thead>
                                     <tr className="border-b border-sidebar-border/70 text-left text-muted-foreground dark:border-sidebar-border">
-                                        <th className="px-4 py-3 font-medium">File</th>
-                                        <th className="px-4 py-3 font-medium">Status</th>
-                                        <th className="px-4 py-3 font-medium">Ukuran</th>
-                                        <th className="px-4 py-3 font-medium">Tenant</th>
-                                        <th className="px-4 py-3 font-medium">Mulai</th>
-                                        <th className="px-4 py-3 font-medium">Uji Restore</th>
-                                        <th className="px-4 py-3 font-medium">Aksi</th>
+                                        <th className="px-4 py-3 font-medium">
+                                            File
+                                        </th>
+                                        <th className="px-4 py-3 font-medium">
+                                            Status
+                                        </th>
+                                        <th className="px-4 py-3 font-medium">
+                                            Ukuran
+                                        </th>
+                                        <th className="px-4 py-3 font-medium">
+                                            Tenant
+                                        </th>
+                                        <th className="px-4 py-3 font-medium">
+                                            Mulai
+                                        </th>
+                                        <th className="px-4 py-3 font-medium">
+                                            Uji Restore
+                                        </th>
+                                        <th className="px-4 py-3 font-medium">
+                                            Aksi
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -229,7 +312,9 @@ export default function AdminOperationsIndex({
                                             key={run.id}
                                             className="border-b border-sidebar-border/40 align-top last:border-0 dark:border-sidebar-border/40"
                                         >
-                                            <td className="px-4 py-3 font-mono text-xs">{run.filename}</td>
+                                            <td className="px-4 py-3 font-mono text-xs">
+                                                {run.filename}
+                                            </td>
                                             <td className="px-4 py-3">
                                                 <span
                                                     className={`rounded-full px-2 py-0.5 text-xs font-medium ${backupStatusClass(run.status)}`}
@@ -242,8 +327,12 @@ export default function AdminOperationsIndex({
                                                     </p>
                                                 )}
                                             </td>
-                                            <td className="px-4 py-3 whitespace-nowrap">{formatBytes(run.size_bytes)}</td>
-                                            <td className="px-4 py-3">{run.tenant_count}</td>
+                                            <td className="px-4 py-3 whitespace-nowrap">
+                                                {formatBytes(run.size_bytes)}
+                                            </td>
+                                            <td className="px-4 py-3">
+                                                {run.tenant_count}
+                                            </td>
                                             <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
                                                 {formatDateTime(run.started_at)}
                                             </td>
@@ -252,23 +341,32 @@ export default function AdminOperationsIndex({
                                                     <>
                                                         <span
                                                             className={
-                                                                run.restore_test_result === 'passed'
+                                                                run.restore_test_result ===
+                                                                'passed'
                                                                     ? 'text-green-700 dark:text-green-400'
                                                                     : 'text-red-700 dark:text-red-400'
                                                             }
                                                         >
-                                                            {run.restore_test_result}
+                                                            {
+                                                                run.restore_test_result
+                                                            }
                                                         </span>
                                                         <p className="text-xs text-muted-foreground">
-                                                            {formatDateTime(run.restore_tested_at)}
+                                                            {formatDateTime(
+                                                                run.restore_tested_at,
+                                                            )}
                                                         </p>
                                                     </>
                                                 ) : (
-                                                    <span className="text-muted-foreground">-</span>
+                                                    <span className="text-muted-foreground">
+                                                        -
+                                                    </span>
                                                 )}
                                                 {run.restore_test_message && (
                                                     <p className="mt-1 max-w-xs text-xs text-muted-foreground">
-                                                        {run.restore_test_message}
+                                                        {
+                                                            run.restore_test_message
+                                                        }
                                                     </p>
                                                 )}
                                             </td>
@@ -278,10 +376,17 @@ export default function AdminOperationsIndex({
                                                         type="button"
                                                         size="sm"
                                                         variant="outline"
-                                                        disabled={processing !== null}
-                                                        onClick={() => handleRestoreTest(run)}
+                                                        disabled={
+                                                            processing !== null
+                                                        }
+                                                        onClick={() =>
+                                                            handleRestoreTest(
+                                                                run,
+                                                            )
+                                                        }
                                                     >
-                                                        {processing === `restore-${run.id}`
+                                                        {processing ===
+                                                        `restore-${run.id}`
                                                             ? 'Menguji...'
                                                             : 'Uji Restore'}
                                                     </Button>
@@ -308,10 +413,18 @@ export default function AdminOperationsIndex({
                             <table className="w-full text-sm">
                                 <thead>
                                     <tr className="border-b border-sidebar-border/70 text-left text-muted-foreground dark:border-sidebar-border">
-                                        <th className="px-4 py-3 font-medium">Waktu</th>
-                                        <th className="px-4 py-3 font-medium">Level</th>
-                                        <th className="px-4 py-3 font-medium">Pesan</th>
-                                        <th className="px-4 py-3 font-medium">Lokasi</th>
+                                        <th className="px-4 py-3 font-medium">
+                                            Waktu
+                                        </th>
+                                        <th className="px-4 py-3 font-medium">
+                                            Level
+                                        </th>
+                                        <th className="px-4 py-3 font-medium">
+                                            Pesan
+                                        </th>
+                                        <th className="px-4 py-3 font-medium">
+                                            Lokasi
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -321,14 +434,22 @@ export default function AdminOperationsIndex({
                                             className="border-b border-sidebar-border/40 align-top last:border-0 dark:border-sidebar-border/40"
                                         >
                                             <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
-                                                {formatDateTime(event.occurred_at)}
+                                                {formatDateTime(
+                                                    event.occurred_at,
+                                                )}
                                             </td>
-                                            <td className="px-4 py-3 text-xs font-semibold uppercase">{event.level}</td>
+                                            <td className="px-4 py-3 text-xs font-semibold uppercase">
+                                                {event.level}
+                                            </td>
                                             <td className="px-4 py-3">
                                                 {event.exception_class && (
-                                                    <p className="font-mono text-xs">{event.exception_class}</p>
+                                                    <p className="font-mono text-xs">
+                                                        {event.exception_class}
+                                                    </p>
                                                 )}
-                                                <p className="max-w-lg break-words">{event.message ?? '-'}</p>
+                                                <p className="max-w-lg break-words">
+                                                    {event.message ?? '-'}
+                                                </p>
                                             </td>
                                             <td className="px-4 py-3 font-mono text-xs text-muted-foreground">
                                                 {event.location ?? '-'}

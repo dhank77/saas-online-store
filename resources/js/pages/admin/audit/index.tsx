@@ -42,7 +42,10 @@ export default function AdminAuditIndex({
                     description="Jejak audit semua aksi admin: siapa, kapan, tenant mana, dan detail perubahannya."
                 />
 
-                <form onSubmit={applyFilters} className="flex flex-wrap items-center gap-2">
+                <form
+                    onSubmit={applyFilters}
+                    className="flex flex-wrap items-center gap-2"
+                >
                     <div className="relative min-w-64 flex-1">
                         <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
                         <Input
@@ -55,7 +58,7 @@ export default function AdminAuditIndex({
                     <select
                         value={action}
                         onChange={(event) => setAction(event.target.value)}
-                        className="border-input h-9 rounded-md border bg-transparent px-3 text-sm shadow-xs"
+                        className="h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs"
                     >
                         <option value="">Semua Aksi</option>
                         {actions.map((item) => (
@@ -76,12 +79,24 @@ export default function AdminAuditIndex({
                         <table className="w-full text-sm">
                             <thead>
                                 <tr className="border-b border-sidebar-border/70 text-left text-muted-foreground dark:border-sidebar-border">
-                                    <th className="px-4 py-3 font-medium">Waktu</th>
-                                    <th className="px-4 py-3 font-medium">Admin</th>
-                                    <th className="px-4 py-3 font-medium">Aksi</th>
-                                    <th className="px-4 py-3 font-medium">Deskripsi</th>
-                                    <th className="px-4 py-3 font-medium">Tenant</th>
-                                    <th className="px-4 py-3 font-medium">IP</th>
+                                    <th className="px-4 py-3 font-medium">
+                                        Waktu
+                                    </th>
+                                    <th className="px-4 py-3 font-medium">
+                                        Admin
+                                    </th>
+                                    <th className="px-4 py-3 font-medium">
+                                        Aksi
+                                    </th>
+                                    <th className="px-4 py-3 font-medium">
+                                        Deskripsi
+                                    </th>
+                                    <th className="px-4 py-3 font-medium">
+                                        Tenant
+                                    </th>
+                                    <th className="px-4 py-3 font-medium">
+                                        IP
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -93,7 +108,9 @@ export default function AdminAuditIndex({
                                         <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
                                             {formatDateTime(log.created_at)}
                                         </td>
-                                        <td className="px-4 py-3">{log.actor_email ?? 'Sistem'}</td>
+                                        <td className="px-4 py-3">
+                                            {log.actor_email ?? 'Sistem'}
+                                        </td>
                                         <td className="px-4 py-3">
                                             <span className="rounded bg-neutral-100 px-2 py-0.5 font-mono text-xs dark:bg-neutral-800">
                                                 {log.action}
@@ -101,18 +118,26 @@ export default function AdminAuditIndex({
                                         </td>
                                         <td className="px-4 py-3">
                                             <p>{log.description ?? '-'}</p>
-                                            {log.metadata && Object.keys(log.metadata).length > 0 && (
-                                                <details className="mt-1">
-                                                    <summary className="cursor-pointer text-xs text-muted-foreground">
-                                                        Detail metadata
-                                                    </summary>
-                                                    <pre className="mt-1 max-w-md overflow-x-auto rounded bg-neutral-100 p-2 text-xs dark:bg-neutral-800">
-                                                        {JSON.stringify(log.metadata, null, 2)}
-                                                    </pre>
-                                                </details>
-                                            )}
+                                            {log.metadata &&
+                                                Object.keys(log.metadata)
+                                                    .length > 0 && (
+                                                    <details className="mt-1">
+                                                        <summary className="cursor-pointer text-xs text-muted-foreground">
+                                                            Detail metadata
+                                                        </summary>
+                                                        <pre className="mt-1 max-w-md overflow-x-auto rounded bg-neutral-100 p-2 text-xs dark:bg-neutral-800">
+                                                            {JSON.stringify(
+                                                                log.metadata,
+                                                                null,
+                                                                2,
+                                                            )}
+                                                        </pre>
+                                                    </details>
+                                                )}
                                         </td>
-                                        <td className="px-4 py-3">{log.store_id ?? '-'}</td>
+                                        <td className="px-4 py-3">
+                                            {log.store_id ?? '-'}
+                                        </td>
                                         <td className="px-4 py-3 font-mono text-xs text-muted-foreground">
                                             {log.ip_address ?? '-'}
                                         </td>
@@ -132,7 +157,9 @@ export default function AdminAuditIndex({
                                 size="sm"
                                 variant={link.active ? 'default' : 'outline'}
                                 disabled={!link.url}
-                                onClick={() => link.url && router.visit(link.url)}
+                                onClick={() =>
+                                    link.url && router.visit(link.url)
+                                }
                             >
                                 {link.label.replace(/&[^;]+;/g, '')}
                             </Button>

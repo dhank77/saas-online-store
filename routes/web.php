@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\TenantController as AdminTenantController;
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DomainDnsCheckController;
 use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\IpaymuCallbackController;
 use App\Http\Controllers\OrderController;
@@ -94,6 +95,10 @@ foreach (config('tenancy.identification.central_domains') as $domain) {
                 ->name('stores.template.edit');
             Route::patch('stores/{store}/template', [StoreTemplateController::class, 'update'])
                 ->name('stores.template.update');
+
+            Route::get('stores/{store}/domain-check', DomainDnsCheckController::class)
+                ->middleware('throttle:15,1')
+                ->name('stores.domain-check');
 
             Route::middleware(InitializeTenancyFromStore::class)->group(function () {
                 Route::get('stores/{store}/products/media/{filename}', [ProductMediaController::class, 'manage'])

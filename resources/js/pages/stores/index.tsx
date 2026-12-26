@@ -12,7 +12,10 @@ export default function StoresIndex({ stores }: { stores: Store[] }) {
             <Head title="Toko Saya" />
             <div className="flex flex-col gap-6 p-4 md:p-6">
                 <div className="flex flex-wrap items-start justify-between gap-4">
-                    <Heading title="Toko Saya" description="Semua toko milikmu" />
+                    <Heading
+                        title="Toko Saya"
+                        description="Semua toko milikmu"
+                    />
                     <Button asChild>
                         <Link href={create()}>
                             <Plus className="size-4" /> Buat Toko
@@ -22,18 +25,26 @@ export default function StoresIndex({ stores }: { stores: Store[] }) {
 
                 {stores.length === 0 ? (
                     <p className="rounded-xl border border-dashed border-sidebar-border/70 px-6 py-12 text-center text-sm text-muted-foreground dark:border-sidebar-border">
-                        Belum ada toko. Buat toko pertamamu untuk mulai berjualan.
+                        Belum ada toko. Buat toko pertamamu untuk mulai
+                        berjualan.
                     </p>
                 ) : (
                     <ul className="divide-y rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
                         {stores.map((store) => (
-                            <li key={store.id} className="flex items-center justify-between gap-4 px-5 py-4">
+                            <li
+                                key={store.id}
+                                className="flex items-center justify-between gap-4 px-5 py-4"
+                            >
                                 <div>
-                                    <Link href={show(store)} className="font-medium hover:underline">
+                                    <Link
+                                        href={show(store)}
+                                        className="font-medium hover:underline"
+                                    >
                                         {store.name}
                                     </Link>
                                     <p className="text-sm text-muted-foreground">
-                                        {store.domain} · {store.products_count ?? 0} produk ·{' '}
+                                        {store.domain} ·{' '}
+                                        {store.products_count ?? 0} produk ·{' '}
                                         {store.categories_count ?? 0} kategori
                                     </p>
                                 </div>

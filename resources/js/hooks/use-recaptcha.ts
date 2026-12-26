@@ -39,7 +39,8 @@ function loadRecaptchaScript(siteKey: string): Promise<void> {
  * (and fails closed in production, where keys must be set).
  */
 export function useRecaptchaToken(action: string): string {
-    const { recaptchaSiteKey } = usePage<{ recaptchaSiteKey?: string | null }>().props;
+    const { recaptchaSiteKey } = usePage<{ recaptchaSiteKey?: string | null }>()
+        .props;
     const [token, setToken] = useState('');
 
     useEffect(() => {

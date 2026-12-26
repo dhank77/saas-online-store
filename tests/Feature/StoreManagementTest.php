@@ -3,6 +3,7 @@
 use App\Models\Store;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Services\CustomDomainService;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -286,4 +287,116 @@ test('invalid custom domain format is rejected', function () {
         ->assertSessionHasErrors('custom_domain');
 
     expect(Store::count())->toBe(0);
+});
+
+test('custom domain input strips accidental http scheme and rejects central domain', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->post(route('stores.store'), [
+            'name' => 'Central Hijack',
+            'slug' => 'central-hijack',
+            'custom_domain' => 'saas-toko-online.test',
+        ])
+        ->assertSessionHasErrors('custom_domain');
+
+    $this->actingAs($user)
+        ->post(route('stores.store'), [
+            'name' => 'Normalized Custom',
+            'slug' => 'normalized-custom',
+            'custom_domain' => 'https://Belanja.BrandKu.id/katalog',
+            'is_active' => true,
+        ])
+        ->assertRedirect();
+
+    $store = Store::firstOrFail();
+    expect($store->custom_domain)->toBe('belanja.brandku.id');
+
+    $store->delete();
+});
+
+test('store pages share domainSetup configuration for custom domain DNS instructions', function () {
+    config([
+        'services.custom_domain.cname_target' => 'cname.tokosaas.id',
+        'services.custom_domain.server_ip' => '203.0.113.45',
+    ]);
+
+    $user = User::factory()->create();
+    $store = Store::factory()->for($user)->create([
+        'slug' => 'toko-instruksi',
+        'custom_domain' => 'belanja.tokoku.id',
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('stores.edit', $store))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('stores/edit')
+            ->where('domainSetup.cname_target', 'cname.tokosaas.id')
+            ->where('domainSetup.server_ip', '203.0.113.45')
+        );
+});
+
+test('owner can verify custom domain DNS status and non-owners are forbidden', function () {
+    config([
+        'services.custom_domain.cname_target' => 'tokosaas.id',
+        'services.custom_domain.server_ip' => '203.0.113.88',
+    ]);
+
+    $owner = User::factory()->create();
+    $other = User::factory()->create();
+    $store = Store::factory()->for($owner)->create([
+        'slug' => 'toko-dns',
+        'custom_domain' => 'toko.brandku.id',
+    ]);
+
+    $service = app(CustomDomainService::class);
+    $this->app->instance(CustomDomainService::class, $service);
+
+    // 1. Pending (no DNS records yet)
+    $service->resolveUsing(fn (): array => []);
+
+    $this->actingAs($owner)
+        ->getJson(route('stores.domain-check', $store))
+        ->assertOk()
+        ->assertJson([
+            'domain' => 'toko.brandku.id',
+            'verified' => false,
+            'status' => 'pending',
+        ]);
+
+    // 2. Verified via CNAME
+    $service->resolveUsing(fn (string $host, int $type): array => $host === 'toko.brandku.id' && $type === DNS_CNAME
+        ? [['target' => 'tokosaas.id.']]
+        : []);
+
+    $this->actingAs($owner)
+        ->getJson(route('stores.domain-check', $store))
+        ->assertOk()
+        ->assertJson([
+            'domain' => 'toko.brandku.id',
+            'verified' => true,
+            'status' => 'verified',
+            'detected_cname' => ['tokosaas.id'],
+        ]);
+
+    // 3. Misconfigured (points elsewhere)
+    $service->resolveUsing(fn (string $host, int $type): array => $host === 'toko.brandku.id' && $type === DNS_A
+        ? [['ip' => '198.51.100.99']]
+        : []);
+
+    $this->actingAs($owner)
+        ->getJson(route('stores.domain-check', $store))
+        ->assertOk()
+        ->assertJson([
+            'domain' => 'toko.brandku.id',
+            'verified' => false,
+            'status' => 'misconfigured',
+            'detected_ips' => ['198.51.100.99'],
+        ]);
+
+    // 4. Other users cannot check someone else's store
+    $this->actingAs($other)
+        ->getJson(route('stores.domain-check', $store))
+        ->assertForbidden();
 });

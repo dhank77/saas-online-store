@@ -20,16 +20,16 @@ Nilai jual: "Punya toko online sendiri hari ini juga, tanpa ribet teknis, Rp19.9
 
 ## 2. Kondisi Proyek Saat Ini
 
-| Komponen | Status | Catatan |
-|---|---|---|
-| Framework | Laravel 13 + Inertia/React + MySQL/MariaDB | PHP 8.5 lokal; target production di cPanel |
-| Autentikasi | ✅ Fortify: register, login, verifikasi email, reset password, 2FA, passkey | Belum ada Google login & reCAPTCHA |
-| SaaS tenancy | ✅ Tenancy for Laravel v4 terinstall (multi-database demo) | 2 tenant contoh sudah dibuat & terverifikasi terisolasi |
-| Kelola toko (central) | ✅ CRUD toko, kategori, produk per user (di database central) | Storefront publik masih path `/toko/{slug}`, bukan subdomain |
-| Storefront publik | ✅ Etalase, pencarian, filter kategori, detail produk | Belum ada keranjang/checkout/order |
-| Billing langganan | ❌ Belum ada | Perlu dibangun di Fase 5 |
-| Admin platform | ❌ Belum ada | Perlu dibangun di Fase 6 |
-| Proses kualitas | ✅ Pest/PHPStan/Pint; security diff-review wajib tiap selesai fitur | Diatur di `AGENTS.md` |
+| Komponen              | Status                                                                      | Catatan                                                      |
+| --------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Framework             | Laravel 13 + Inertia/React + MySQL/MariaDB                                  | PHP 8.5 lokal; target production di cPanel                   |
+| Autentikasi           | ✅ Fortify: register, login, verifikasi email, reset password, 2FA, passkey | Belum ada Google login & reCAPTCHA                           |
+| SaaS tenancy          | ✅ Tenancy for Laravel v4 terinstall (multi-database demo)                  | 2 tenant contoh sudah dibuat & terverifikasi terisolasi      |
+| Kelola toko (central) | ✅ CRUD toko, kategori, produk per user (di database central)               | Storefront publik masih path `/toko/{slug}`, bukan subdomain |
+| Storefront publik     | ✅ Etalase, pencarian, filter kategori, detail produk                       | Belum ada keranjang/checkout/order                           |
+| Billing langganan     | ❌ Belum ada                                                                | Perlu dibangun di Fase 5                                     |
+| Admin platform        | ❌ Belum ada                                                                | Perlu dibangun di Fase 6                                     |
+| Proses kualitas       | ✅ Pest/PHPStan/Pint; security diff-review wajib tiap selesai fitur         | Diatur di `AGENTS.md`                                        |
 
 **Implikasi:** fondasi sudah setengah jalan. Pekerjaan terbesar adalah (a) menyatukan konsep "toko" (sekarang baris di database central) dengan "tenant" tenancy, dan (b) membangun transaksi + billing.
 
@@ -37,7 +37,7 @@ Nilai jual: "Punya toko online sendiri hari ini juga, tanpa ribet teknis, Rp19.9
 
 - **Paket Standar: Rp19.900 / bulan** per toko (per tenant).
 - Siklus: daftar → **trial 7 hari gratis** (fitur penuh) → berlangganan berbayar → pengingat jatuh tempo → **grace period 3 hari** (toko masih bisa diakses, banner "langganan berakhir" di dashboard pemilik) → **suspended** (subdomain menampilkan halaman "toko nonaktif", data tetap disimpan 30 hari) → data dihapus atas permintaan/manual review bila tidak diperpanjang.
-- Pembayaran langganan **MVP: transfer manual + konfirmasi admin** (keputusan Fase 0: gateway belum dipilih). Target berikutnya payment gateway Indonesia dengan prioritas **QRIS** (biaya MDR berbasis persen, kecil untuk tiket Rp19.900); VA bank umumnya memakai flat fee per transaksi yang relatif besar dibanding harga paket — sediakan sebagai pelengkap, bukan utama. *Cek tarif terkini masing-masing provider sebelum final.*
+- Pembayaran langganan **MVP: transfer manual + konfirmasi admin** (keputusan Fase 0: gateway belum dipilih). Target berikutnya payment gateway Indonesia dengan prioritas **QRIS** (biaya MDR berbasis persen, kecil untuk tiket Rp19.900); VA bank umumnya memakai flat fee per transaksi yang relatif besar dibanding harga paket — sediakan sebagai pelengkap, bukan utama. _Cek tarif terkini masing-masing provider sebelum final._
 - Target margin: biaya hosting cPanel dibagi ribuan tenant; biaya per tenant didominasi storage foto produk dan email transaksional. Paket Standar sebaiknya membatasi hal yang boros sumber daya (kuota storage foto, jumlah toko per akun — lihat Bagian 11).
 - Pajak & legalitas: siapkan halaman Syarat & Ketentuan, Kebijakan Privasi (UU PDP), dan konsultasikan kewajiban pajak (PPN dari luar negeri vs dalam negeri tergantung badan usaha) sebelum launch berbayar.
 
@@ -53,13 +53,13 @@ Akun pemilik berada di **central** (satu akun bisa memiliki beberapa toko/tenant
 
 Tenancy for Laravel mendukung keduanya. **Keputusan: multi-database — setiap tenant memiliki database MySQL sendiri** (persis seperti instalasi Tenancy v4 saat ini dan demo Fase 1). Konsekuensinya untuk cPanel shared hosting harus diakui dan dikelola sejak Fase 0:
 
-| Aspek | Multi-database (**DIPILIH**) | Single-database (alternatif, tidak dipilih) |
-|---|---|---|
-| Isolasi data | Sangat kuat (lintas tenant mustahil di level SQL) | Bergantung disiplin query: global scope `tenant_id` + policy di setiap jalur |
-| Kuota database cPanel | **1 database MySQL per tenant** — paket shared murah sering membatasi jumlah database | 1 database total untuk semua tenant |
-| Backup/restore | Per database (banyak script) | Satu database, satu dump |
-| Biaya/kompleksitas operasional | Tinggi di shared hosting | Rendah, cocok untuk 19.900/bln |
-| Syarat pindah ke VPS nanti | Mudah diisolasi | Tetap bisa, isolasi ditingkatkan belakangan |
+| Aspek                          | Multi-database (**DIPILIH**)                                                          | Single-database (alternatif, tidak dipilih)                                  |
+| ------------------------------ | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Isolasi data                   | Sangat kuat (lintas tenant mustahil di level SQL)                                     | Bergantung disiplin query: global scope `tenant_id` + policy di setiap jalur |
+| Kuota database cPanel          | **1 database MySQL per tenant** — paket shared murah sering membatasi jumlah database | 1 database total untuk semua tenant                                          |
+| Backup/restore                 | Per database (banyak script)                                                          | Satu database, satu dump                                                     |
+| Biaya/kompleksitas operasional | Tinggi di shared hosting                                                              | Rendah, cocok untuk 19.900/bln                                               |
+| Syarat pindah ke VPS nanti     | Mudah diisolasi                                                                       | Tetap bisa, isolasi ditingkatkan belakangan                                  |
 
 **DIPUTUSKAN: multi-database (1 tenant = 1 database).** Alasan yang menguatkan pilihan ini: isolasi data antar-toko berada di level database (bukan sekadar disiplin query), database per tenant bisa di-backup/di-demo/di-hapus secara mandiri, dan mode ini **sudah terinstall dan terverifikasi jalan** di proyek ini (2 tenant contoh, masing-masing dengan database `tenant<uuid>` sendiri). Harga yang dibayar — dan wajib dipenuhi di Fase 0:
 
@@ -139,6 +139,7 @@ Estimasi untuk **solo developer**, termasuk testing dan security diff-review di 
 ### Fase 0 — Keputusan & Fondasi (≈2–4 hari)
 
 **Tujuan:** kunci keputusan yang tidak bisa diubah murah di tengah jalan.
+
 - [ ] Pilih nama domain utama; ✅ **konfirmasi provider cPanel diterima (13 Des 2026)**: wildcard subdomain support, database MySQL **unlimited**, PHP 8.4 tersedia, terminal+Composer ada, AutoSSL/wildcard SSL didukung, resource disk 50 GB / RAM 2 GB / CPU 2 core / inode unlimited — detail di `docs/FASE-0-CHECKLIST.md` Bagian A
 - [ ] Verifikasi syarat mode **multi-database yang sudah DIPUTUSKAN** (Bagian 4.2): provider cPanel wajib mendukung kuota database besar/"unlimited" (1 tenant = 1 database) — syarat go/no-go Fase 1; bila tidak mendukung, rombak keputusan sebelum Fase 1
 - [ ] Pilih payment gateway & daftar akun (persyaratan KYC/NPWP); buat akun Google Cloud untuk OAuth + reCAPTCHA
@@ -146,9 +147,10 @@ Estimasi untuk **solo developer**, termasuk testing dan security diff-review di 
 - [ ] Tulis threat model 1 halaman (`THREAT-MODEL.md`): attacker, permukaan, invarian — dipakai security diff-review
 - [ ] **Selesai bila:** semua keputusan Bagian 12 terjawab; domain + cPanel target terverifikasi mendukung syarat hosting Bagian 8 (termasuk kuota database untuk mode multi-database)
 
-### Fase 1 — Fondasi Tenancy Toko (≈1–2 minggu) — *refactor inti*
+### Fase 1 — Fondasi Tenancy Toko (≈1–2 minggu) — _refactor inti_
 
 **Tujuan:** 1 toko baru = 1 tenant dengan subdomain sendiri; storefront pindah dari path ke subdomain.
+
 - [ ] Ubah model data: toko diikat sebagai tenant **multi-database** — provisioning per tenant mengikuti pipeline Tenancy (`CreateDatabase` + `MigrateDatabase` dari `database/migrations/tenant/`), katalog & pesanan hidup di database tenant tersebut
 - [ ] Provisioning otomatis saat buat toko: validasi subdomain (unik + reserved words), buat tenant/domain, siapkan data awal (kategori contoh opsional)
 - [ ] Otomasi subdomain/DNS di cPanel via UAPI bila wildcard tidak tersedia; sertifikat SSL per subdomain
@@ -160,6 +162,7 @@ Estimasi untuk **solo developer**, termasuk testing dan security diff-review di 
 ### Fase 2 — Autentikasi Publik yang Aman (≈3–5 hari)
 
 **Tujuan:** Google login + reCAPTCHA produksi.
+
 - [ ] Install Laravel Socialite; tombol "Lanjutkan dengan Google" di register/login (hanya central domain); akun Google yang emailnya sudah terdaftar dihubungkan dengan aman
 - [ ] reCAPTCHA v3: middleware/rule validasi server-side pada register, login, lupa password, checkout; **fail-closed di semua endpoint terproteksi** bila verifikasi tidak dapat dilakukan (DIPUTUSKAN di Fase 0)
 - [ ] Endpoint cek ketersediaan subdomain dengan throttle; pesan error generik (anti-enumeration email)
@@ -169,6 +172,7 @@ Estimasi untuk **solo developer**, termasuk testing dan security diff-review di 
 ### Fase 3 — Katalog Produksi (≈1 minggu)
 
 **Tujuan:** katalog siap jualan beneran.
+
 - [ ] Upload foto produk (ganti field URL): validasi tipe konten & ukuran, kompres/ubah ukuran, simpan per tenant, hapus file lama saat produk dihapus/diupdate
 - [ ] Stok masuk/keluar sederhana (field stok + penyesuaian manual), produk nonaktif tidak tampil publik
 - [ ] Pencarian & filter tetap cepat (paging, indeks database)
@@ -177,6 +181,7 @@ Estimasi untuk **solo developer**, termasuk testing dan security diff-review di 
 ### Fase 4 — Keranjang, Checkout & Pesanan (≈1–2 minggu)
 
 **Tujuan:** transaksi pertama bisa terjadi end-to-end.
+
 - [ ] Keranjang berbasis session tenant (session ter-scope per tenant — fitur tenancy `ScopeSessions`)
 - [ ] Checkout tamu: data pembeli, ongkir manual (flat / per kg), metode bayar: transfer manual + upload bukti, atau payment link gateway bila diaktifkan
 - [ ] Order dibuat dalam transaksi database; stok berkurang atomik (tidak pernah negatif, tidak double-spend saat checkout bersamaan)
@@ -187,6 +192,7 @@ Estimasi untuk **solo developer**, termasuk testing dan security diff-review di 
 ### Fase 5 — Billing Langganan 19.900 (≈1 minggu)
 
 **Tujuan:** uang masuk pertama yang terotomasi.
+
 - [ ] Halaman harga + alur bayar langganan di central — **MVP: transfer manual + konfirmasi admin di panel (Fase 6)** sesuai keputusan Fase 0; integrasi gateway QRIS/VA/e-wallet (webhook terverifikasi) menyusul setelah provider dipilih (Fase 5 tahap 2)
 - [ ] Webhook: verifikasi signature, idempotent (reference transaksi unik di database), aktifkan/perpanjang tenant hanya dari webhook terverifikasi — bukan dari redirect browser
 - [ ] State machine langganan + scheduler pengingat (H-2/H-1) dan transisi trial→grace→suspended
@@ -197,6 +203,7 @@ Estimasi untuk **solo developer**, termasuk testing dan security diff-review di 
 ### Fase 6 — Admin Platform & Operasional (≈3–5 hari)
 
 **Tujuan:** kamu bisa mengoperasikan bisnisnya.
+
 - [ ] Panel superadmin (role khusus, bukan user biasa): tenant, langganan, suspend manual, perpanjangan manual, kode promo
 - [ ] Audit log admin; proteksi route admin (auth + role + password confirmation untuk aksi destruktif)
 - [ ] Backup terjadwal: script cron database (+ file tenant) ke lokasi terpisah, retensi jelas (mis. 14 hari), uji restore 1×
@@ -206,6 +213,7 @@ Estimasi untuk **solo developer**, termasuk testing dan security diff-review di 
 ### Fase 7 — Hardening, Beta & Launch (≈1 minggu)
 
 **Tujuan:** siap menerima pengguna berbayar pertama.
+
 - [ ] Security diff-review untuk seluruh perubahan sejak Fase 1 + perbaikan temuan; rotasi secret produksi; `APP_DEBUG=false` terverifikasi
 - [ ] Uji beban ringan etalase & checkout (shared hosting perlu bukti tidak cepat kena limit CPU)
 - [ ] SEO dasar per tenant (title/meta per toko & produk), halaman Syarat/Kebijakan Privasi, halaman status nonaktif yang sopan
@@ -235,13 +243,13 @@ Risiko terbesar proyek ini bukan kode, melainkan batasan shared hosting. Verifik
 
 ## 9. Integrasi Layanan Eksternal
 
-| Layanan | Fungsi | Catatan |
-|---|---|---|
-| Google OAuth (Socialite) | Login pemilik toko | Callback hanya di central domain; batasi scope ke `openid email profile` |
-| reCAPTCHA v3 | Lindungi register/login/forgot/checkout | Daftar semua hostname tenant; verifikasi `action` + `hostname` di server; fail-closed di endpoint auth |
-| Payment gateway (Midtrans/Xendit/Duitku) | Langganan 19.900 + opsi bayar pembeli | Webhook wajib signature + idempotency; prioritaskan QRIS untuk biaya |
-| SMTP transaksional (Brevo dll) | Verifikasi, reset, pengingat, notif order | SPF/DKIM/DMARC sebelum launch |
-| WhatsApp | Notifikasi order (link `wa.me` manual dulu) | API resmi (WABA) adalah fase lanjutan; MVP cukup deep-link |
+| Layanan                                  | Fungsi                                      | Catatan                                                                                                |
+| ---------------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Google OAuth (Socialite)                 | Login pemilik toko                          | Callback hanya di central domain; batasi scope ke `openid email profile`                               |
+| reCAPTCHA v3                             | Lindungi register/login/forgot/checkout     | Daftar semua hostname tenant; verifikasi `action` + `hostname` di server; fail-closed di endpoint auth |
+| Payment gateway (Midtrans/Xendit/Duitku) | Langganan 19.900 + opsi bayar pembeli       | Webhook wajib signature + idempotency; prioritaskan QRIS untuk biaya                                   |
+| SMTP transaksional (Brevo dll)           | Verifikasi, reset, pengingat, notif order   | SPF/DKIM/DMARC sebelum launch                                                                          |
+| WhatsApp                                 | Notifikasi order (link `wa.me` manual dulu) | API resmi (WABA) adalah fase lanjutan; MVP cukup deep-link                                             |
 
 ## 10. Keamanan, Privasi & Kepatuhan (Ringkas)
 
@@ -253,31 +261,31 @@ Risiko terbesar proyek ini bukan kode, melainkan batasan shared hosting. Verifik
 
 ## 11. Risiko & Mitigasi
 
-| Risiko | Dampak | Mitigasi |
-|---|---|---|
-| Provider cPanel tidak mendukung wildcard subdomain | Subdomain custom tidak bisa otomatis penuh | Fase 0 verifikasi; fallback otomasi UAPI per tenant |
-| Kuota database cPanel habis (konsekuensi multi-database yang DIPUTUSKAN) | Tenant baru gagal dibuat | Syarat go/no-go Fase 0: provider wajib mendukung kuota database besar/"unlimited" secara tertulis; jumlah tenant dibatasi kuota DB secara eksplisit; bila tidak mendukung, keputusan dirombak sebelum Fase 1 |
-| PHP cPanel < 8.4 | Tenancy v4 tidak terinstall di production | Verifikasi Fase 0; bila hanya 8.3, turunkan ke Tenancy v3 atau ganti host |
-| Queue tidak berjalan persisten di shared | Email/notifikasi tertunda | Desain job pendek + cron per menit; jangan andalkan pekerjaan real-time |
-| reCAPTCHA menolak subdomain tenant (hostname) | Skor selalu gagal di tenant | Uji saat setup; daftar hostname; fallback v2 checkbox di checkout bila perlu |
-| Biaya payment gateway memakan margin 19.900 | Rugi per transaksi (VA flat fee) | Utamakan QRIS; tampilkan VA sebagai opsi; hitung ulang MDR dengan tarif resmi |
-| Email masuk spam | Verifikasi & pengingat tidak sampai | SMTP transaksional + SPF/DKIM/DMARC, uji ke Gmail/Outlook |
-| Kebocoran isolasi antar-tenant (query nyasar ke koneksi central/tenant lain) | Data toko lain terbaca/tertulis | Database terpisah per tenant (keputusan multi-database) + test isolasi otomatis; audit semua jalur yang memakai koneksi eksplisit |
-| Penyalahgunaan trial (subdomain spam) | Hosting penuh & reputasi buruk | reCAPTCHA + throttle + batas trial per akun/perangkat pembayaran; review manual tenant mencurigakan |
-| Biaya tooling cPanel/Fase | Overrun | Beta kecil dulu; hosting diupgrade dari pendapatan |
+| Risiko                                                                       | Dampak                                     | Mitigasi                                                                                                                                                                                                     |
+| ---------------------------------------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Provider cPanel tidak mendukung wildcard subdomain                           | Subdomain custom tidak bisa otomatis penuh | Fase 0 verifikasi; fallback otomasi UAPI per tenant                                                                                                                                                          |
+| Kuota database cPanel habis (konsekuensi multi-database yang DIPUTUSKAN)     | Tenant baru gagal dibuat                   | Syarat go/no-go Fase 0: provider wajib mendukung kuota database besar/"unlimited" secara tertulis; jumlah tenant dibatasi kuota DB secara eksplisit; bila tidak mendukung, keputusan dirombak sebelum Fase 1 |
+| PHP cPanel < 8.4                                                             | Tenancy v4 tidak terinstall di production  | Verifikasi Fase 0; bila hanya 8.3, turunkan ke Tenancy v3 atau ganti host                                                                                                                                    |
+| Queue tidak berjalan persisten di shared                                     | Email/notifikasi tertunda                  | Desain job pendek + cron per menit; jangan andalkan pekerjaan real-time                                                                                                                                      |
+| reCAPTCHA menolak subdomain tenant (hostname)                                | Skor selalu gagal di tenant                | Uji saat setup; daftar hostname; fallback v2 checkbox di checkout bila perlu                                                                                                                                 |
+| Biaya payment gateway memakan margin 19.900                                  | Rugi per transaksi (VA flat fee)           | Utamakan QRIS; tampilkan VA sebagai opsi; hitung ulang MDR dengan tarif resmi                                                                                                                                |
+| Email masuk spam                                                             | Verifikasi & pengingat tidak sampai        | SMTP transaksional + SPF/DKIM/DMARC, uji ke Gmail/Outlook                                                                                                                                                    |
+| Kebocoran isolasi antar-tenant (query nyasar ke koneksi central/tenant lain) | Data toko lain terbaca/tertulis            | Database terpisah per tenant (keputusan multi-database) + test isolasi otomatis; audit semua jalur yang memakai koneksi eksplisit                                                                            |
+| Penyalahgunaan trial (subdomain spam)                                        | Hosting penuh & reputasi buruk             | reCAPTCHA + throttle + batas trial per akun/perangkat pembayaran; review manual tenant mencurigakan                                                                                                          |
+| Biaya tooling cPanel/Fase                                                    | Overrun                                    | Beta kecil dulu; hosting diupgrade dari pendapatan                                                                                                                                                           |
 
 ## 12. Keputusan yang Harus Dipilih (sebelum Fase 1)
 
-| # | Keputusan | Rekomendasi brief | Alternatif |
-|---|---|---|---|
-| 1 | Mode tenancy: single vs multi-database | ✅ **Multi-database (1 tenant = 1 database) — DIPUTUSKAN** | Single-database (hanya bila provider terbukti tidak mendukung kuota DB) |
-| 2 | 1 akun pemilik = berapa toko di paket Standar? | ✅ **1 toko per akun — DIPUTUSKAN** | s.d. 3 toko (upgrade nanti) |
-| 3 | Masa trial & grace | ✅ Trial **7 hari**, grace **3 hari**, data disimpan 30 hari setelah suspended — **DIPUTUSKAN** | Trial 14 hari (rekomendasi awal brief) |
-| 4 | Payment gateway utama | ✅ **Manual transfer dulu (MVP) — DIPUTUSKAN**; gateway QRIS menyusul setelah provider dipilih | Langsung gateway QRIS (Midtrans/Xendit/Duitku) |
-| 5 | Ganti subdomain | ✅ **Boleh ganti, subdomain lama redirect 30 hari lalu dilepas — DIPUTUSKAN** | Tanpa redirect / tidak boleh ganti |
-| 6 | reCAPTCHA mode gagal (Google down) | ✅ **Fail-closed di semua endpoint terproteksi (register/login/checkout) — DIPUTUSKAN** | Fail-open (checkout saja / global) |
-| 7 | Domain utama | ✅ **Berekstensi .id — DIPUTUSKAN**; nama spesifik menyusul dibantu pada Fase 0 (`docs/FASE-0-CHECKLIST.md` Bagian B), kriteria: pendek, mudah diucapkan/dieja | .com |
-| 8 | Pembayaran pembeli di tenant | Manual transfer + bukti upload (MVP), gateway per toko fase berikut | Gateway platform memotong komisi (model lain, perlu keputusan bisnis terpisah) |
+| #   | Keputusan                                      | Rekomendasi brief                                                                                                                                              | Alternatif                                                                     |
+| --- | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| 1   | Mode tenancy: single vs multi-database         | ✅ **Multi-database (1 tenant = 1 database) — DIPUTUSKAN**                                                                                                     | Single-database (hanya bila provider terbukti tidak mendukung kuota DB)        |
+| 2   | 1 akun pemilik = berapa toko di paket Standar? | ✅ **1 toko per akun — DIPUTUSKAN**                                                                                                                            | s.d. 3 toko (upgrade nanti)                                                    |
+| 3   | Masa trial & grace                             | ✅ Trial **7 hari**, grace **3 hari**, data disimpan 30 hari setelah suspended — **DIPUTUSKAN**                                                                | Trial 14 hari (rekomendasi awal brief)                                         |
+| 4   | Payment gateway utama                          | ✅ **Manual transfer dulu (MVP) — DIPUTUSKAN**; gateway QRIS menyusul setelah provider dipilih                                                                 | Langsung gateway QRIS (Midtrans/Xendit/Duitku)                                 |
+| 5   | Ganti subdomain                                | ✅ **Boleh ganti, subdomain lama redirect 30 hari lalu dilepas — DIPUTUSKAN**                                                                                  | Tanpa redirect / tidak boleh ganti                                             |
+| 6   | reCAPTCHA mode gagal (Google down)             | ✅ **Fail-closed di semua endpoint terproteksi (register/login/checkout) — DIPUTUSKAN**                                                                        | Fail-open (checkout saja / global)                                             |
+| 7   | Domain utama                                   | ✅ **Berekstensi .id — DIPUTUSKAN**; nama spesifik menyusul dibantu pada Fase 0 (`docs/FASE-0-CHECKLIST.md` Bagian B), kriteria: pendek, mudah diucapkan/dieja | .com                                                                           |
+| 8   | Pembayaran pembeli di tenant                   | Manual transfer + bukti upload (MVP), gateway per toko fase berikut                                                                                            | Gateway platform memotong komisi (model lain, perlu keputusan bisnis terpisah) |
 
 ## 13. Kriteria Launch MVP
 
@@ -291,14 +299,14 @@ Risiko terbesar proyek ini bukan kode, melainkan batasan shared hosting. Verifik
 
 ## 14. Ringkasan Timeline
 
-| Fase | Isi | Estimasi |
-|---|---|---|
-| 0 | Keputusan + verifikasi cPanel & layanan eksternal | 2–4 hari |
-| 1 | Fondasi tenancy toko (Store = Tenant, subdomain + SSL) | 1–2 minggu |
-| 2 | Google login + reCAPTCHA | 3–5 hari |
-| 3 | Katalog produksi (upload foto) | 1 minggu |
-| 4 | Keranjang, checkout, order | 1–2 minggu |
-| 5 | Billing langganan 19.900 | 1 minggu |
-| 6 | Admin platform & operasional (backup) | 3–5 hari |
-| 7 | Hardening & beta launch | 1 minggu |
-| **Total MVP** | | **±6–9 minggu** |
+| Fase          | Isi                                                    | Estimasi        |
+| ------------- | ------------------------------------------------------ | --------------- |
+| 0             | Keputusan + verifikasi cPanel & layanan eksternal      | 2–4 hari        |
+| 1             | Fondasi tenancy toko (Store = Tenant, subdomain + SSL) | 1–2 minggu      |
+| 2             | Google login + reCAPTCHA                               | 3–5 hari        |
+| 3             | Katalog produksi (upload foto)                         | 1 minggu        |
+| 4             | Keranjang, checkout, order                             | 1–2 minggu      |
+| 5             | Billing langganan 19.900                               | 1 minggu        |
+| 6             | Admin platform & operasional (backup)                  | 3–5 hari        |
+| 7             | Hardening & beta launch                                | 1 minggu        |
+| **Total MVP** |                                                        | **±6–9 minggu** |

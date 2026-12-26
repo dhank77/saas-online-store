@@ -21,7 +21,9 @@ export default function EditProduct({
 }) {
     function remove() {
         if (confirm(`Hapus produk "${product.name}"?`)) {
-            router.delete(destroy({ store: store.slug, product: product.slug }).url);
+            router.delete(
+                destroy({ store: store.slug, product: product.slug }).url,
+            );
         }
     }
 
@@ -30,16 +32,25 @@ export default function EditProduct({
             <Head title={`Edit ${product.name}`} />
             <div className="flex flex-col gap-6 p-4 md:p-6">
                 <Heading title="Edit Produk" description={product.name} />
-                <ProductForm store={store} product={product} categories={categories} />
+                <ProductForm
+                    store={store}
+                    product={product}
+                    categories={categories}
+                />
 
                 <div className="max-w-xl rounded-xl border border-sidebar-border/70 p-5 dark:border-sidebar-border">
                     <h2 className="font-medium">Penyesuaian stok</h2>
                     <p className="mt-1 text-sm text-muted-foreground">
-                        Stok saat ini: <span className="font-medium">{product.stock}</span>. Catat barang masuk atau
-                        keluar tanpa mengubah data produk lainnya.
+                        Stok saat ini:{' '}
+                        <span className="font-medium">{product.stock}</span>.
+                        Catat barang masuk atau keluar tanpa mengubah data
+                        produk lainnya.
                     </p>
                     <Form
-                        {...ProductStockController.update.form({ store: store.slug, product: product.slug })}
+                        {...ProductStockController.update.form({
+                            store: store.slug,
+                            product: product.slug,
+                        })}
                         className="mt-4 flex flex-wrap items-end gap-3"
                     >
                         {({ processing, errors }) => (
@@ -50,7 +61,7 @@ export default function EditProduct({
                                         id="direction"
                                         name="direction"
                                         defaultValue="in"
-                                        className="border-input focus-visible:border-ring focus-visible:ring-ring/50 flex h-9 w-32 rounded-md border bg-transparent px-3 py-1 text-base shadow-xs outline-none focus-visible:ring-[3px] md:text-sm"
+                                        className="flex h-9 w-32 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 md:text-sm"
                                     >
                                         <option value="in">Masuk (+)</option>
                                         <option value="out">Keluar (−)</option>
@@ -70,18 +81,26 @@ export default function EditProduct({
                                     />
                                     <InputError message={errors.quantity} />
                                 </div>
-                                <Button disabled={processing}>Simpan Stok</Button>
+                                <Button disabled={processing}>
+                                    Simpan Stok
+                                </Button>
                             </>
                         )}
                     </Form>
                 </div>
 
                 <div className="max-w-xl rounded-xl border border-destructive/40 p-5">
-                    <h2 className="font-medium text-destructive">Hapus produk</h2>
+                    <h2 className="font-medium text-destructive">
+                        Hapus produk
+                    </h2>
                     <p className="mt-1 text-sm text-muted-foreground">
                         Produk ini akan dihapus permanen dari toko.
                     </p>
-                    <Button variant="destructive" className="mt-4" onClick={remove}>
+                    <Button
+                        variant="destructive"
+                        className="mt-4"
+                        onClick={remove}
+                    >
                         Hapus Produk
                     </Button>
                 </div>

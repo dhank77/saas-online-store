@@ -51,7 +51,10 @@ export default function OrdersIndex({
         <>
             <Head title={`Pesanan ${store.name}`} />
             <div className="flex flex-col gap-6 p-4 md:p-6">
-                <Heading title="Pesanan" description={`Pesanan masuk untuk ${store.name} (${orders.total})`} />
+                <Heading
+                    title="Pesanan"
+                    description={`Pesanan masuk untuk ${store.name} (${orders.total})`}
+                />
 
                 <div className="flex flex-wrap items-center gap-3">
                     <div className="relative w-full max-w-sm">
@@ -61,14 +64,18 @@ export default function OrdersIndex({
                             placeholder="Cari kode, nama, atau nomor HP..."
                             defaultValue={filters.search}
                             className="pl-9"
-                            onChange={(e) => applyFilters({ search: e.target.value })}
+                            onChange={(e) =>
+                                applyFilters({ search: e.target.value })
+                            }
                         />
                     </div>
 
                     <div className="flex flex-wrap gap-2">
                         <Button
                             size="sm"
-                            variant={filters.status === '' ? 'default' : 'outline'}
+                            variant={
+                                filters.status === '' ? 'default' : 'outline'
+                            }
                             onClick={() => applyFilters({ status: '' })}
                         >
                             Semua
@@ -77,8 +84,14 @@ export default function OrdersIndex({
                             <Button
                                 key={option.value}
                                 size="sm"
-                                variant={filters.status === option.value ? 'default' : 'outline'}
-                                onClick={() => applyFilters({ status: option.value })}
+                                variant={
+                                    filters.status === option.value
+                                        ? 'default'
+                                        : 'outline'
+                                }
+                                onClick={() =>
+                                    applyFilters({ status: option.value })
+                                }
                             >
                                 {option.label}
                             </Button>
@@ -98,13 +111,27 @@ export default function OrdersIndex({
                             <table className="w-full text-sm">
                                 <thead>
                                     <tr className="border-b border-sidebar-border/70 text-left text-muted-foreground dark:border-sidebar-border">
-                                        <th className="px-4 py-3 font-medium">Kode</th>
-                                        <th className="px-4 py-3 font-medium">Pembeli</th>
-                                        <th className="px-4 py-3 font-medium">Total</th>
-                                        <th className="px-4 py-3 font-medium">Pembayaran</th>
-                                        <th className="px-4 py-3 font-medium">Status</th>
-                                        <th className="px-4 py-3 font-medium">Dibuat</th>
-                                        <th className="px-4 py-3 font-medium">Aksi</th>
+                                        <th className="px-4 py-3 font-medium">
+                                            Kode
+                                        </th>
+                                        <th className="px-4 py-3 font-medium">
+                                            Pembeli
+                                        </th>
+                                        <th className="px-4 py-3 font-medium">
+                                            Total
+                                        </th>
+                                        <th className="px-4 py-3 font-medium">
+                                            Pembayaran
+                                        </th>
+                                        <th className="px-4 py-3 font-medium">
+                                            Status
+                                        </th>
+                                        <th className="px-4 py-3 font-medium">
+                                            Dibuat
+                                        </th>
+                                        <th className="px-4 py-3 font-medium">
+                                            Aksi
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -113,19 +140,28 @@ export default function OrdersIndex({
                                             key={order.code}
                                             className="border-b border-sidebar-border/40 last:border-0 dark:border-sidebar-border/40"
                                         >
-                                            <td className="px-4 py-3 font-mono font-medium">{order.code}</td>
+                                            <td className="px-4 py-3 font-mono font-medium">
+                                                {order.code}
+                                            </td>
                                             <td className="px-4 py-3">
-                                                <span className="block">{order.buyer_name}</span>
+                                                <span className="block">
+                                                    {order.buyer_name}
+                                                </span>
                                                 <span className="block text-xs text-muted-foreground">
                                                     {order.buyer_phone}
                                                 </span>
                                             </td>
-                                            <td className="px-4 py-3 whitespace-nowrap">{formatRupiah(order.total)}</td>
+                                            <td className="px-4 py-3 whitespace-nowrap">
+                                                {formatRupiah(order.total)}
+                                            </td>
                                             <td className="px-4 py-3">
-                                                <span className="block">{order.payment_method_label}</span>
+                                                <span className="block">
+                                                    {order.payment_method_label}
+                                                </span>
                                                 {order.has_proof && (
                                                     <span className="mt-1 inline-flex items-center gap-1 text-xs text-green-700 dark:text-green-400">
-                                                        <ImageIcon className="size-3" /> Bukti ada
+                                                        <ImageIcon className="size-3" />{' '}
+                                                        Bukti ada
                                                     </span>
                                                 )}
                                             </td>
@@ -137,12 +173,24 @@ export default function OrdersIndex({
                                                 </span>
                                             </td>
                                             <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
-                                                {formatDateTime(order.created_at)}
+                                                {formatDateTime(
+                                                    order.created_at,
+                                                )}
                                             </td>
                                             <td className="px-4 py-3">
-                                                <Button asChild size="sm" variant="outline">
-                                                    <Link href={show({ store: store.slug, order: order.code })}>
-                                                        <Eye className="size-3.5" /> Detail
+                                                <Button
+                                                    asChild
+                                                    size="sm"
+                                                    variant="outline"
+                                                >
+                                                    <Link
+                                                        href={show({
+                                                            store: store.slug,
+                                                            order: order.code,
+                                                        })}
+                                                    >
+                                                        <Eye className="size-3.5" />{' '}
+                                                        Detail
                                                     </Link>
                                                 </Button>
                                             </td>
@@ -159,13 +207,25 @@ export default function OrdersIndex({
                                         key={i}
                                         asChild
                                         size="sm"
-                                        variant={link.active ? 'default' : 'outline'}
+                                        variant={
+                                            link.active ? 'default' : 'outline'
+                                        }
                                         disabled={!link.url}
                                     >
                                         {link.url ? (
-                                            <Link href={link.url}>{link.label.replace(/&[^;]+;/g, '')}</Link>
+                                            <Link href={link.url}>
+                                                {link.label.replace(
+                                                    /&[^;]+;/g,
+                                                    '',
+                                                )}
+                                            </Link>
                                         ) : (
-                                            <span>{link.label.replace(/&[^;]+;/g, '')}</span>
+                                            <span>
+                                                {link.label.replace(
+                                                    /&[^;]+;/g,
+                                                    '',
+                                                )}
+                                            </span>
                                         )}
                                     </Button>
                                 ))}

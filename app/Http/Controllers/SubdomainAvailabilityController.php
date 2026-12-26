@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Store;
+use App\Services\CustomDomainService;
 use App\Services\StoreProvisioner;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -10,12 +11,12 @@ use Illuminate\Support\Facades\DB;
 
 class SubdomainAvailabilityController extends Controller
 {
-    public function __invoke(Request $request): JsonResponse
+    public function __invoke(Request $request, CustomDomainService $customDomains): JsonResponse
     {
-        $domain = trim((string) $request->query('domain', ''));
+        $rawDomain = trim((string) $request->query('domain', ''));
 
-        if ($domain !== '') {
-            return $this->checkDomain($domain);
+        if ($rawDomain !== '') {
+            return $this->checkDomain(CustomDomainService::normalizeInput($rawDomain), $customDomains);
         }
 
         $slug = strtolower(trim((string) $request->query('slug', '')));
@@ -58,13 +59,21 @@ class SubdomainAvailabilityController extends Controller
     /**
      * Availability check for a full custom domain (e.g. toko.kedai.jabardigital.id).
      */
-    private function checkDomain(string $domain): JsonResponse
+    private function checkDomain(string $domain, CustomDomainService $customDomains): JsonResponse
     {
         if (preg_match('/^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/', $domain) !== 1) {
             return response()->json([
                 'available' => false,
                 'reason' => 'invalid',
-                'message' => 'Domain harus format hostname (mis. toko.kedai.jabardigital.id).',
+                'message' => 'Domain harus format hostname tanpa http/https (mis. toko.kedai.jabardigital.id).',
+            ]);
+        }
+
+        if ($customDomains->isForbiddenCustomDomain($domain)) {
+            return response()->json([
+                'available' => false,
+                'reason' => 'reserved',
+                'message' => 'Domain ini dilindungi oleh platform dan tidak bisa dipakai.',
             ]);
         }
 

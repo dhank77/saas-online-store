@@ -9,17 +9,30 @@ import { Label } from '@/components/ui/label';
 import { show as storefrontShow } from '@/routes/storefront';
 import type { Store } from '@/types';
 
-export default function StorefrontTrack({ store, cartCount }: { store: Store; cartCount: number }) {
+export default function StorefrontTrack({
+    store,
+    cartCount,
+}: {
+    store: Store;
+    cartCount: number;
+}) {
     return (
-        <StorefrontLayout store={store} cartCount={cartCount} title="Lacak Pesanan">
+        <StorefrontLayout
+            store={store}
+            cartCount={cartCount}
+            title="Lacak Pesanan"
+        >
             <div className="mx-auto max-w-md">
                 <div className="flex flex-col items-center text-center">
                     <span className="flex size-12 items-center justify-center rounded-full bg-neutral-100 dark:bg-neutral-800">
                         <PackageSearch className="size-6" />
                     </span>
-                    <h1 className="mt-4 text-2xl font-semibold tracking-tight">Lacak Pesanan</h1>
+                    <h1 className="mt-4 text-2xl font-semibold tracking-tight">
+                        Lacak Pesanan
+                    </h1>
                     <p className="mt-1 text-sm text-neutral-500">
-                        Masukkan kode order dan nomor HP yang dipakai saat checkout.
+                        Masukkan kode order dan nomor HP yang dipakai saat
+                        checkout.
                     </p>
                 </div>
 
@@ -54,8 +67,14 @@ export default function StorefrontTrack({ store, cartCount }: { store: Store; ca
                                 <InputError message={errors.phone} />
                             </div>
 
-                            <Button type="submit" className="w-full" disabled={processing}>
-                                {processing ? 'Mencari pesanan...' : 'Lacak Pesanan'}
+                            <Button
+                                type="submit"
+                                className="w-full"
+                                disabled={processing}
+                            >
+                                {processing
+                                    ? 'Mencari pesanan...'
+                                    : 'Lacak Pesanan'}
                             </Button>
                         </>
                     )}

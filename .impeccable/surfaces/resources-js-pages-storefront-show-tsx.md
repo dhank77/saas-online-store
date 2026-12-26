@@ -1,8 +1,8 @@
 ---
 version: 1
-slug: "resources-js-pages-storefront-show-tsx"
-primary_target: "resources/js/pages/storefront/show.tsx"
-related_targets: ["resources/js/components/storefront-layout.tsx"]
+slug: 'resources-js-pages-storefront-show-tsx'
+primary_target: 'resources/js/pages/storefront/show.tsx'
+related_targets: ['resources/js/components/storefront-layout.tsx']
 ---
 
 # Surface Brief: Tenant Storefront (`resources/js/pages/storefront/show.tsx`)

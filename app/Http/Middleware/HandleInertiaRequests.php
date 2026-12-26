@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\CustomDomainService;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -48,6 +49,7 @@ class HandleInertiaRequests extends Middleware
             ],
             'googleEnabled' => filled(config('services.google.client_id')),
             'recaptchaSiteKey' => config('services.recaptcha.site_key'),
+            'domainSetup' => fn (): array => app(CustomDomainService::class)->setupConfig(),
         ];
     }
 }

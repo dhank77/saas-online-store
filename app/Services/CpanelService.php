@@ -138,10 +138,16 @@ class CpanelService
     {
         $username = $this->username();
         $configured = trim((string) config('services.cpanel.subdomain_docroot', ''));
-        $rawPath = $configured !== '' ? $configured : public_path();
-        $normalized = str_replace('\\', '/', $rawPath);
+        $normalizedPublic = rtrim(str_replace('\\', '/', public_path()), '/');
+        $normalizedBase = rtrim(str_replace('\\', '/', base_path()), '/');
+        $homeDir = $this->detectHomeDirectory($username, $normalizedPublic);
 
-        if (preg_match('#^/home\d*/'.preg_quote($username, '#').'/(.+)$#', $normalized, $matches) === 1) {
+        $rawPath = $configured !== '' ? $configured : $normalizedPublic;
+        $normalized = rtrim(str_replace('\\', '/', $rawPath), '/');
+
+        if ($homeDir !== null && str_starts_with($normalized, $homeDir.'/')) {
+            $relative = substr($normalized, strlen($homeDir) + 1);
+        } elseif (preg_match('#^/home[^/]*/'.preg_quote($username, '#').'/(.+)$#', $normalized, $matches) === 1) {
             $relative = $matches[1];
         } elseif ($configured !== '') {
             $relative = ltrim($normalized, '/');
@@ -151,11 +157,44 @@ class CpanelService
 
         $relative = trim($relative, '/');
 
+        // Guard against pointing CPANEL_SUBDOMAIN_DOCROOT at the Laravel project
+        // root (above `public/`), which causes LiteSpeed/Apache 404 on `/` and
+        // exposes non-public directories.
+        if (
+            $homeDir !== null
+            && $relative !== ''
+            && $homeDir.'/'.$relative === $normalizedBase
+            && $normalizedPublic === $normalizedBase.'/public'
+        ) {
+            $relative .= '/public';
+        }
+
         if ($relative === '' || in_array('..', explode('/', $relative), true) || preg_match('#^[a-zA-Z0-9._/-]+$#', $relative) !== 1) {
             throw new CpanelApiException('CPANEL_SUBDOMAIN_DOCROOT tidak valid atau tidak aman.');
         }
 
         return $relative;
+    }
+
+    protected function detectHomeDirectory(string $username, string $normalizedPublicPath): ?string
+    {
+        if (preg_match('#^(/home[^/]*/'.preg_quote($username, '#').')(?:/|$)#', $normalizedPublicPath, $matches) === 1) {
+            return $matches[1];
+        }
+
+        if (preg_match('#^(/.+/'.preg_quote($username, '#').')(?:/|$)#', $normalizedPublicPath, $matches) === 1) {
+            return $matches[1];
+        }
+
+        $envHome = $_SERVER['HOME'] ?? getenv('HOME');
+        if (is_string($envHome) && $envHome !== '') {
+            $normalizedHome = rtrim(str_replace('\\', '/', $envHome), '/');
+            if ($normalizedHome !== '' && str_starts_with($normalizedPublicPath, $normalizedHome.'/')) {
+                return $normalizedHome;
+            }
+        }
+
+        return null;
     }
 
     /**

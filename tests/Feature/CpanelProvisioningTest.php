@@ -341,3 +341,21 @@ test('cpanel service accepts full browser url in CPANEL_HOST and blocks cpanel s
         ->and(StoreProvisioner::isReservedSlug('whm'))->toBeTrue()
         ->and(StoreProvisioner::isReservedSlug('webmail'))->toBeTrue();
 });
+
+test('cpanel service auto-appends public when subdomain docroot points to laravel project root instead of public folder', function () {
+    $projectDirName = basename(base_path());
+    $parentUsername = basename(dirname(base_path()));
+
+    if (preg_match('/^[a-zA-Z0-9_]+$/', $parentUsername) !== 1) {
+        $this->markTestSkipped('Parent directory name is not a valid cPanel username format.');
+    }
+
+    config([
+        'services.cpanel.username' => $parentUsername,
+        'services.cpanel.subdomain_docroot' => $projectDirName,
+    ]);
+
+    $cpanel = app(CpanelService::class);
+
+    expect($cpanel->resolveSubdomainDocroot())->toEndWith($projectDirName.'/public');
+});

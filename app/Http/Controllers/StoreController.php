@@ -109,8 +109,12 @@ class StoreController extends Controller
             return back()->withErrors(['slug' => 'Subdomain tidak dapat dibuat saat ini. Coba slug lain atau hubungi dukungan.']);
         }
 
+        $successMessage = filled($store->custom_domain)
+            ? 'Toko berhasil dibuat. Ikuti instruksi pengaturan DNS di bawah agar domain '.$store->custom_domain.' dapat diakses.'
+            : 'Toko berhasil dibuat. Domain: '.$store->domain;
+
         return redirect()->route('stores.show', $store)
-            ->with('success', 'Toko berhasil dibuat. Domain: '.$store->domain);
+            ->with('success', $successMessage);
     }
 
     public function show(Store $store): Response
@@ -175,16 +179,27 @@ class StoreController extends Controller
             'is_active' => $request->boolean('is_active'),
         ]);
 
+        $customDomainChanged = false;
         if ($store->isProvisioned()) {
             if ($store->wasChanged('custom_domain')) {
+                $customDomainChanged = true;
                 $this->provisioner->setDomain($store, (string) $store->domain);
             } elseif ($slugChanged) {
                 $this->provisioner->changeDomain($store, $newSlug);
             }
         }
 
+        $successMessage = 'Toko berhasil diperbarui.';
+        if ($customDomainChanged && filled($store->custom_domain)) {
+            $successMessage = 'Domain kustom diperbarui ke '.$store->custom_domain.'. Ikuti instruksi pengaturan DNS di bawah agar domain segera aktif.';
+        } elseif ($customDomainChanged && blank($store->custom_domain)) {
+            $successMessage = 'Domain kustom dilepas. Toko kembali menggunakan subdomain '.$store->domain.'.';
+        } elseif ($slugChanged) {
+            $successMessage = 'Subdomain toko diperbarui ke '.$store->slug.'.'.StoreProvisioner::centralDomain().'. Alamat lama tetap dialihkan selama 30 hari.';
+        }
+
         return redirect()->route('stores.show', $store)
-            ->with('success', 'Toko berhasil diperbarui.');
+            ->with('success', $successMessage);
     }
 
     public function destroy(Store $store): RedirectResponse

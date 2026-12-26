@@ -48,7 +48,8 @@ export default function AdminPromosIndex({
                 description,
                 discount_type: discountType,
                 discount_value: Number(discountValue),
-                max_redemptions: maxRedemptions === '' ? null : Number(maxRedemptions),
+                max_redemptions:
+                    maxRedemptions === '' ? null : Number(maxRedemptions),
                 starts_at: startsAt === '' ? null : startsAt,
                 expires_at: expiresAt === '' ? null : expiresAt,
                 is_active: isActive,
@@ -122,7 +123,9 @@ export default function AdminPromosIndex({
                             <Input
                                 id="promo-code"
                                 value={code}
-                                onChange={(event) => setCode(event.target.value.toUpperCase())}
+                                onChange={(event) =>
+                                    setCode(event.target.value.toUpperCase())
+                                }
                                 placeholder="HEMAT50"
                                 required
                             />
@@ -133,7 +136,9 @@ export default function AdminPromosIndex({
                             <Input
                                 id="promo-description"
                                 value={description}
-                                onChange={(event) => setDescription(event.target.value)}
+                                onChange={(event) =>
+                                    setDescription(event.target.value)
+                                }
                                 placeholder="Promo akhir tahun"
                             />
                             <InputError message={errors.description} />
@@ -143,59 +148,78 @@ export default function AdminPromosIndex({
                             <select
                                 id="promo-type"
                                 value={discountType}
-                                onChange={(event) => setDiscountType(event.target.value)}
-                                className="border-input h-9 rounded-md border bg-transparent px-3 text-sm shadow-xs"
+                                onChange={(event) =>
+                                    setDiscountType(event.target.value)
+                                }
+                                className="h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs"
                             >
-                                {Object.entries(discountTypes).map(([value, label]) => (
-                                    <option key={value} value={value}>
-                                        {label}
-                                    </option>
-                                ))}
+                                {Object.entries(discountTypes).map(
+                                    ([value, label]) => (
+                                        <option key={value} value={value}>
+                                            {label}
+                                        </option>
+                                    ),
+                                )}
                             </select>
                             <InputError message={errors.discount_type} />
                         </div>
                         <div className="grid gap-2">
                             <Label htmlFor="promo-value">
-                                Nilai diskon {discountType === 'percentage' ? '(%)' : '(Rp)'}
+                                Nilai diskon{' '}
+                                {discountType === 'percentage' ? '(%)' : '(Rp)'}
                             </Label>
                             <Input
                                 id="promo-value"
                                 type="number"
                                 min={1}
                                 value={discountValue}
-                                onChange={(event) => setDiscountValue(event.target.value)}
+                                onChange={(event) =>
+                                    setDiscountValue(event.target.value)
+                                }
                                 required
                             />
                             <InputError message={errors.discount_value} />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="promo-max">Batas pemakaian (kosongkan = tanpa batas)</Label>
+                            <Label htmlFor="promo-max">
+                                Batas pemakaian (kosongkan = tanpa batas)
+                            </Label>
                             <Input
                                 id="promo-max"
                                 type="number"
                                 min={1}
                                 value={maxRedemptions}
-                                onChange={(event) => setMaxRedemptions(event.target.value)}
+                                onChange={(event) =>
+                                    setMaxRedemptions(event.target.value)
+                                }
                             />
                             <InputError message={errors.max_redemptions} />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="promo-starts">Mulai berlaku (opsional)</Label>
+                            <Label htmlFor="promo-starts">
+                                Mulai berlaku (opsional)
+                            </Label>
                             <Input
                                 id="promo-starts"
                                 type="datetime-local"
                                 value={startsAt}
-                                onChange={(event) => setStartsAt(event.target.value)}
+                                onChange={(event) =>
+                                    setStartsAt(event.target.value)
+                                }
                             />
                             <InputError message={errors.starts_at} />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="promo-expires">Berlaku sampai (opsional)</Label>
+                            <Label htmlFor="promo-expires">
+                                Berlaku sampai (opsional)
+                            </Label>
                             <Input
                                 id="promo-expires"
                                 type="datetime-local"
                                 value={expiresAt}
-                                onChange={(event) => setExpiresAt(event.target.value)}
+                                onChange={(event) =>
+                                    setExpiresAt(event.target.value)
+                                }
                             />
                             <InputError message={errors.expires_at} />
                         </div>
@@ -204,13 +228,21 @@ export default function AdminPromosIndex({
                                 <input
                                     type="checkbox"
                                     checked={isActive}
-                                    onChange={(event) => setIsActive(event.target.checked)}
+                                    onChange={(event) =>
+                                        setIsActive(event.target.checked)
+                                    }
                                     className="size-4 rounded border-input"
                                 />
                                 Aktif
                             </label>
-                            <Button type="submit" disabled={processing !== null} className="ml-auto">
-                                {processing === 'create' ? 'Menyimpan...' : 'Simpan Promo'}
+                            <Button
+                                type="submit"
+                                disabled={processing !== null}
+                                className="ml-auto"
+                            >
+                                {processing === 'create'
+                                    ? 'Menyimpan...'
+                                    : 'Simpan Promo'}
                             </Button>
                         </div>
                     </div>
@@ -226,12 +258,24 @@ export default function AdminPromosIndex({
                         <table className="w-full text-sm">
                             <thead>
                                 <tr className="border-b border-sidebar-border/70 text-left text-muted-foreground dark:border-sidebar-border">
-                                    <th className="px-4 py-3 font-medium">Kode</th>
-                                    <th className="px-4 py-3 font-medium">Diskon</th>
-                                    <th className="px-4 py-3 font-medium">Pemakaian</th>
-                                    <th className="px-4 py-3 font-medium">Periode</th>
-                                    <th className="px-4 py-3 font-medium">Status</th>
-                                    <th className="px-4 py-3 font-medium">Aksi</th>
+                                    <th className="px-4 py-3 font-medium">
+                                        Kode
+                                    </th>
+                                    <th className="px-4 py-3 font-medium">
+                                        Diskon
+                                    </th>
+                                    <th className="px-4 py-3 font-medium">
+                                        Pemakaian
+                                    </th>
+                                    <th className="px-4 py-3 font-medium">
+                                        Periode
+                                    </th>
+                                    <th className="px-4 py-3 font-medium">
+                                        Status
+                                    </th>
+                                    <th className="px-4 py-3 font-medium">
+                                        Aksi
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -241,24 +285,43 @@ export default function AdminPromosIndex({
                                         className="border-b border-sidebar-border/40 last:border-0 dark:border-sidebar-border/40"
                                     >
                                         <td className="px-4 py-3">
-                                            <p className="font-mono font-semibold">{promo.code}</p>
+                                            <p className="font-mono font-semibold">
+                                                {promo.code}
+                                            </p>
                                             {promo.description && (
-                                                <p className="text-xs text-muted-foreground">{promo.description}</p>
+                                                <p className="text-xs text-muted-foreground">
+                                                    {promo.description}
+                                                </p>
                                             )}
                                         </td>
                                         <td className="px-4 py-3">
                                             <p>{promo.discount_label}</p>
-                                            <p className="text-xs text-muted-foreground">{promo.discount_type_label}</p>
+                                            <p className="text-xs text-muted-foreground">
+                                                {promo.discount_type_label}
+                                            </p>
                                         </td>
                                         <td className="px-4 py-3 whitespace-nowrap">
                                             {promo.redeemed_count}
-                                            {promo.max_redemptions !== null ? ` / ${promo.max_redemptions}` : ' / ∞'}
+                                            {promo.max_redemptions !== null
+                                                ? ` / ${promo.max_redemptions}`
+                                                : ' / ∞'}
                                         </td>
                                         <td className="px-4 py-3 text-xs text-muted-foreground">
-                                            <p>Mulai: {promo.starts_at ? formatDateTime(promo.starts_at) : 'Sekarang'}</p>
+                                            <p>
+                                                Mulai:{' '}
+                                                {promo.starts_at
+                                                    ? formatDateTime(
+                                                          promo.starts_at,
+                                                      )
+                                                    : 'Sekarang'}
+                                            </p>
                                             <p>
                                                 Sampai:{' '}
-                                                {promo.expires_at ? formatDateTime(promo.expires_at) : 'Tanpa batas'}
+                                                {promo.expires_at
+                                                    ? formatDateTime(
+                                                          promo.expires_at,
+                                                      )
+                                                    : 'Tanpa batas'}
                                             </p>
                                         </td>
                                         <td className="px-4 py-3">
@@ -271,7 +334,11 @@ export default function AdminPromosIndex({
                                                           : 'bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300'
                                                 }`}
                                             >
-                                                {promo.is_active ? (promo.is_available ? 'Aktif' : 'Tidak berlaku') : 'Nonaktif'}
+                                                {promo.is_active
+                                                    ? promo.is_available
+                                                        ? 'Aktif'
+                                                        : 'Tidak berlaku'
+                                                    : 'Nonaktif'}
                                             </span>
                                         </td>
                                         <td className="px-4 py-3">
@@ -280,19 +347,30 @@ export default function AdminPromosIndex({
                                                     type="button"
                                                     size="sm"
                                                     variant="outline"
-                                                    disabled={processing !== null}
-                                                    onClick={() => handleToggle(promo)}
+                                                    disabled={
+                                                        processing !== null
+                                                    }
+                                                    onClick={() =>
+                                                        handleToggle(promo)
+                                                    }
                                                 >
-                                                    {promo.is_active ? 'Nonaktifkan' : 'Aktifkan'}
+                                                    {promo.is_active
+                                                        ? 'Nonaktifkan'
+                                                        : 'Aktifkan'}
                                                 </Button>
                                                 <Button
                                                     type="button"
                                                     size="sm"
                                                     variant="destructive"
-                                                    disabled={processing !== null}
-                                                    onClick={() => handleDelete(promo)}
+                                                    disabled={
+                                                        processing !== null
+                                                    }
+                                                    onClick={() =>
+                                                        handleDelete(promo)
+                                                    }
                                                 >
-                                                    <Trash2 className="size-3.5" /> Hapus
+                                                    <Trash2 className="size-3.5" />{' '}
+                                                    Hapus
                                                 </Button>
                                             </div>
                                         </td>
@@ -312,7 +390,9 @@ export default function AdminPromosIndex({
                                 size="sm"
                                 variant={link.active ? 'default' : 'outline'}
                                 disabled={!link.url}
-                                onClick={() => link.url && router.visit(link.url)}
+                                onClick={() =>
+                                    link.url && router.visit(link.url)
+                                }
                             >
                                 {link.label.replace(/&[^;]+;/g, '')}
                             </Button>

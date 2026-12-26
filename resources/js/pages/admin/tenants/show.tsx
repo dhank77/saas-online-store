@@ -1,5 +1,11 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { ArrowLeft, CalendarPlus, PlayCircle, ShieldAlert, Trash2 } from 'lucide-react';
+import {
+    ArrowLeft,
+    CalendarPlus,
+    PlayCircle,
+    ShieldAlert,
+    Trash2,
+} from 'lucide-react';
 import { useState } from 'react';
 import InputError from '@/components/input-error';
 import Heading from '@/components/heading';
@@ -150,26 +156,42 @@ export default function AdminTenantShow({
                         <dl className="mt-3 space-y-2">
                             <div className="flex justify-between gap-3">
                                 <dt className="text-muted-foreground">Slug</dt>
-                                <dd className="font-mono text-xs">{tenant.slug}</dd>
+                                <dd className="font-mono text-xs">
+                                    {tenant.slug}
+                                </dd>
                             </div>
                             <div className="flex justify-between gap-3">
-                                <dt className="text-muted-foreground">Tenant ID</dt>
-                                <dd className="font-mono text-xs">{tenant.tenant_id ?? '-'}</dd>
+                                <dt className="text-muted-foreground">
+                                    Tenant ID
+                                </dt>
+                                <dd className="font-mono text-xs">
+                                    {tenant.tenant_id ?? '-'}
+                                </dd>
                             </div>
                             <div className="flex justify-between gap-3">
-                                <dt className="text-muted-foreground">Provisioned</dt>
-                                <dd>{tenant.is_provisioned ? 'Ya' : 'Belum'}</dd>
+                                <dt className="text-muted-foreground">
+                                    Provisioned
+                                </dt>
+                                <dd>
+                                    {tenant.is_provisioned ? 'Ya' : 'Belum'}
+                                </dd>
                             </div>
                             <div className="flex justify-between gap-3">
-                                <dt className="text-muted-foreground">Dibuat</dt>
+                                <dt className="text-muted-foreground">
+                                    Dibuat
+                                </dt>
                                 <dd>{formatDateTime(tenant.created_at)}</dd>
                             </div>
                             <div className="flex justify-between gap-3">
-                                <dt className="text-muted-foreground">Telepon</dt>
+                                <dt className="text-muted-foreground">
+                                    Telepon
+                                </dt>
                                 <dd>{tenant.phone ?? '-'}</dd>
                             </div>
                             <div>
-                                <dt className="text-muted-foreground">Alamat</dt>
+                                <dt className="text-muted-foreground">
+                                    Alamat
+                                </dt>
                                 <dd>{tenant.address ?? '-'}</dd>
                             </div>
                         </dl>
@@ -179,23 +201,43 @@ export default function AdminTenantShow({
                         <h2 className="font-medium">Masa Langganan</h2>
                         <dl className="mt-3 space-y-2">
                             <div className="flex justify-between gap-3">
-                                <dt className="text-muted-foreground">Trial berakhir</dt>
+                                <dt className="text-muted-foreground">
+                                    Trial berakhir
+                                </dt>
                                 <dd>{formatDateTime(tenant.trial_ends_at)}</dd>
                             </div>
                             <div className="flex justify-between gap-3">
-                                <dt className="text-muted-foreground">Langganan berakhir</dt>
-                                <dd>{formatDateTime(tenant.subscription_ends_at)}</dd>
+                                <dt className="text-muted-foreground">
+                                    Langganan berakhir
+                                </dt>
+                                <dd>
+                                    {formatDateTime(
+                                        tenant.subscription_ends_at,
+                                    )}
+                                </dd>
                             </div>
                             <div className="flex justify-between gap-3">
-                                <dt className="text-muted-foreground">Masa tenggang</dt>
+                                <dt className="text-muted-foreground">
+                                    Masa tenggang
+                                </dt>
                                 <dd>{formatDateTime(tenant.grace_ends_at)}</dd>
                             </div>
                             <div className="flex justify-between gap-3">
-                                <dt className="text-muted-foreground">Suspend manual</dt>
-                                <dd>{tenant.suspended_manually_at ? formatDateTime(tenant.suspended_manually_at) : '-'}</dd>
+                                <dt className="text-muted-foreground">
+                                    Suspend manual
+                                </dt>
+                                <dd>
+                                    {tenant.suspended_manually_at
+                                        ? formatDateTime(
+                                              tenant.suspended_manually_at,
+                                          )
+                                        : '-'}
+                                </dd>
                             </div>
                             <div className="flex justify-between gap-3">
-                                <dt className="text-muted-foreground">Verifikasi email</dt>
+                                <dt className="text-muted-foreground">
+                                    Verifikasi email
+                                </dt>
                                 <dd>{tenant.owner?.email ?? '-'}</dd>
                             </div>
                         </dl>
@@ -203,9 +245,13 @@ export default function AdminTenantShow({
 
                     <div className="rounded-xl border border-sidebar-border/70 p-5 text-sm dark:border-sidebar-border">
                         <h2 className="flex items-center gap-2 font-medium">
-                            <CalendarPlus className="size-4" /> Perpanjangan Manual
+                            <CalendarPlus className="size-4" /> Perpanjangan
+                            Manual
                         </h2>
-                        <form onSubmit={submitExtend} className="mt-3 space-y-3">
+                        <form
+                            onSubmit={submitExtend}
+                            className="mt-3 space-y-3"
+                        >
                             <div className="grid gap-2">
                                 <Label htmlFor="extend-days">Jumlah hari</Label>
                                 <Input
@@ -214,24 +260,36 @@ export default function AdminTenantShow({
                                     min={1}
                                     max={365}
                                     value={days}
-                                    onChange={(event) => setDays(event.target.value)}
+                                    onChange={(event) =>
+                                        setDays(event.target.value)
+                                    }
                                     required
                                 />
                                 <InputError message={errors.days} />
                             </div>
                             <div className="grid gap-2">
-                                <Label htmlFor="extend-note">Catatan (opsional)</Label>
+                                <Label htmlFor="extend-note">
+                                    Catatan (opsional)
+                                </Label>
                                 <textarea
                                     id="extend-note"
                                     rows={2}
                                     className={textareaClass}
                                     value={extendNote}
-                                    onChange={(event) => setExtendNote(event.target.value)}
+                                    onChange={(event) =>
+                                        setExtendNote(event.target.value)
+                                    }
                                 />
                                 <InputError message={errors.note} />
                             </div>
-                            <Button type="submit" size="sm" disabled={processing !== null}>
-                                {processing === 'extend' ? 'Memproses...' : 'Perpanjang Langganan'}
+                            <Button
+                                type="submit"
+                                size="sm"
+                                disabled={processing !== null}
+                            >
+                                {processing === 'extend'
+                                    ? 'Memproses...'
+                                    : 'Perpanjang Langganan'}
                             </Button>
                         </form>
                     </div>
@@ -241,17 +299,23 @@ export default function AdminTenantShow({
                     {tenant.subscription_status === 'suspended' && (
                         <div className="rounded-xl border border-sidebar-border/70 p-5 text-sm dark:border-sidebar-border">
                             <h2 className="flex items-center gap-2 font-medium">
-                                <PlayCircle className="size-4" /> Aktifkan Kembali
+                                <PlayCircle className="size-4" /> Aktifkan
+                                Kembali
                             </h2>
                             <p className="mt-2 text-muted-foreground">
-                                Mengaktifkan kembali tenant sesuai masa langganan/trial yang masih berlaku.
+                                Mengaktifkan kembali tenant sesuai masa
+                                langganan/trial yang masih berlaku.
                             </p>
                             <div className="mt-3 grid gap-2">
-                                <Label htmlFor="reactivate-note">Catatan (opsional)</Label>
+                                <Label htmlFor="reactivate-note">
+                                    Catatan (opsional)
+                                </Label>
                                 <Input
                                     id="reactivate-note"
                                     value={reactivateNote}
-                                    onChange={(event) => setReactivateNote(event.target.value)}
+                                    onChange={(event) =>
+                                        setReactivateNote(event.target.value)
+                                    }
                                 />
                             </div>
                             <Button
@@ -261,7 +325,9 @@ export default function AdminTenantShow({
                                 onClick={submitReactivate}
                                 disabled={processing !== null}
                             >
-                                {processing === 'reactivate' ? 'Memproses...' : 'Aktifkan Kembali'}
+                                {processing === 'reactivate'
+                                    ? 'Memproses...'
+                                    : 'Aktifkan Kembali'}
                             </Button>
                         </div>
                     )}
@@ -271,18 +337,26 @@ export default function AdminTenantShow({
                             <ShieldAlert className="size-4" /> Suspend Manual
                         </h2>
                         <p className="mt-2 text-muted-foreground">
-                            Etalase tenant langsung dinonaktifkan, data tetap tersimpan. Aksi ini memerlukan konfirmasi
-                            kata sandi admin.
+                            Etalase tenant langsung dinonaktifkan, data tetap
+                            tersimpan. Aksi ini memerlukan konfirmasi kata sandi
+                            admin.
                         </p>
-                        <form onSubmit={submitSuspend} className="mt-3 space-y-3">
+                        <form
+                            onSubmit={submitSuspend}
+                            className="mt-3 space-y-3"
+                        >
                             <div className="grid gap-2">
-                                <Label htmlFor="suspend-reason">Alasan penangguhan</Label>
+                                <Label htmlFor="suspend-reason">
+                                    Alasan penangguhan
+                                </Label>
                                 <textarea
                                     id="suspend-reason"
                                     rows={2}
                                     className={textareaClass}
                                     value={reason}
-                                    onChange={(event) => setReason(event.target.value)}
+                                    onChange={(event) =>
+                                        setReason(event.target.value)
+                                    }
                                     required
                                 />
                                 <InputError message={errors.reason} />
@@ -291,9 +365,14 @@ export default function AdminTenantShow({
                                 type="submit"
                                 size="sm"
                                 variant="destructive"
-                                disabled={processing !== null || tenant.subscription_status === 'suspended'}
+                                disabled={
+                                    processing !== null ||
+                                    tenant.subscription_status === 'suspended'
+                                }
                             >
-                                {processing === 'suspend' ? 'Memproses...' : 'Suspend Tenant'}
+                                {processing === 'suspend'
+                                    ? 'Memproses...'
+                                    : 'Suspend Tenant'}
                             </Button>
                         </form>
                     </div>
@@ -303,17 +382,28 @@ export default function AdminTenantShow({
                             <Trash2 className="size-4" /> Hapus Tenant Permanen
                         </h2>
                         <p className="mt-2 text-muted-foreground">
-                            Menghapus database tenant, file tenant, dan data toko. Tidak dapat dibatalkan. Ketik{' '}
-                            <span className="font-mono font-semibold">{tenant.slug}</span> untuk konfirmasi. Memerlukan
-                            konfirmasi kata sandi admin.
+                            Menghapus database tenant, file tenant, dan data
+                            toko. Tidak dapat dibatalkan. Ketik{' '}
+                            <span className="font-mono font-semibold">
+                                {tenant.slug}
+                            </span>{' '}
+                            untuk konfirmasi. Memerlukan konfirmasi kata sandi
+                            admin.
                         </p>
-                        <form onSubmit={submitDelete} className="mt-3 space-y-3">
+                        <form
+                            onSubmit={submitDelete}
+                            className="mt-3 space-y-3"
+                        >
                             <div className="grid gap-2">
-                                <Label htmlFor="delete-confirmation">Konfirmasi slug toko</Label>
+                                <Label htmlFor="delete-confirmation">
+                                    Konfirmasi slug toko
+                                </Label>
                                 <Input
                                     id="delete-confirmation"
                                     value={confirmation}
-                                    onChange={(event) => setConfirmation(event.target.value)}
+                                    onChange={(event) =>
+                                        setConfirmation(event.target.value)
+                                    }
                                     placeholder={tenant.slug}
                                     required
                                 />
@@ -323,9 +413,14 @@ export default function AdminTenantShow({
                                 type="submit"
                                 size="sm"
                                 variant="destructive"
-                                disabled={processing !== null || confirmation !== tenant.slug}
+                                disabled={
+                                    processing !== null ||
+                                    confirmation !== tenant.slug
+                                }
                             >
-                                {processing === 'delete' ? 'Memproses...' : 'Hapus Permanen'}
+                                {processing === 'delete'
+                                    ? 'Memproses...'
+                                    : 'Hapus Permanen'}
                             </Button>
                         </form>
                     </div>
@@ -344,11 +439,21 @@ export default function AdminTenantShow({
                             <table className="w-full text-sm">
                                 <thead>
                                     <tr className="border-b border-sidebar-border/70 text-left text-muted-foreground dark:border-sidebar-border">
-                                        <th className="px-4 py-3 font-medium">Invoice</th>
-                                        <th className="px-4 py-3 font-medium">Nominal</th>
-                                        <th className="px-4 py-3 font-medium">Status</th>
-                                        <th className="px-4 py-3 font-medium">Dibayar</th>
-                                        <th className="px-4 py-3 font-medium">Periode</th>
+                                        <th className="px-4 py-3 font-medium">
+                                            Invoice
+                                        </th>
+                                        <th className="px-4 py-3 font-medium">
+                                            Nominal
+                                        </th>
+                                        <th className="px-4 py-3 font-medium">
+                                            Status
+                                        </th>
+                                        <th className="px-4 py-3 font-medium">
+                                            Dibayar
+                                        </th>
+                                        <th className="px-4 py-3 font-medium">
+                                            Periode
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -357,22 +462,35 @@ export default function AdminTenantShow({
                                             key={payment.id}
                                             className="border-b border-sidebar-border/40 last:border-0 dark:border-sidebar-border/40"
                                         >
-                                            <td className="px-4 py-3 font-mono text-xs">{payment.reference}</td>
+                                            <td className="px-4 py-3 font-mono text-xs">
+                                                {payment.reference}
+                                            </td>
                                             <td className="px-4 py-3 whitespace-nowrap">
                                                 {formatRupiah(payment.amount)}
-                                                {payment.discount_amount > 0 && (
+                                                {payment.discount_amount >
+                                                    0 && (
                                                     <span className="block text-xs text-muted-foreground">
-                                                        Diskon {formatRupiah(payment.discount_amount)}
-                                                        {payment.promo_code ? ` (${payment.promo_code})` : ''}
+                                                        Diskon{' '}
+                                                        {formatRupiah(
+                                                            payment.discount_amount,
+                                                        )}
+                                                        {payment.promo_code
+                                                            ? ` (${payment.promo_code})`
+                                                            : ''}
                                                     </span>
                                                 )}
                                             </td>
-                                            <td className="px-4 py-3">{payment.status_label}</td>
-                                            <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
-                                                {formatDateTime(payment.paid_at)}
+                                            <td className="px-4 py-3">
+                                                {payment.status_label}
                                             </td>
                                             <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
-                                                {payment.period_start && payment.period_end
+                                                {formatDateTime(
+                                                    payment.paid_at,
+                                                )}
+                                            </td>
+                                            <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
+                                                {payment.period_start &&
+                                                payment.period_end
                                                     ? `${formatDateTime(payment.period_start)} - ${formatDateTime(payment.period_end)}`
                                                     : '-'}
                                             </td>
@@ -396,9 +514,12 @@ export default function AdminTenantShow({
                         <ul className="divide-y divide-sidebar-border/50 dark:divide-sidebar-border/50">
                             {auditLogs.map((log) => (
                                 <li key={log.id} className="px-5 py-3 text-sm">
-                                    <p className="font-medium">{log.description ?? log.action}</p>
+                                    <p className="font-medium">
+                                        {log.description ?? log.action}
+                                    </p>
                                     <p className="text-xs text-muted-foreground">
-                                        {log.actor_email ?? 'Sistem'} • {formatDateTime(log.created_at)} •{' '}
+                                        {log.actor_email ?? 'Sistem'} •{' '}
+                                        {formatDateTime(log.created_at)} •{' '}
                                         {log.ip_address ?? '-'}
                                     </p>
                                 </li>

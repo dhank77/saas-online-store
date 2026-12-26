@@ -1,13 +1,17 @@
-import { Form } from '@inertiajs/react';
+import { Form, usePage } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 import CategoryController from '@/actions/App/Http/Controllers/CategoryController';
 import ProductController from '@/actions/App/Http/Controllers/ProductController';
 import StoreController from '@/actions/App/Http/Controllers/StoreController';
+import {
+    CustomDomainInstructions,
+    normalizeDomainInput,
+} from '@/components/custom-domain-instructions';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import type { Category, Product, Store } from '@/types';
+import type { Category, DomainSetupConfig, Product, Store } from '@/types';
 
 const textareaClass =
     'border-input placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive flex w-full min-w-0 rounded-md border bg-transparent px-3 py-2 text-base shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-[3px] disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm';
@@ -35,7 +39,13 @@ function Field({
     );
 }
 
-function ActiveCheckbox({ defaultChecked, id }: { defaultChecked: boolean; id: string }) {
+function ActiveCheckbox({
+    defaultChecked,
+    id,
+}: {
+    defaultChecked: boolean;
+    id: string;
+}) {
     return (
         <div className="flex items-center gap-2">
             <input type="hidden" name="is_active" value="0" />
@@ -53,12 +63,43 @@ function ActiveCheckbox({ defaultChecked, id }: { defaultChecked: boolean; id: s
 }
 
 export function StoreForm({ store }: { store?: Store }) {
-    const [slugStatus, setSlugStatus] = useState<{ available: boolean; message: string } | null>(null);
-    const [domainStatus, setDomainStatus] = useState<{ available: boolean; message: string } | null>(null);
+    const { domainSetup } = usePage<{ domainSetup?: DomainSetupConfig }>()
+        .props;
+    const resolvedDomainSetup: DomainSetupConfig = domainSetup ?? {
+        central_domain: 'domain-utamamu',
+        cname_target: 'domain-utamamu',
+        server_ip: null,
+    };
+
+    const [slugInput, setSlugInput] = useState(store?.slug ?? '');
+    const [customDomainInput, setCustomDomainInput] = useState(
+        store?.custom_domain ?? '',
+    );
+    const [showGuidePreview, setShowGuidePreview] = useState(false);
+    const [slugStatus, setSlugStatus] = useState<{
+        available: boolean;
+        message: string;
+    } | null>(null);
+    const [domainStatus, setDomainStatus] = useState<{
+        available: boolean;
+        message: string;
+    } | null>(null);
     const slugTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const domainTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+    const normalizedCustomDomain = normalizeDomainInput(customDomainInput);
+    const previewSlug =
+        slugInput.trim().toLowerCase() || store?.slug || 'nama-toko';
+    const fullSubdomain = `${previewSlug}.${resolvedDomainSetup.central_domain}`;
+    const isRemovingExistingCustomDomain =
+        Boolean(store?.custom_domain) && normalizedCustomDomain === '';
+    const isChangingExistingSlug =
+        Boolean(store?.slug) &&
+        slugInput.trim().toLowerCase() !== '' &&
+        slugInput.trim().toLowerCase() !== store?.slug;
+
     function checkSlug(value: string) {
+        setSlugInput(value);
         if (slugTimer.current) {
             clearTimeout(slugTimer.current);
         }
@@ -76,17 +117,20 @@ export function StoreForm({ store }: { store?: Store }) {
                 headers: { Accept: 'application/json' },
             })
                 .then((response) => response.json())
-                .then((data: { available: boolean; message: string }) => setSlugStatus(data))
+                .then((data: { available: boolean; message: string }) =>
+                    setSlugStatus(data),
+                )
                 .catch(() => setSlugStatus(null));
         }, 400);
     }
 
     function checkDomain(value: string) {
+        setCustomDomainInput(value);
         if (domainTimer.current) {
             clearTimeout(domainTimer.current);
         }
 
-        const domain = value.trim().toLowerCase();
+        const domain = normalizeDomainInput(value);
 
         if (domain === '' || domain === store?.custom_domain) {
             setDomainStatus(null);
@@ -94,19 +138,26 @@ export function StoreForm({ store }: { store?: Store }) {
         }
 
         domainTimer.current = setTimeout(() => {
-            fetch(`/subdomain-availability?domain=${encodeURIComponent(domain)}`, {
-                credentials: 'same-origin',
-                headers: { Accept: 'application/json' },
-            })
+            fetch(
+                `/subdomain-availability?domain=${encodeURIComponent(domain)}`,
+                {
+                    credentials: 'same-origin',
+                    headers: { Accept: 'application/json' },
+                },
+            )
                 .then((response) => response.json())
-                .then((data: { available: boolean; message: string }) => setDomainStatus(data))
+                .then((data: { available: boolean; message: string }) =>
+                    setDomainStatus(data),
+                )
                 .catch(() => setDomainStatus(null));
         }, 400);
     }
 
     return (
         <Form
-            {...(store ? StoreController.update.form(store) : StoreController.store.form())}
+            {...(store
+                ? StoreController.update.form(store)
+                : StoreController.store.form())}
             className="max-w-xl space-y-6"
         >
             {({ processing, errors }) => (
@@ -121,7 +172,11 @@ export function StoreForm({ store }: { store?: Store }) {
                         />
                     </Field>
 
-                    <Field label="Subdomain toko" htmlFor="slug" error={errors.slug}>
+                    <Field
+                        label="Subdomain toko"
+                        htmlFor="slug"
+                        error={errors.slug}
+                    >
                         <Input
                             id="slug"
                             name="slug"
@@ -138,17 +193,39 @@ export function StoreForm({ store }: { store?: Store }) {
                         </p>
                     )}
                     <p className="-mt-4 text-sm text-muted-foreground">
-                        Alamat toko kamu: <span className="font-medium">subdomain.domain-utamamu</span>.
-                        Boleh diganti kapan saja — alamat lama dialihkan selama 30 hari.
+                        Alamat subdomain toko kamu:{' '}
+                        <span className="font-medium">{fullSubdomain}</span>.
+                        Boleh diganti kapan saja — alamat lama dialihkan selama
+                        30 hari.
                     </p>
+                    {isChangingExistingSlug && store?.slug && (
+                        <p className="-mt-3 rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-2 text-xs text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200">
+                            Subdomain akan diubah dari{' '}
+                            <code className="font-mono">
+                                {store.slug}.
+                                {resolvedDomainSetup.central_domain}
+                            </code>{' '}
+                            ke{' '}
+                            <code className="font-mono">{fullSubdomain}</code>.
+                            Subdomain baru langsung aktif otomatis tanpa
+                            pengaturan DNS manual, dan link lama tetap dialihkan
+                            selama 30 hari.
+                        </p>
+                    )}
 
-                    <Field label="Domain kustom (opsional)" htmlFor="custom_domain" error={errors.custom_domain}>
+                    <Field
+                        label="Domain kustom (opsional)"
+                        htmlFor="custom_domain"
+                        error={errors.custom_domain}
+                    >
                         <Input
                             id="custom_domain"
                             name="custom_domain"
                             defaultValue={store?.custom_domain ?? ''}
-                            placeholder="mis. toko.kedai.jabardigital.id"
-                            onChange={(event) => checkDomain(event.target.value)}
+                            placeholder="mis. toko.brandanda.id atau brandanda.id"
+                            onChange={(event) =>
+                                checkDomain(event.target.value)
+                            }
                         />
                     </Field>
                     {domainStatus && (
@@ -158,12 +235,75 @@ export function StoreForm({ store }: { store?: Store }) {
                             {domainStatus.message}
                         </p>
                     )}
-                    <p className="-mt-4 text-sm text-muted-foreground">
-                        Jika diisi, domain kustom jadi alamat toko. Subdomain tetap
-                        tersedia sebagai redirect selama 30 hari.
-                    </p>
+                    <div className="-mt-4 space-y-2">
+                        <p className="text-sm text-muted-foreground">
+                            Jika diisi, domain kustom jadi alamat utama toko.
+                            Subdomain{' '}
+                            <span className="font-medium">{fullSubdomain}</span>{' '}
+                            tetap tersedia sebagai redirect.
+                            {normalizedCustomDomain === '' &&
+                                !isRemovingExistingCustomDomain && (
+                                    <>
+                                        {' '}
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                setShowGuidePreview(
+                                                    (prev) => !prev,
+                                                )
+                                            }
+                                            className="font-medium text-foreground underline underline-offset-4 hover:text-primary"
+                                        >
+                                            {showGuidePreview
+                                                ? 'Sembunyikan panduan DNS'
+                                                : 'Lihat langkah pengaturan DNS domain'}
+                                        </button>
+                                    </>
+                                )}
+                        </p>
+                    </div>
 
-                    <Field label="Deskripsi" htmlFor="description" error={errors.description}>
+                    {isRemovingExistingCustomDomain && store?.custom_domain && (
+                        <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 text-xs text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200">
+                            <p className="font-medium">
+                                Melepas domain kustom ({store.custom_domain})
+                            </p>
+                            <p className="mt-1">
+                                Setelah disimpan, alamat utama toko akan kembali
+                                ke{' '}
+                                <code className="font-mono">
+                                    {fullSubdomain}
+                                </code>
+                                . Jika ingin pengunjung yang masih membuka{' '}
+                                <code className="font-mono">
+                                    {store.custom_domain}
+                                </code>{' '}
+                                otomatis dialihkan selama masa transisi 30 hari,
+                                biarkan record DNS domain tersebut tetap
+                                mengarah terlebih dahulu sebelum menghapusnya
+                                dari panel domain Anda.
+                            </p>
+                        </div>
+                    )}
+
+                    {(normalizedCustomDomain !== '' || showGuidePreview) && (
+                        <CustomDomainInstructions
+                            domain={
+                                normalizedCustomDomain || 'toko.brandanda.id'
+                            }
+                            domainSetup={resolvedDomainSetup}
+                            previousDomain={store?.custom_domain}
+                            fallbackSubdomain={fullSubdomain}
+                            storeSlug={store?.slug}
+                            savedCustomDomain={store?.custom_domain}
+                        />
+                    )}
+
+                    <Field
+                        label="Deskripsi"
+                        htmlFor="description"
+                        error={errors.description}
+                    >
                         <textarea
                             id="description"
                             name="description"
@@ -174,7 +314,11 @@ export function StoreForm({ store }: { store?: Store }) {
                         />
                     </Field>
 
-                    <Field label="Nomor HP/WA" htmlFor="phone" error={errors.phone}>
+                    <Field
+                        label="Nomor HP/WA"
+                        htmlFor="phone"
+                        error={errors.phone}
+                    >
                         <Input
                             id="phone"
                             name="phone"
@@ -183,7 +327,11 @@ export function StoreForm({ store }: { store?: Store }) {
                         />
                     </Field>
 
-                    <Field label="Alamat" htmlFor="address" error={errors.address}>
+                    <Field
+                        label="Alamat"
+                        htmlFor="address"
+                        error={errors.address}
+                    >
                         <textarea
                             id="address"
                             name="address"
@@ -197,30 +345,45 @@ export function StoreForm({ store }: { store?: Store }) {
                         <div>
                             <h2 className="font-medium">Pengiriman</h2>
                             <p className="text-sm text-muted-foreground">
-                                Ongkir dihitung otomatis saat checkout dari berat produk.
+                                Ongkir dihitung otomatis saat checkout dari
+                                berat produk.
                             </p>
                         </div>
 
-                        <Field label="Metode ongkir" htmlFor="shipping_mode" error={errors.shipping_mode}>
+                        <Field
+                            label="Metode ongkir"
+                            htmlFor="shipping_mode"
+                            error={errors.shipping_mode}
+                        >
                             <select
                                 id="shipping_mode"
                                 name="shipping_mode"
                                 defaultValue={store?.shipping_mode ?? 'flat'}
                                 className={selectClass}
                             >
-                                <option value="flat">Flat per pengiriman</option>
-                                <option value="per_kg">Per kg (dibulatkan ke atas)</option>
+                                <option value="flat">
+                                    Flat per pengiriman
+                                </option>
+                                <option value="per_kg">
+                                    Per kg (dibulatkan ke atas)
+                                </option>
                             </select>
                         </Field>
 
                         <div className="grid gap-4 sm:grid-cols-2">
-                            <Field label="Ongkir flat (Rp)" htmlFor="shipping_flat_cost" error={errors.shipping_flat_cost}>
+                            <Field
+                                label="Ongkir flat (Rp)"
+                                htmlFor="shipping_flat_cost"
+                                error={errors.shipping_flat_cost}
+                            >
                                 <Input
                                     id="shipping_flat_cost"
                                     name="shipping_flat_cost"
                                     type="number"
                                     min={0}
-                                    defaultValue={store?.shipping_flat_cost ?? 0}
+                                    defaultValue={
+                                        store?.shipping_flat_cost ?? 0
+                                    }
                                 />
                             </Field>
                             <Field
@@ -233,7 +396,9 @@ export function StoreForm({ store }: { store?: Store }) {
                                     name="shipping_per_kg_cost"
                                     type="number"
                                     min={0}
-                                    defaultValue={store?.shipping_per_kg_cost ?? 0}
+                                    defaultValue={
+                                        store?.shipping_per_kg_cost ?? 0
+                                    }
                                 />
                             </Field>
                         </div>
@@ -243,12 +408,17 @@ export function StoreForm({ store }: { store?: Store }) {
                         <div>
                             <h2 className="font-medium">Pembayaran</h2>
                             <p className="text-sm text-muted-foreground">
-                                Rekening manual ditampilkan ke pembeli setelah checkout atau saat memilih transfer
-                                manual. Kosongkan payment link untuk menonaktifkannya.
+                                Rekening manual ditampilkan ke pembeli setelah
+                                checkout atau saat memilih transfer manual.
+                                Kosongkan payment link untuk menonaktifkannya.
                             </p>
                         </div>
 
-                        <Field label="Nama bank" htmlFor="bank_name" error={errors.bank_name}>
+                        <Field
+                            label="Nama bank"
+                            htmlFor="bank_name"
+                            error={errors.bank_name}
+                        >
                             <Input
                                 id="bank_name"
                                 name="bank_name"
@@ -265,7 +435,9 @@ export function StoreForm({ store }: { store?: Store }) {
                                 <Input
                                     id="bank_account_number"
                                     name="bank_account_number"
-                                    defaultValue={store?.bank_account_number ?? ''}
+                                    defaultValue={
+                                        store?.bank_account_number ?? ''
+                                    }
                                     placeholder="1234567890"
                                 />
                             </Field>
@@ -277,7 +449,9 @@ export function StoreForm({ store }: { store?: Store }) {
                                 <Input
                                     id="bank_account_name"
                                     name="bank_account_name"
-                                    defaultValue={store?.bank_account_name ?? ''}
+                                    defaultValue={
+                                        store?.bank_account_name ?? ''
+                                    }
                                     placeholder="Nama pemilik rekening"
                                 />
                             </Field>
@@ -327,12 +501,16 @@ export function StoreForm({ store }: { store?: Store }) {
                             />
                         </Field>
                         <p className="-mt-2 text-xs text-muted-foreground">
-                            Placeholder tersedia: <code>{'{nama}'}</code>, <code>{'{kode}'}</code>,{' '}
-                            <code>{'{toko}'}</code>, <code>{'{total}'}</code>, <code>{'{status}'}</code>.
+                            Placeholder tersedia: <code>{'{nama}'}</code>,{' '}
+                            <code>{'{kode}'}</code>, <code>{'{toko}'}</code>,{' '}
+                            <code>{'{total}'}</code>, <code>{'{status}'}</code>.
                         </p>
                     </div>
 
-                    <ActiveCheckbox id="is_active" defaultChecked={store?.is_active ?? true} />
+                    <ActiveCheckbox
+                        id="is_active"
+                        defaultChecked={store?.is_active ?? true}
+                    />
                     <InputError message={errors.is_active} />
 
                     <Button disabled={processing}>
@@ -344,17 +522,30 @@ export function StoreForm({ store }: { store?: Store }) {
     );
 }
 
-export function CategoryForm({ store, category }: { store: Store; category?: Category }) {
+export function CategoryForm({
+    store,
+    category,
+}: {
+    store: Store;
+    category?: Category;
+}) {
     return (
         <Form
             {...(category
-                ? CategoryController.update.form({ store: store.slug, category: category.slug })
+                ? CategoryController.update.form({
+                      store: store.slug,
+                      category: category.slug,
+                  })
                 : CategoryController.store.form(store))}
             className="max-w-xl space-y-6"
         >
             {({ processing, errors }) => (
                 <>
-                    <Field label="Nama kategori" htmlFor="name" error={errors.name}>
+                    <Field
+                        label="Nama kategori"
+                        htmlFor="name"
+                        error={errors.name}
+                    >
                         <Input
                             id="name"
                             name="name"
@@ -364,7 +555,11 @@ export function CategoryForm({ store, category }: { store: Store; category?: Cat
                         />
                     </Field>
 
-                    <Field label="Deskripsi" htmlFor="description" error={errors.description}>
+                    <Field
+                        label="Deskripsi"
+                        htmlFor="description"
+                        error={errors.description}
+                    >
                         <textarea
                             id="description"
                             name="description"
@@ -406,18 +601,31 @@ export function ProductForm({
     // lets the server route the update to the PUT handler.
     const formProps = product
         ? {
-              action: ProductController.update.url({ store: store.slug, product: product.slug }),
+              action: ProductController.update.url({
+                  store: store.slug,
+                  product: product.slug,
+              }),
               method: 'post' as const,
           }
         : ProductController.store.form(store);
 
     return (
-        <Form {...formProps} encType="multipart/form-data" className="max-w-xl space-y-6">
+        <Form
+            {...formProps}
+            encType="multipart/form-data"
+            className="max-w-xl space-y-6"
+        >
             {({ processing, errors }) => (
                 <>
-                    {product && <input type="hidden" name="_method" value="PUT" />}
+                    {product && (
+                        <input type="hidden" name="_method" value="PUT" />
+                    )}
 
-                    <Field label="Nama produk" htmlFor="name" error={errors.name}>
+                    <Field
+                        label="Nama produk"
+                        htmlFor="name"
+                        error={errors.name}
+                    >
                         <Input
                             id="name"
                             name="name"
@@ -427,7 +635,11 @@ export function ProductForm({
                         />
                     </Field>
 
-                    <Field label="Kategori" htmlFor="category_id" error={errors.category_id}>
+                    <Field
+                        label="Kategori"
+                        htmlFor="category_id"
+                        error={errors.category_id}
+                    >
                         <select
                             id="category_id"
                             name="category_id"
@@ -444,7 +656,11 @@ export function ProductForm({
                     </Field>
 
                     <div className="grid gap-4 sm:grid-cols-3">
-                        <Field label="Harga (Rp)" htmlFor="price" error={errors.price}>
+                        <Field
+                            label="Harga (Rp)"
+                            htmlFor="price"
+                            error={errors.price}
+                        >
                             <Input
                                 id="price"
                                 name="price"
@@ -456,7 +672,11 @@ export function ProductForm({
                             />
                         </Field>
 
-                        <Field label="Stok" htmlFor="stock" error={errors.stock}>
+                        <Field
+                            label="Stok"
+                            htmlFor="stock"
+                            error={errors.stock}
+                        >
                             <Input
                                 id="stock"
                                 name="stock"
@@ -467,7 +687,11 @@ export function ProductForm({
                             />
                         </Field>
 
-                        <Field label="Berat (gram)" htmlFor="weight_grams" error={errors.weight_grams}>
+                        <Field
+                            label="Berat (gram)"
+                            htmlFor="weight_grams"
+                            error={errors.weight_grams}
+                        >
                             <Input
                                 id="weight_grams"
                                 name="weight_grams"
@@ -478,11 +702,16 @@ export function ProductForm({
                         </Field>
                     </div>
                     <p className="-mt-4 text-sm text-muted-foreground">
-                        Berat dipakai untuk menghitung ongkir per kg (dibulatkan ke atas per 1000 gram).
+                        Berat dipakai untuk menghitung ongkir per kg (dibulatkan
+                        ke atas per 1000 gram).
                     </p>
 
                     <div className="grid gap-2">
-                        <Field label="Foto produk" htmlFor="image" error={errors.image}>
+                        <Field
+                            label="Foto produk"
+                            htmlFor="image"
+                            error={errors.image}
+                        >
                             {(preview ?? product?.image_url) && (
                                 <img
                                     src={preview ?? product?.image_url ?? ''}
@@ -497,17 +726,24 @@ export function ProductForm({
                                 accept="image/jpeg,image/png,image/webp"
                                 onChange={(event) => {
                                     const file = event.target.files?.[0];
-                                    setPreview(file ? URL.createObjectURL(file) : null);
+                                    setPreview(
+                                        file ? URL.createObjectURL(file) : null,
+                                    );
                                 }}
                             />
                         </Field>
                         <p className="-mt-4 text-sm text-muted-foreground">
-                            JPG, PNG, atau WEBP, maksimal 5MB. Foto otomatis dikompres dan &#40;saat ganti
-                            foto&#41; file lama dihapus.
+                            JPG, PNG, atau WEBP, maksimal 5MB. Foto otomatis
+                            dikompres dan &#40;saat ganti foto&#41; file lama
+                            dihapus.
                         </p>
                     </div>
 
-                    <Field label="Deskripsi" htmlFor="description" error={errors.description}>
+                    <Field
+                        label="Deskripsi"
+                        htmlFor="description"
+                        error={errors.description}
+                    >
                         <textarea
                             id="description"
                             name="description"
@@ -517,7 +753,10 @@ export function ProductForm({
                         />
                     </Field>
 
-                    <ActiveCheckbox id="is_active" defaultChecked={product?.is_active ?? true} />
+                    <ActiveCheckbox
+                        id="is_active"
+                        defaultChecked={product?.is_active ?? true}
+                    />
                     <InputError message={errors.is_active} />
 
                     <Button disabled={processing}>

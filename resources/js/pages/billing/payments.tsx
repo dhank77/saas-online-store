@@ -5,7 +5,11 @@ import { Button } from '@/components/ui/button';
 import { formatDateTime, formatRupiah } from '@/lib/format';
 import { dashboard } from '@/routes';
 import { show as billingShow } from '@/routes/billing';
-import type { Paginated, SubscriptionPayment, SubscriptionState } from '@/types';
+import type {
+    Paginated,
+    SubscriptionPayment,
+    SubscriptionState,
+} from '@/types';
 
 type BillingStore = {
     id: number;
@@ -48,7 +52,8 @@ export default function BillingPayments({
                     />
                     <Button asChild variant="outline">
                         <Link href={billingShow({ store: store.slug })}>
-                            <ArrowLeft className="size-4" /> Kembali ke Langganan
+                            <ArrowLeft className="size-4" /> Kembali ke
+                            Langganan
                         </Link>
                     </Button>
                 </div>
@@ -64,12 +69,24 @@ export default function BillingPayments({
                             <table className="w-full text-sm">
                                 <thead>
                                     <tr className="border-b border-sidebar-border/70 text-left text-muted-foreground dark:border-sidebar-border">
-                                        <th className="px-4 py-3 font-medium">Invoice</th>
-                                        <th className="px-4 py-3 font-medium">Nominal</th>
-                                        <th className="px-4 py-3 font-medium">Status</th>
-                                        <th className="px-4 py-3 font-medium">Dibayar</th>
-                                        <th className="px-4 py-3 font-medium">Periode</th>
-                                        <th className="px-4 py-3 font-medium">Aksi</th>
+                                        <th className="px-4 py-3 font-medium">
+                                            Invoice
+                                        </th>
+                                        <th className="px-4 py-3 font-medium">
+                                            Nominal
+                                        </th>
+                                        <th className="px-4 py-3 font-medium">
+                                            Status
+                                        </th>
+                                        <th className="px-4 py-3 font-medium">
+                                            Dibayar
+                                        </th>
+                                        <th className="px-4 py-3 font-medium">
+                                            Periode
+                                        </th>
+                                        <th className="px-4 py-3 font-medium">
+                                            Aksi
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -92,22 +109,37 @@ export default function BillingPayments({
                                                 </span>
                                             </td>
                                             <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
-                                                {formatDateTime(payment.paid_at)}
+                                                {formatDateTime(
+                                                    payment.paid_at,
+                                                )}
                                             </td>
                                             <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
-                                                {payment.period_start && payment.period_end
+                                                {payment.period_start &&
+                                                payment.period_end
                                                     ? `${formatDateTime(payment.period_start)} - ${formatDateTime(payment.period_end)}`
                                                     : '-'}
                                             </td>
                                             <td className="px-4 py-3">
                                                 {payment.invoice_url ? (
-                                                    <Button asChild size="sm" variant="outline">
-                                                        <a href={payment.invoice_url} target="_blank" rel="noreferrer">
+                                                    <Button
+                                                        asChild
+                                                        size="sm"
+                                                        variant="outline"
+                                                    >
+                                                        <a
+                                                            href={
+                                                                payment.invoice_url
+                                                            }
+                                                            target="_blank"
+                                                            rel="noreferrer"
+                                                        >
                                                             Invoice
                                                         </a>
                                                     </Button>
                                                 ) : (
-                                                    <span className="text-xs text-muted-foreground">-</span>
+                                                    <span className="text-xs text-muted-foreground">
+                                                        -
+                                                    </span>
                                                 )}
                                             </td>
                                         </tr>
@@ -123,13 +155,25 @@ export default function BillingPayments({
                                         key={i}
                                         asChild
                                         size="sm"
-                                        variant={link.active ? 'default' : 'outline'}
+                                        variant={
+                                            link.active ? 'default' : 'outline'
+                                        }
                                         disabled={!link.url}
                                     >
                                         {link.url ? (
-                                            <Link href={link.url}>{link.label.replace(/&[^;]+;/g, '')}</Link>
+                                            <Link href={link.url}>
+                                                {link.label.replace(
+                                                    /&[^;]+;/g,
+                                                    '',
+                                                )}
+                                            </Link>
                                         ) : (
-                                            <span>{link.label.replace(/&[^;]+;/g, '')}</span>
+                                            <span>
+                                                {link.label.replace(
+                                                    /&[^;]+;/g,
+                                                    '',
+                                                )}
+                                            </span>
                                         )}
                                     </Button>
                                 ))}

@@ -4,7 +4,13 @@ import { CategoryForm } from '@/components/toko-forms';
 import { dashboard } from '@/routes';
 import type { Category, Store } from '@/types';
 
-export default function EditCategory({ store, category }: { store: Store; category: Category }) {
+export default function EditCategory({
+    store,
+    category,
+}: {
+    store: Store;
+    category: Category;
+}) {
     return (
         <>
             <Head title={`Edit ${category.name}`} />

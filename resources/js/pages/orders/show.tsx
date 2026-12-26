@@ -48,7 +48,8 @@ export default function OrderShow({
                 <div>
                     <Button asChild variant="ghost" size="sm">
                         <Link href={index({ store: store.slug })}>
-                            <ArrowLeft className="size-4" /> Kembali ke daftar pesanan
+                            <ArrowLeft className="size-4" /> Kembali ke daftar
+                            pesanan
                         </Link>
                     </Button>
                 </div>
@@ -61,13 +62,20 @@ export default function OrderShow({
 
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <div>
-                        <p className="text-sm text-muted-foreground">Kode pesanan</p>
-                        <h1 className="font-mono text-2xl font-semibold tracking-tight">{order.code}</h1>
+                        <p className="text-sm text-muted-foreground">
+                            Kode pesanan
+                        </p>
+                        <h1 className="font-mono text-2xl font-semibold tracking-tight">
+                            {order.code}
+                        </h1>
                         <p className="mt-1 text-sm text-muted-foreground">
-                            Dibuat {formatDateTime(order.created_at)} • {order.payment_method_label}
+                            Dibuat {formatDateTime(order.created_at)} •{' '}
+                            {order.payment_method_label}
                         </p>
                     </div>
-                    <span className={`rounded-full px-3 py-1 text-sm font-medium ${statusClass(order.status)}`}>
+                    <span
+                        className={`rounded-full px-3 py-1 text-sm font-medium ${statusClass(order.status)}`}
+                    >
                         {order.status_label}
                     </span>
                 </div>
@@ -76,18 +84,25 @@ export default function OrderShow({
                     <div className="space-y-6">
                         <section className="rounded-xl border border-sidebar-border/70 p-5 dark:border-sidebar-border">
                             <h2 className="flex items-center gap-2 font-medium">
-                                <PackageCheck className="size-4" /> Produk pesanan
+                                <PackageCheck className="size-4" /> Produk
+                                pesanan
                             </h2>
                             <ul className="mt-4 divide-y divide-sidebar-border/70 dark:divide-sidebar-border">
                                 {order.items.map((item, index) => (
-                                    <li key={index} className="flex justify-between gap-3 py-3 text-sm">
+                                    <li
+                                        key={index}
+                                        className="flex justify-between gap-3 py-3 text-sm"
+                                    >
                                         <span>
                                             {item.product_name}
                                             <span className="block text-xs text-muted-foreground">
-                                                {item.quantity} × {formatRupiah(item.product_price)}
+                                                {item.quantity} ×{' '}
+                                                {formatRupiah(
+                                                    item.product_price,
+                                                )}
                                             </span>
                                         </span>
-                                        <span className="whitespace-nowrap font-medium">
+                                        <span className="font-medium whitespace-nowrap">
                                             {formatRupiah(item.line_total)}
                                         </span>
                                     </li>
@@ -95,12 +110,18 @@ export default function OrderShow({
                             </ul>
                             <dl className="mt-2 space-y-2 border-t border-sidebar-border/70 pt-4 text-sm dark:border-sidebar-border">
                                 <div className="flex justify-between gap-3">
-                                    <dt className="text-muted-foreground">Subtotal</dt>
+                                    <dt className="text-muted-foreground">
+                                        Subtotal
+                                    </dt>
                                     <dd>{formatRupiah(order.subtotal)}</dd>
                                 </div>
                                 <div className="flex justify-between gap-3">
                                     <dt className="text-muted-foreground">
-                                        Ongkir ({order.shipping_method === 'per_kg' ? 'per kg' : 'flat'})
+                                        Ongkir (
+                                        {order.shipping_method === 'per_kg'
+                                            ? 'per kg'
+                                            : 'flat'}
+                                        )
                                     </dt>
                                     <dd>{formatRupiah(order.shipping_cost)}</dd>
                                 </div>
@@ -115,7 +136,8 @@ export default function OrderShow({
                             <h2 className="font-medium">Bukti transfer</h2>
                             {order.payment_method !== 'manual_transfer' ? (
                                 <p className="mt-2 text-sm text-muted-foreground">
-                                    Pembeli memilih payment link; bukti transfer tidak diperlukan.
+                                    Pembeli memilih payment link; bukti transfer
+                                    tidak diperlukan.
                                 </p>
                             ) : order.has_proof && order.proof_url ? (
                                 <>
@@ -131,9 +153,19 @@ export default function OrderShow({
                                             className="max-h-96 rounded-lg border border-sidebar-border/70 object-contain dark:border-sidebar-border"
                                         />
                                     </a>
-                                    <Button asChild variant="outline" size="sm" className="mt-3">
-                                        <a href={order.proof_url} target="_blank" rel="noreferrer">
-                                            <Upload className="size-3.5" /> Buka bukti ukuran penuh
+                                    <Button
+                                        asChild
+                                        variant="outline"
+                                        size="sm"
+                                        className="mt-3"
+                                    >
+                                        <a
+                                            href={order.proof_url}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                        >
+                                            <Upload className="size-3.5" /> Buka
+                                            bukti ukuran penuh
                                         </a>
                                     </Button>
                                 </>
@@ -150,27 +182,49 @@ export default function OrderShow({
                             <h2 className="font-medium">Data pembeli</h2>
                             <dl className="mt-3 space-y-3">
                                 <div>
-                                    <dt className="text-muted-foreground">Nama</dt>
+                                    <dt className="text-muted-foreground">
+                                        Nama
+                                    </dt>
                                     <dd>{order.buyer_name}</dd>
                                 </div>
                                 <div>
-                                    <dt className="text-muted-foreground">Nomor HP</dt>
+                                    <dt className="text-muted-foreground">
+                                        Nomor HP
+                                    </dt>
                                     <dd>{order.buyer_phone}</dd>
                                 </div>
                                 <div>
-                                    <dt className="text-muted-foreground">Alamat</dt>
-                                    <dd className="whitespace-pre-line">{order.buyer_address}</dd>
+                                    <dt className="text-muted-foreground">
+                                        Alamat
+                                    </dt>
+                                    <dd className="whitespace-pre-line">
+                                        {order.buyer_address}
+                                    </dd>
                                 </div>
                                 {order.notes && (
                                     <div>
-                                        <dt className="text-muted-foreground">Catatan</dt>
-                                        <dd className="whitespace-pre-line">{order.notes}</dd>
+                                        <dt className="text-muted-foreground">
+                                            Catatan
+                                        </dt>
+                                        <dd className="whitespace-pre-line">
+                                            {order.notes}
+                                        </dd>
                                     </div>
                                 )}
                             </dl>
-                            <Button asChild variant="outline" size="sm" className="mt-4 w-full">
-                                <a href={order.whatsapp_url} target="_blank" rel="noreferrer">
-                                    <MessageCircle className="size-4" /> Chat pembeli via WhatsApp
+                            <Button
+                                asChild
+                                variant="outline"
+                                size="sm"
+                                className="mt-4 w-full"
+                            >
+                                <a
+                                    href={order.whatsapp_url}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                >
+                                    <MessageCircle className="size-4" /> Chat
+                                    pembeli via WhatsApp
                                 </a>
                             </Button>
                         </section>
@@ -179,7 +233,8 @@ export default function OrderShow({
                             <h2 className="font-medium">Ubah status</h2>
                             {nextStatuses.length === 0 ? (
                                 <p className="mt-2 text-sm text-muted-foreground">
-                                    Status pesanan ini sudah final dan tidak dapat diubah lagi.
+                                    Status pesanan ini sudah final dan tidak
+                                    dapat diubah lagi.
                                 </p>
                             ) : (
                                 <Form
@@ -192,23 +247,51 @@ export default function OrderShow({
                                     {({ processing, errors }) => (
                                         <>
                                             <div className="grid gap-2">
-                                                <Label htmlFor="status">Status baru</Label>
-                                                <select id="status" name="status" className={selectClass}>
-                                                    {nextStatuses.map((option) => (
-                                                        <option key={option.value} value={option.value}>
-                                                            {option.label}
-                                                        </option>
-                                                    ))}
+                                                <Label htmlFor="status">
+                                                    Status baru
+                                                </Label>
+                                                <select
+                                                    id="status"
+                                                    name="status"
+                                                    className={selectClass}
+                                                >
+                                                    {nextStatuses.map(
+                                                        (option) => (
+                                                            <option
+                                                                key={
+                                                                    option.value
+                                                                }
+                                                                value={
+                                                                    option.value
+                                                                }
+                                                            >
+                                                                {option.label}
+                                                            </option>
+                                                        ),
+                                                    )}
                                                 </select>
-                                                <InputError message={errors.status} />
+                                                <InputError
+                                                    message={errors.status}
+                                                />
                                             </div>
-                                            {nextStatuses.some((option) => option.value === 'cancelled') && (
+                                            {nextStatuses.some(
+                                                (option) =>
+                                                    option.value ===
+                                                    'cancelled',
+                                            ) && (
                                                 <p className="text-xs text-muted-foreground">
-                                                    Membatalkan pesanan akan mengembalikan stok produk.
+                                                    Membatalkan pesanan akan
+                                                    mengembalikan stok produk.
                                                 </p>
                                             )}
-                                            <Button type="submit" className="w-full" disabled={processing}>
-                                                {processing ? 'Menyimpan...' : 'Simpan Status'}
+                                            <Button
+                                                type="submit"
+                                                className="w-full"
+                                                disabled={processing}
+                                            >
+                                                {processing
+                                                    ? 'Menyimpan...'
+                                                    : 'Simpan Status'}
                                             </Button>
                                         </>
                                     )}

@@ -9,7 +9,10 @@ export default function CreateCategory({ store }: { store: Store }) {
         <>
             <Head title="Tambah Kategori" />
             <div className="flex flex-col gap-6 p-4 md:p-6">
-                <Heading title="Tambah Kategori" description={`Untuk toko ${store.name}`} />
+                <Heading
+                    title="Tambah Kategori"
+                    description={`Untuk toko ${store.name}`}
+                />
                 <CategoryForm store={store} />
             </div>
         </>

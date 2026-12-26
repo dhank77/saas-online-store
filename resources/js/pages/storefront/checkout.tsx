@@ -47,7 +47,9 @@ export default function StorefrontCheckout({
     };
 }) {
     const recaptchaToken = useRecaptchaToken('checkout');
-    const [method, setMethod] = useState<'manual_transfer' | 'payment_gateway'>('manual_transfer');
+    const [method, setMethod] = useState<'manual_transfer' | 'payment_gateway'>(
+        'manual_transfer',
+    );
 
     return (
         <StorefrontLayout store={store} cartCount={cartCount} title="Checkout">
@@ -57,8 +59,12 @@ export default function StorefrontCheckout({
                 </Link>
             </Button>
 
-            <h1 className="mt-3 text-2xl font-semibold tracking-tight">Checkout</h1>
-            <p className="text-sm text-neutral-500">Isi data pembeli tanpa perlu membuat akun.</p>
+            <h1 className="mt-3 text-2xl font-semibold tracking-tight">
+                Checkout
+            </h1>
+            <p className="text-sm text-neutral-500">
+                Isi data pembeli tanpa perlu membuat akun.
+            </p>
 
             <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
                 <Form
@@ -67,16 +73,28 @@ export default function StorefrontCheckout({
                 >
                     {({ processing, errors }) => (
                         <>
-                            <input type="hidden" name="recaptcha_token" value={recaptchaToken} readOnly />
+                            <input
+                                type="hidden"
+                                name="recaptcha_token"
+                                value={recaptchaToken}
+                                readOnly
+                            />
 
                             <div className="grid gap-2">
                                 <Label htmlFor="buyer_name">Nama pembeli</Label>
-                                <Input id="buyer_name" name="buyer_name" required maxLength={100} />
+                                <Input
+                                    id="buyer_name"
+                                    name="buyer_name"
+                                    required
+                                    maxLength={100}
+                                />
                                 <InputError message={errors.buyer_name} />
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="buyer_phone">Nomor HP / WhatsApp</Label>
+                                <Label htmlFor="buyer_phone">
+                                    Nomor HP / WhatsApp
+                                </Label>
                                 <Input
                                     id="buyer_phone"
                                     name="buyer_phone"
@@ -88,7 +106,9 @@ export default function StorefrontCheckout({
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="buyer_address">Alamat pengiriman</Label>
+                                <Label htmlFor="buyer_address">
+                                    Alamat pengiriman
+                                </Label>
                                 <textarea
                                     id="buyer_address"
                                     name="buyer_address"
@@ -101,7 +121,9 @@ export default function StorefrontCheckout({
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="notes">Catatan (opsional)</Label>
+                                <Label htmlFor="notes">
+                                    Catatan (opsional)
+                                </Label>
                                 <textarea
                                     id="notes"
                                     name="notes"
@@ -114,7 +136,9 @@ export default function StorefrontCheckout({
                             </div>
 
                             <fieldset className="space-y-3">
-                                <legend className="text-sm font-medium">Metode pembayaran</legend>
+                                <legend className="text-sm font-medium">
+                                    Metode pembayaran
+                                </legend>
 
                                 <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-black/10 p-3 dark:border-white/10">
                                     <input
@@ -122,13 +146,19 @@ export default function StorefrontCheckout({
                                         name="payment_method"
                                         value="manual_transfer"
                                         checked={method === 'manual_transfer'}
-                                        onChange={() => setMethod('manual_transfer')}
+                                        onChange={() =>
+                                            setMethod('manual_transfer')
+                                        }
                                         className="mt-1"
                                     />
                                     <span>
-                                        <span className="block text-sm font-medium">Transfer manual</span>
+                                        <span className="block text-sm font-medium">
+                                            Transfer manual
+                                        </span>
                                         <span className="block text-xs text-neutral-500">
-                                            Bayar ke rekening toko lalu unggah bukti transfer di halaman lacak pesanan.
+                                            Bayar ke rekening toko lalu unggah
+                                            bukti transfer di halaman lacak
+                                            pesanan.
                                         </span>
                                     </span>
                                 </label>
@@ -139,14 +169,22 @@ export default function StorefrontCheckout({
                                             type="radio"
                                             name="payment_method"
                                             value="payment_gateway"
-                                            checked={method === 'payment_gateway'}
-                                            onChange={() => setMethod('payment_gateway')}
+                                            checked={
+                                                method === 'payment_gateway'
+                                            }
+                                            onChange={() =>
+                                                setMethod('payment_gateway')
+                                            }
                                             className="mt-1"
                                         />
                                         <span>
-                                            <span className="block text-sm font-medium">Payment link</span>
+                                            <span className="block text-sm font-medium">
+                                                Payment link
+                                            </span>
                                             <span className="block text-xs text-neutral-500">
-                                                Anda akan diarahkan ke payment link toko setelah pesanan dibuat.
+                                                Anda akan diarahkan ke payment
+                                                link toko setelah pesanan
+                                                dibuat.
                                             </span>
                                         </span>
                                     </label>
@@ -156,17 +194,33 @@ export default function StorefrontCheckout({
 
                             {method === 'manual_transfer' && (
                                 <div className="rounded-lg bg-neutral-50 p-4 text-sm dark:bg-neutral-800/60">
-                                    <p className="font-medium">Rekening pembayaran</p>
-                                    {payment.bank_name || payment.bank_account_number ? (
+                                    <p className="font-medium">
+                                        Rekening pembayaran
+                                    </p>
+                                    {payment.bank_name ||
+                                    payment.bank_account_number ? (
                                         <div className="mt-1 space-y-0.5">
-                                            {payment.bank_name && <p>{payment.bank_name}</p>}
-                                            {payment.bank_account_number && (
-                                                <p className="font-mono">{payment.bank_account_number}</p>
+                                            {payment.bank_name && (
+                                                <p>{payment.bank_name}</p>
                                             )}
-                                            {payment.bank_account_name && <p>a.n. {payment.bank_account_name}</p>}
+                                            {payment.bank_account_number && (
+                                                <p className="font-mono">
+                                                    {
+                                                        payment.bank_account_number
+                                                    }
+                                                </p>
+                                            )}
+                                            {payment.bank_account_name && (
+                                                <p>
+                                                    a.n.{' '}
+                                                    {payment.bank_account_name}
+                                                </p>
+                                            )}
                                         </div>
                                     ) : (
-                                        <p className="text-neutral-500">Rekening belum diatur pemilik toko.</p>
+                                        <p className="text-neutral-500">
+                                            Rekening belum diatur pemilik toko.
+                                        </p>
                                     )}
                                     {payment.payment_instructions && (
                                         <p className="mt-2 whitespace-pre-line text-neutral-600 dark:text-neutral-300">
@@ -176,21 +230,32 @@ export default function StorefrontCheckout({
                                 </div>
                             )}
 
-                            {method === 'payment_gateway' && payment.gateway_url && (
-                                <p className="rounded-lg bg-neutral-50 p-3 text-sm text-neutral-600 dark:bg-neutral-800/60 dark:text-neutral-300">
-                                    Payment link: <span className="break-all">{payment.gateway_url}</span>
-                                </p>
-                            )}
+                            {method === 'payment_gateway' &&
+                                payment.gateway_url && (
+                                    <p className="rounded-lg bg-neutral-50 p-3 text-sm text-neutral-600 dark:bg-neutral-800/60 dark:text-neutral-300">
+                                        Payment link:{' '}
+                                        <span className="break-all">
+                                            {payment.gateway_url}
+                                        </span>
+                                    </p>
+                                )}
 
                             <InputError message={errors.recaptcha_token} />
                             <InputError message={errors.cart} />
 
-                            <Button type="submit" className="w-full" disabled={processing || has_issues}>
+                            <Button
+                                type="submit"
+                                className="w-full"
+                                disabled={processing || has_issues}
+                            >
                                 <ShieldCheck className="size-4" />
-                                {processing ? 'Membuat pesanan...' : `Buat Pesanan • ${formatRupiah(total)}`}
+                                {processing
+                                    ? 'Membuat pesanan...'
+                                    : `Buat Pesanan • ${formatRupiah(total)}`}
                             </Button>
                             <p className="text-center text-xs text-neutral-500">
-                                Stok akan dikunci dan dikurangi otomatis saat pesanan dibuat.
+                                Stok akan dikunci dan dikurangi otomatis saat
+                                pesanan dibuat.
                             </p>
                         </>
                     )}
@@ -200,14 +265,20 @@ export default function StorefrontCheckout({
                     <h2 className="font-semibold">Pesanan Anda</h2>
                     <ul className="mt-4 space-y-3 text-sm">
                         {items.map((item) => (
-                            <li key={item.id} className="flex justify-between gap-3">
+                            <li
+                                key={item.id}
+                                className="flex justify-between gap-3"
+                            >
                                 <span>
                                     {item.name}
                                     <span className="block text-xs text-neutral-500">
-                                        {item.quantity} × {formatRupiah(item.price)}
+                                        {item.quantity} ×{' '}
+                                        {formatRupiah(item.price)}
                                     </span>
                                 </span>
-                                <span className="whitespace-nowrap">{formatRupiah(item.line_total)}</span>
+                                <span className="whitespace-nowrap">
+                                    {formatRupiah(item.line_total)}
+                                </span>
                             </li>
                         ))}
                     </ul>
@@ -218,7 +289,10 @@ export default function StorefrontCheckout({
                         </div>
                         <div className="flex justify-between gap-3">
                             <dt className="text-neutral-500">
-                                Ongkir {shipping_mode === 'per_kg' ? `(${formatWeightKilograms(weight_grams)} kg)` : '(flat)'}
+                                Ongkir{' '}
+                                {shipping_mode === 'per_kg'
+                                    ? `(${formatWeightKilograms(weight_grams)} kg)`
+                                    : '(flat)'}
                             </dt>
                             <dd>{formatRupiah(shipping_cost)}</dd>
                         </div>
@@ -230,7 +304,8 @@ export default function StorefrontCheckout({
 
                     {has_issues && (
                         <p className="mt-4 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-300">
-                            Stok salah satu produk tidak mencukupi. Perbarui keranjang dulu.
+                            Stok salah satu produk tidak mencukupi. Perbarui
+                            keranjang dulu.
                         </p>
                     )}
                 </aside>

@@ -51,6 +51,11 @@ return [
         'subdomain_docroot' => env('CPANEL_SUBDOMAIN_DOCROOT'),
     ],
 
+    'custom_domain' => [
+        'cname_target' => env('CUSTOM_DOMAIN_CNAME_TARGET'),
+        'server_ip' => env('CUSTOM_DOMAIN_SERVER_IP'),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

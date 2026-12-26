@@ -6,7 +6,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { formatDateTime } from '@/lib/format';
 import { dashboard as adminDashboard } from '@/routes/admin';
-import { index as tenantsIndex, show as tenantShow } from '@/routes/admin/tenants';
+import {
+    index as tenantsIndex,
+    show as tenantShow,
+} from '@/routes/admin/tenants';
 import type { AdminTenant, Paginated } from '@/types';
 
 const statuses = [
@@ -63,7 +66,10 @@ export default function AdminTenantsIndex({
                     description="Daftar semua toko/tenant, status langganan, dan akses cepat ke detail tenant."
                 />
 
-                <form onSubmit={applyFilters} className="flex flex-wrap items-center gap-2">
+                <form
+                    onSubmit={applyFilters}
+                    className="flex flex-wrap items-center gap-2"
+                >
                     <div className="relative min-w-64 flex-1">
                         <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
                         <Input
@@ -76,7 +82,7 @@ export default function AdminTenantsIndex({
                     <select
                         value={status}
                         onChange={(event) => setStatus(event.target.value)}
-                        className="border-input h-9 rounded-md border bg-transparent px-3 text-sm shadow-xs"
+                        className="h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs"
                     >
                         {statuses.map((option) => (
                             <option key={option.value} value={option.value}>
@@ -96,12 +102,24 @@ export default function AdminTenantsIndex({
                         <table className="w-full text-sm">
                             <thead>
                                 <tr className="border-b border-sidebar-border/70 text-left text-muted-foreground dark:border-sidebar-border">
-                                    <th className="px-4 py-3 font-medium">Toko</th>
-                                    <th className="px-4 py-3 font-medium">Pemilik</th>
-                                    <th className="px-4 py-3 font-medium">Status</th>
-                                    <th className="px-4 py-3 font-medium">Berakhir</th>
-                                    <th className="px-4 py-3 font-medium">Dibuat</th>
-                                    <th className="px-4 py-3 font-medium">Aksi</th>
+                                    <th className="px-4 py-3 font-medium">
+                                        Toko
+                                    </th>
+                                    <th className="px-4 py-3 font-medium">
+                                        Pemilik
+                                    </th>
+                                    <th className="px-4 py-3 font-medium">
+                                        Status
+                                    </th>
+                                    <th className="px-4 py-3 font-medium">
+                                        Berakhir
+                                    </th>
+                                    <th className="px-4 py-3 font-medium">
+                                        Dibuat
+                                    </th>
+                                    <th className="px-4 py-3 font-medium">
+                                        Aksi
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -112,37 +130,63 @@ export default function AdminTenantsIndex({
                                     >
                                         <td className="px-4 py-3">
                                             <Link
-                                                href={tenantShow({ store: tenant.slug })}
+                                                href={tenantShow({
+                                                    store: tenant.slug,
+                                                })}
                                                 className="font-medium hover:underline"
                                             >
                                                 {tenant.name}
                                             </Link>
-                                            <p className="text-xs text-muted-foreground">{tenant.domain}</p>
+                                            <p className="text-xs text-muted-foreground">
+                                                {tenant.domain}
+                                            </p>
                                         </td>
                                         <td className="px-4 py-3">
                                             <p>{tenant.owner.name ?? '-'}</p>
-                                            <p className="text-xs text-muted-foreground">{tenant.owner.email ?? '-'}</p>
+                                            <p className="text-xs text-muted-foreground">
+                                                {tenant.owner.email ?? '-'}
+                                            </p>
                                         </td>
                                         <td className="px-4 py-3">
                                             <span
                                                 className={`rounded-full px-2 py-0.5 text-xs font-medium ${statusClass(tenant.subscription_status)}`}
                                             >
-                                                {tenant.subscription_status_label}
+                                                {
+                                                    tenant.subscription_status_label
+                                                }
                                             </span>
                                         </td>
                                         <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
-                                            {tenant.subscription_status === 'trial'
-                                                ? formatDateTime(tenant.trial_ends_at)
-                                                : tenant.subscription_status === 'grace'
-                                                  ? formatDateTime(tenant.grace_ends_at)
-                                                  : formatDateTime(tenant.subscription_ends_at)}
+                                            {tenant.subscription_status ===
+                                            'trial'
+                                                ? formatDateTime(
+                                                      tenant.trial_ends_at,
+                                                  )
+                                                : tenant.subscription_status ===
+                                                    'grace'
+                                                  ? formatDateTime(
+                                                        tenant.grace_ends_at,
+                                                    )
+                                                  : formatDateTime(
+                                                        tenant.subscription_ends_at,
+                                                    )}
                                         </td>
                                         <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
                                             {formatDateTime(tenant.created_at)}
                                         </td>
                                         <td className="px-4 py-3">
-                                            <Button asChild size="sm" variant="outline">
-                                                <Link href={tenantShow({ store: tenant.slug })}>Detail</Link>
+                                            <Button
+                                                asChild
+                                                size="sm"
+                                                variant="outline"
+                                            >
+                                                <Link
+                                                    href={tenantShow({
+                                                        store: tenant.slug,
+                                                    })}
+                                                >
+                                                    Detail
+                                                </Link>
                                             </Button>
                                         </td>
                                     </tr>
@@ -163,9 +207,13 @@ export default function AdminTenantsIndex({
                                 disabled={!link.url}
                             >
                                 {link.url ? (
-                                    <Link href={link.url}>{link.label.replace(/&[^;]+;/g, '')}</Link>
+                                    <Link href={link.url}>
+                                        {link.label.replace(/&[^;]+;/g, '')}
+                                    </Link>
                                 ) : (
-                                    <span>{link.label.replace(/&[^;]+;/g, '')}</span>
+                                    <span>
+                                        {link.label.replace(/&[^;]+;/g, '')}
+                                    </span>
                                 )}
                             </Button>
                         ))}

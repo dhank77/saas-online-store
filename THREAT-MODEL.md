@@ -1,4 +1,5 @@
 # Threat model: SaaS Toko Online (saas-toko-online)
+
 <!-- threat-model-format: 1 -->
 
 > **Status: DRAFT (dibuat agen pada Fase 0, 13 Des 2026). Belum dibaca/dikoreksi owner.**
@@ -50,63 +51,69 @@ SaaS toko online multi-tenant untuk UMKM Indonesia. Aplikasi central (domain uta
 ## Surfaces
 
 ### S1 Central web (auth, dashboard, kelola toko, billing)
+
 - paths: `routes/web.php`, `routes/settings.php`, `app/Http/Controllers/**`, `app/Policies/**`, `app/Http/Requests/**`
 - reached by: P1 (register/login publik), P3 (dashboard), P4 (admin)
 - input: kredensial, data toko/produk dari form, pilihan subdomain, nominal & referensi pembayaran
 - invariants:
-  - I1 Route central hanya menjawab di central domain (`config/tenancy.php` `identification.central_domains`, satu domain). Enforced: `routes/web.php` `Route::domain(...)` loop.
-  - I2 Setiap aksi atas toko memeriksa kepemilikan server-side. Enforced: `app/Policies/StorePolicy.php`, form request `authorize()`.
-  - I3 Hanya data hasil `validated()` yang masuk model; field kepemilikan/status tidak pernah dari input client. Enforced: `app/Http/Requests/Save*Request.php`.
+    - I1 Route central hanya menjawab di central domain (`config/tenancy.php` `identification.central_domains`, satu domain). Enforced: `routes/web.php` `Route::domain(...)` loop.
+    - I2 Setiap aksi atas toko memeriksa kepemilikan server-side. Enforced: `app/Policies/StorePolicy.php`, form request `authorize()`.
+    - I3 Hanya data hasil `validated()` yang masuk model; field kepemilikan/status tidak pernah dari input client. Enforced: `app/Http/Requests/Save*Request.php`.
 - sinks: query database central, pembuatan tenant & database baru, perubahan status langganan.
 
 ### S2 Identifikasi tenant & provisioning
+
 - paths: `app/Providers/TenancyServiceProvider.php`, `app/Models/Tenant.php`, `routes/tenant.php`, `bootstrap/app.php`
 - reached by: P1 (Host header semua subdomain), P3 (buat toko), P4 (console/tinker)
 - input: Host header request; slug subdomain pilihan pemilik; tidak ada tenant id dari body/parameter pada route teridentifikasi domain.
 - invariants:
-  - I1 Domain tak dikenal gagal tertutup sebagai 404, bukan 500 dan bukan central. Enforced: `bootstrap/app.php` render `TenantCouldNotBeIdentifiedException` → `abort(404)`; middleware `PreventAccessFromUnwantedDomains`.
-  - I2 Tenant dipilih hanya dari baris `domains` di database central berdasarkan Host — tidak pernah dari input aplikasi lain. Enforced: `InitializeTenancyByDomain`.
-  - I3 Pembuatan tenant membuat tepat satu database `tenant<uuid>` dan migrasi tenant; penghapusan tenant menghapus databasenya. Enforced: pipeline `CreateDatabase`/`MigrateDatabase`/`DeleteDatabase` di `TenancyServiceProvider::events()`.
-  - I4 Subdomain unik global dan tidak memakai reserved word. Enforced: validasi saat provisioning `(assumed — Fase 1)`.
+    - I1 Domain tak dikenal gagal tertutup sebagai 404, bukan 500 dan bukan central. Enforced: `bootstrap/app.php` render `TenantCouldNotBeIdentifiedException` → `abort(404)`; middleware `PreventAccessFromUnwantedDomains`.
+    - I2 Tenant dipilih hanya dari baris `domains` di database central berdasarkan Host — tidak pernah dari input aplikasi lain. Enforced: `InitializeTenancyByDomain`.
+    - I3 Pembuatan tenant membuat tepat satu database `tenant<uuid>` dan migrasi tenant; penghapusan tenant menghapus databasenya. Enforced: pipeline `CreateDatabase`/`MigrateDatabase`/`DeleteDatabase` di `TenancyServiceProvider::events()`.
+    - I4 Subdomain unik global dan tidak memakai reserved word. Enforced: validasi saat provisioning `(assumed — Fase 1)`.
 - sinks: DDL database (CREATE/DROP DATABASE), routing antar-database.
 
 ### S3 Storefront & checkout tenant
+
 - paths: `routes/tenant.php`, `app/Http/Controllers/** (tenant)`
 - reached by: P1, P2
 - input: keranjang/session, data checkout, file bukti transfer, parameter pencarian/filter.
 - invariants:
-  - I1 Semua query tenant berjalan di koneksi tenant hasil identifikasi domain; tidak ada fallback diam-diam ke central. `(assumed — Fase 4)`
-  - I2 Harga & total dihitung ulang server-side dari katalog tenant; stok berkurang atomik dan tidak negatif. `(assumed — Fase 4)`
-  - I3 Sesi ter-scope per tenant (`ScopeSessions`). Enforced: middleware stack `routes/tenant.php`.
+    - I1 Semua query tenant berjalan di koneksi tenant hasil identifikasi domain; tidak ada fallback diam-diam ke central. `(assumed — Fase 4)`
+    - I2 Harga & total dihitung ulang server-side dari katalog tenant; stok berkurang atomik dan tidak negatif. `(assumed — Fase 4)`
+    - I3 Sesi ter-scope per tenant (`ScopeSessions`). Enforced: middleware stack `routes/tenant.php`.
 - sinks: query database tenant, penurunan stok, pembuatan order, penyimpanan file upload.
 
 ### S4 Autentikasi (Fortify + Google)
+
 - paths: `config/fortify.php`, `app/Providers/FortifyServiceProvider.php`, `app/Actions/Fortify/**`, `routes/settings.php`
 - reached by: P1, P3, P4
 - input: kredensial, token reset/verifikasi, assertion Google (Fase 2).
 - invariants:
-  - I1 Login/reset dibatasi throttle; pesan error generik (tidak membocorkan keberadaan email). Enforced: limiter Fortify.
-  - I2 Password ter-hash framework, atribut sensitif tidak terserialisasi ke response/Inertia props. Enforced: cast `hashed` & `#[Hidden]` di `app/Models/User.php`.
-  - I3 Aksi sensitif (ganti email/password, hapus akun, nonaktifkan 2FA) butuh konfirmasi password.
+    - I1 Login/reset dibatasi throttle; pesan error generik (tidak membocorkan keberadaan email). Enforced: limiter Fortify.
+    - I2 Password ter-hash framework, atribut sensitif tidak terserialisasi ke response/Inertia props. Enforced: cast `hashed` & `#[Hidden]` di `app/Models/User.php`.
+    - I3 Aksi sensitif (ganti email/password, hapus akun, nonaktifkan 2FA) butuh konfirmasi password.
 - sinks: sesi login, token reset, penguncian/perubahan kredensial.
 
 ### S5 Billing & pembayaran langganan
+
 - paths: `app/Http/Controllers/** (billing)`, `routes/web.php`
 - reached by: P3 (bayar), P4 (konfirmasi manual MVP), P5 (webhook gateway Fase 5+)
 - input: bukti transfer manual (MVP), notifikasi/webhook gateway, pilihan paket.
 - invariants:
-  - I1 Langganan hanya aktif/bertambah dari pembayaran terverifikasi: konfirmasi admin atas bukti (MVP) atau signature webhook (gateway). Tidak pernah dari redirect browser. `(assumed — Fase 5)`
-  - I2 Referensi transaksi unik; replay webhook tidak menggandakan masa aktif. `(assumed — Fase 5)`
-  - I3 Tenant suspended tidak melayani storefront, datanya tidak berubah selama masa tenggang. `(assumed — Fase 5)`
+    - I1 Langganan hanya aktif/bertambah dari pembayaran terverifikasi: konfirmasi admin atas bukti (MVP) atau signature webhook (gateway). Tidak pernah dari redirect browser. `(assumed — Fase 5)`
+    - I2 Referensi transaksi unik; replay webhook tidak menggandakan masa aktif. `(assumed — Fase 5)`
+    - I3 Tenant suspended tidak melayani storefront, datanya tidak berubah selama masa tenggang. `(assumed — Fase 5)`
 - sinks: perubahan `subscription_*` tenant, perpanjangan masa aktif.
 
 ### S6 Upload & penyimpanan file
+
 - paths: `app/Http/Controllers/** (upload)`, `config/filesystems.php`, `storage/**`
 - reached by: P2 (bukti transfer), P3 (foto produk, logo)
 - input: file dari browser (nama, tipe konten, ukuran).
 - invariants:
-  - I1 Tipe divalidasi dari isi file (`mimes`/deteksi konten), ukuran dibatasi, nama file dibuat server-side. `(assumed — Fase 3/4)`
-  - I2 File tersimpan di area tenant sendiri dan tidak dapat dieksekusi web server.
+    - I1 Tipe divalidasi dari isi file (`mimes`/deteksi konten), ukuran dibatasi, nama file dibuat server-side. `(assumed — Fase 3/4)`
+    - I2 File tersimpan di area tenant sendiri dan tidak dapat dieksekusi web server.
 - sinks: filesystem, disk hosting bersama (kuota A5).
 
 ## Global invariants

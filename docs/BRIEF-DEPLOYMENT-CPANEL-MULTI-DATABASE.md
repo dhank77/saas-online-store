@@ -27,15 +27,15 @@ Catatan arsitektur yang mempengaruhi langkah:
 
 ## 2. Prasyarat (go/no-go)
 
-| Syarat | Kriteria |
-|---|---|
-| PHP | >= 8.4 (sesuai `docs/FASE-0-CHECKLIST.md`; composer membutuhkan `^8.3`) |
-| Ekstensi PHP | `pdo_mysql`, `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `bcmath`, `fileinfo`, `gd` (atau `imagick`) |
-| Composer | tersedia di server (atau via SSH) |
-| Node.js + npm | untuk build frontend (`npm run build`) |
-| MySQL/MariaDB | via cPanel; kuota database cukup (central + 1 per tenant) |
-| Wildcard subdomain + SSL | `*.domainutama` didukung (subdomain tenant) |
-| Proses background | Tidak persisten di shared hosting → scheduler & queue via cron |
+| Syarat                   | Kriteria                                                                                                     |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| PHP                      | >= 8.4 (sesuai `docs/FASE-0-CHECKLIST.md`; composer membutuhkan `^8.3`)                                      |
+| Ekstensi PHP             | `pdo_mysql`, `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `bcmath`, `fileinfo`, `gd` (atau `imagick`) |
+| Composer                 | tersedia di server (atau via SSH)                                                                            |
+| Node.js + npm            | untuk build frontend (`npm run build`)                                                                       |
+| MySQL/MariaDB            | via cPanel; kuota database cukup (central + 1 per tenant)                                                    |
+| Wildcard subdomain + SSL | `*.domainutama` didukung (subdomain tenant)                                                                  |
+| Proses background        | Tidak persisten di shared hosting → scheduler & queue via cron                                               |
 
 ## 3. Langkah deployment
 
@@ -54,12 +54,12 @@ Catatan arsitektur yang mempengaruhi langkah:
    untuk diisi ke `CPANEL_API_TOKEN` di `.env`.
 3. Saat `CPANEL_ENABLED=true`, setiap kali toko/tenant baru dibuat (baik saat registrasi
    maupun dari dashboard):
-   - Database tenant dibuat otomatis melalui UAPI `Mysql::create_database` dengan format
-     `<cpuser>_t_<32hex_uuid>` (tanpa tanda hubung, <= 64 karakter), lalu user `DB_USERNAME`
-     otomatis diberi `ALL PRIVILEGES` via `Mysql::set_privileges_on_database`.
-   - Subdomain `<slug>.<root_domain>` dibuat otomatis di cPanel melalui UAPI
-     `SubDomain::addsubdomain` mengarah ke folder `public` aplikasi Laravel (dan dihapus
-     otomatis via `SubDomain::delsubdomain` saat toko dihapus atau redirect 30 hari kedaluwarsa).
+    - Database tenant dibuat otomatis melalui UAPI `Mysql::create_database` dengan format
+      `<cpuser>_t_<32hex_uuid>` (tanpa tanda hubung, <= 64 karakter), lalu user `DB_USERNAME`
+      otomatis diberi `ALL PRIVILEGES` via `Mysql::set_privileges_on_database`.
+    - Subdomain `<slug>.<root_domain>` dibuat otomatis di cPanel melalui UAPI
+      `SubDomain::addsubdomain` mengarah ke folder `public` aplikasi Laravel (dan dihapus
+      otomatis via `SubDomain::delsubdomain` saat toko dihapus atau redirect 30 hari kedaluwarsa).
 4. Simpan DB name, DB username, DB password, cPanel username, dan cPanel API token untuk `.env`.
 
 ### 3.3 File & `.env`
@@ -88,7 +88,7 @@ CPANEL_API_TOKEN=<API token dari Security -> Manage API Tokens>
 CPANEL_VERIFY_SSL=false              # ubah ke true jika sertifikat SSL CPANEL_HOST valid
 CPANEL_MANAGE_SUBDOMAINS=true        # otomatis buat/hapus subdomain di cPanel
 CPANEL_ROOT_DOMAIN=domainutama       # opsional; default mengikuti host APP_URL
-CPANEL_SUBDOMAIN_DOCROOT=public_html # path folder public Laravel relatif dari /home/<cpuser>/ (mis. public_html atau saas-online-store/public)
+CPANEL_SUBDOMAIN_DOCROOT=            # kosongkan agar otomatis memakai folder public/ Laravel (atau isi mis. public_html/public sesuai Document Root domain utama)
 ```
 
 Verifikasi konfigurasi UAPI langsung dari terminal cPanel:

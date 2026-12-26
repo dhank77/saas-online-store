@@ -1,5 +1,11 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { AlertTriangle, ArrowLeft, CreditCard, ReceiptText, RefreshCw } from 'lucide-react';
+import {
+    AlertTriangle,
+    ArrowLeft,
+    CreditCard,
+    ReceiptText,
+    RefreshCw,
+} from 'lucide-react';
 import { useState } from 'react';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
@@ -9,7 +15,11 @@ import { Label } from '@/components/ui/label';
 import { formatDateTime, formatRupiah } from '@/lib/format';
 import { dashboard } from '@/routes';
 import { pay, payments as paymentsIndex } from '@/routes/billing';
-import type { BillingPlan, SubscriptionPayment, SubscriptionState } from '@/types';
+import type {
+    BillingPlan,
+    SubscriptionPayment,
+    SubscriptionState,
+} from '@/types';
 
 type BillingStore = {
     id: number;
@@ -120,9 +130,13 @@ export default function BillingShow({
                     <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-300">
                         <AlertTriangle className="mt-0.5 size-4 shrink-0" />
                         <span>
-                            Langganan sudah berakhir dan toko sedang dalam masa tenggang sampai{' '}
-                            <strong>{formatDateTime(subscription.grace_ends_at)}</strong>. Perpanjang sebelum masa
-                            tenggang habis agar etalase tidak dinonaktifkan.
+                            Langganan sudah berakhir dan toko sedang dalam masa
+                            tenggang sampai{' '}
+                            <strong>
+                                {formatDateTime(subscription.grace_ends_at)}
+                            </strong>
+                            . Perpanjang sebelum masa tenggang habis agar
+                            etalase tidak dinonaktifkan.
                         </span>
                     </div>
                 )}
@@ -131,8 +145,9 @@ export default function BillingShow({
                     <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-300">
                         <AlertTriangle className="mt-0.5 size-4 shrink-0" />
                         <span>
-                            Toko sedang nonaktif karena langganan berakhir. Data toko tetap tersimpan. Perpanjang
-                            langganan untuk mengaktifkan etalase kembali.
+                            Toko sedang nonaktif karena langganan berakhir. Data
+                            toko tetap tersimpan. Perpanjang langganan untuk
+                            mengaktifkan etalase kembali.
                         </span>
                     </div>
                 )}
@@ -170,33 +185,49 @@ export default function BillingShow({
                                 </p>
                                 <p className="mt-1 font-display text-2xl font-bold">
                                     {formatRupiah(billing.price)}{' '}
-                                    <span className="text-sm font-normal text-muted-foreground">/ bulan</span>
+                                    <span className="text-sm font-normal text-muted-foreground">
+                                        / bulan
+                                    </span>
                                 </p>
-                                <p className="text-sm text-muted-foreground">{billing.product_name}</p>
+                                <p className="text-sm text-muted-foreground">
+                                    {billing.product_name}
+                                </p>
                             </div>
                             <div className="grid w-full max-w-xs gap-2">
-                                <Label htmlFor="promo-code">Kode Promo (opsional)</Label>
+                                <Label htmlFor="promo-code">
+                                    Kode Promo (opsional)
+                                </Label>
                                 <Input
                                     id="promo-code"
                                     value={promoCode}
-                                    onChange={(event) => setPromoCode(event.target.value.toUpperCase())}
+                                    onChange={(event) =>
+                                        setPromoCode(
+                                            event.target.value.toUpperCase(),
+                                        )
+                                    }
                                     placeholder="mis. HEMAT50"
                                 />
                                 <InputError message={errors.promo_code} />
                             </div>
-                            <Button onClick={startPayment} disabled={!gatewayReady || processing}>
+                            <Button
+                                onClick={startPayment}
+                                disabled={!gatewayReady || processing}
+                            >
                                 {processing ? (
                                     <RefreshCw className="size-4 animate-spin" />
                                 ) : (
                                     <CreditCard className="size-4" />
                                 )}
-                                {processing ? 'Mengarahkan...' : 'Bayar & Perpanjang'}
+                                {processing
+                                    ? 'Mengarahkan...'
+                                    : 'Bayar & Perpanjang'}
                             </Button>
                         </div>
 
                         {!gatewayReady && (
                             <p className="mt-3 text-sm text-amber-700 dark:text-amber-400">
-                                Gateway pembayaran belum dikonfigurasi. Hubungi dukungan untuk mengaktifkan pembayaran
+                                Gateway pembayaran belum dikonfigurasi. Hubungi
+                                dukungan untuk mengaktifkan pembayaran
                                 langganan.
                             </p>
                         )}
@@ -205,13 +236,24 @@ export default function BillingShow({
                     <div className="rounded-xl border border-sidebar-border/70 p-6 text-sm dark:border-sidebar-border">
                         <h2 className="font-medium">Cara kerja langganan</h2>
                         <ul className="mt-3 space-y-2 text-muted-foreground">
-                            <li>&bull; Trial gratis {billing.trial_days} hari sejak toko dibuat.</li>
                             <li>
-                                &bull; Setelah membayar, langganan aktif selama 1 bulan dan otomatis diperpanjang dari
-                                tanggal jatuh tempo jika masih aktif.
+                                &bull; Trial gratis {billing.trial_days} hari
+                                sejak toko dibuat.
                             </li>
-                            <li>&bull; Jika lewat jatuh tempo, toko masih dapat diakses selama masa tenggang {billing.grace_days} hari.</li>
-                            <li>&bull; Setelah masa tenggang habis, etalase dinonaktifkan sementara sampai diperpanjang.</li>
+                            <li>
+                                &bull; Setelah membayar, langganan aktif selama
+                                1 bulan dan otomatis diperpanjang dari tanggal
+                                jatuh tempo jika masih aktif.
+                            </li>
+                            <li>
+                                &bull; Jika lewat jatuh tempo, toko masih dapat
+                                diakses selama masa tenggang{' '}
+                                {billing.grace_days} hari.
+                            </li>
+                            <li>
+                                &bull; Setelah masa tenggang habis, etalase
+                                dinonaktifkan sementara sampai diperpanjang.
+                            </li>
                         </ul>
                     </div>
                 </div>
@@ -219,10 +261,13 @@ export default function BillingShow({
                 <div className="rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
                     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sidebar-border/70 px-5 py-4 dark:border-sidebar-border">
                         <h2 className="flex items-center gap-2 font-medium">
-                            <ReceiptText className="size-4" /> Pembayaran Terakhir
+                            <ReceiptText className="size-4" /> Pembayaran
+                            Terakhir
                         </h2>
                         <Button asChild size="sm" variant="outline">
-                            <Link href={paymentsIndex({ store: store.slug })}>Lihat Semua Riwayat</Link>
+                            <Link href={paymentsIndex({ store: store.slug })}>
+                                Lihat Semua Riwayat
+                            </Link>
                         </Button>
                     </div>
 
@@ -235,11 +280,21 @@ export default function BillingShow({
                             <table className="w-full text-sm">
                                 <thead>
                                     <tr className="border-b border-sidebar-border/70 text-left text-muted-foreground dark:border-sidebar-border">
-                                        <th className="px-4 py-3 font-medium">Invoice</th>
-                                        <th className="px-4 py-3 font-medium">Nominal</th>
-                                        <th className="px-4 py-3 font-medium">Status</th>
-                                        <th className="px-4 py-3 font-medium">Dibuat</th>
-                                        <th className="px-4 py-3 font-medium">Aksi</th>
+                                        <th className="px-4 py-3 font-medium">
+                                            Invoice
+                                        </th>
+                                        <th className="px-4 py-3 font-medium">
+                                            Nominal
+                                        </th>
+                                        <th className="px-4 py-3 font-medium">
+                                            Status
+                                        </th>
+                                        <th className="px-4 py-3 font-medium">
+                                            Dibuat
+                                        </th>
+                                        <th className="px-4 py-3 font-medium">
+                                            Aksi
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -262,17 +317,31 @@ export default function BillingShow({
                                                 </span>
                                             </td>
                                             <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
-                                                {formatDateTime(payment.created_at)}
+                                                {formatDateTime(
+                                                    payment.created_at,
+                                                )}
                                             </td>
                                             <td className="px-4 py-3">
                                                 {payment.invoice_url ? (
-                                                    <Button asChild size="sm" variant="outline">
-                                                        <a href={payment.invoice_url} target="_blank" rel="noreferrer">
+                                                    <Button
+                                                        asChild
+                                                        size="sm"
+                                                        variant="outline"
+                                                    >
+                                                        <a
+                                                            href={
+                                                                payment.invoice_url
+                                                            }
+                                                            target="_blank"
+                                                            rel="noreferrer"
+                                                        >
                                                             Invoice
                                                         </a>
                                                     </Button>
                                                 ) : (
-                                                    <span className="text-xs text-muted-foreground">-</span>
+                                                    <span className="text-xs text-muted-foreground">
+                                                        -
+                                                    </span>
                                                 )}
                                             </td>
                                         </tr>

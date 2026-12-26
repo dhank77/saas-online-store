@@ -3,7 +3,9 @@
 namespace App\Http\Requests;
 
 use App\Models\Store;
+use App\Services\CustomDomainService;
 use App\Services\StoreProvisioner;
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -24,8 +26,9 @@ class SaveStoreRequest extends FormRequest
     {
         $customDomain = $this->input('custom_domain');
 
-        if (is_string($customDomain) && trim($customDomain) !== '') {
-            $this->merge(['custom_domain' => strtolower(trim($customDomain))]);
+        if (is_string($customDomain)) {
+            $normalized = CustomDomainService::normalizeInput($customDomain);
+            $this->merge(['custom_domain' => $normalized !== '' ? $normalized : null]);
         }
     }
 
@@ -50,6 +53,11 @@ class SaveStoreRequest extends FormRequest
                 'string',
                 'max:255',
                 'regex:/^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/',
+                function (string $attribute, mixed $value, Closure $fail): void {
+                    if (is_string($value) && $value !== '' && app(CustomDomainService::class)->isForbiddenCustomDomain($value)) {
+                        $fail('Domain ini dilindungi oleh platform dan tidak dapat dipakai sebagai domain kustom.');
+                    }
+                },
             ],
             'description' => ['nullable', 'string', 'max:2000'],
             'phone' => ['nullable', 'string', 'max:30'],

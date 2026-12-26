@@ -16,12 +16,20 @@ import { dashboard as adminDashboard } from '@/routes/admin';
 import { index as auditIndex } from '@/routes/admin/audit';
 import { index as operationsIndex } from '@/routes/admin/operations';
 import { index as promosIndex } from '@/routes/admin/promos';
-import { index as tenantsIndex, show as tenantShow } from '@/routes/admin/tenants';
+import {
+    index as tenantsIndex,
+    show as tenantShow,
+} from '@/routes/admin/tenants';
 import type { AdminAuditLog, AdminMetrics, AdminTenant } from '@/types';
 
 type RecentTenant = Pick<
     AdminTenant,
-    'id' | 'name' | 'slug' | 'domain' | 'subscription_status' | 'subscription_status_label'
+    | 'id'
+    | 'name'
+    | 'slug'
+    | 'domain'
+    | 'subscription_status'
+    | 'subscription_status_label'
 > & {
     owner_name: string | null;
     owner_email: string | null;
@@ -58,9 +66,17 @@ function StatCard({
         <div className="rounded-xl border border-sidebar-border/70 bg-card p-5 dark:border-sidebar-border">
             <div className="flex items-start justify-between gap-3">
                 <div>
-                    <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{label}</p>
-                    <p className="mt-2 font-display text-2xl font-bold">{value}</p>
-                    {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
+                    <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                        {label}
+                    </p>
+                    <p className="mt-2 font-display text-2xl font-bold">
+                        {value}
+                    </p>
+                    {hint && (
+                        <p className="mt-1 text-xs text-muted-foreground">
+                            {hint}
+                        </p>
+                    )}
                 </div>
                 <Icon className="size-5 text-muted-foreground" />
             </div>
@@ -138,7 +154,8 @@ export default function AdminDashboard({
                         href={promosIndex()}
                         className="flex items-center gap-3 rounded-xl border border-sidebar-border/70 px-4 py-3 text-sm font-medium transition hover:bg-accent dark:border-sidebar-border"
                     >
-                        <TicketPercent className="size-4" /> Kode Promo ({metrics.active_promo_codes} aktif)
+                        <TicketPercent className="size-4" /> Kode Promo (
+                        {metrics.active_promo_codes} aktif)
                     </Link>
                     <Link
                         href={auditIndex()}
@@ -163,31 +180,44 @@ export default function AdminDashboard({
                             </Button>
                         </div>
                         {recentTenants.length === 0 ? (
-                            <p className="px-5 py-8 text-center text-sm text-muted-foreground">Belum ada tenant.</p>
+                            <p className="px-5 py-8 text-center text-sm text-muted-foreground">
+                                Belum ada tenant.
+                            </p>
                         ) : (
                             <ul className="divide-y divide-sidebar-border/50 dark:divide-sidebar-border/50">
                                 {recentTenants.map((tenant) => (
-                                    <li key={tenant.id} className="flex items-center justify-between gap-3 px-5 py-3">
+                                    <li
+                                        key={tenant.id}
+                                        className="flex items-center justify-between gap-3 px-5 py-3"
+                                    >
                                         <div className="min-w-0">
                                             <Link
-                                                href={tenantShow({ store: tenant.slug })}
+                                                href={tenantShow({
+                                                    store: tenant.slug,
+                                                })}
                                                 className="font-medium hover:underline"
                                             >
                                                 {tenant.name}
                                             </Link>
                                             <p className="truncate text-xs text-muted-foreground">
                                                 {tenant.domain}
-                                                {tenant.owner_email ? ` • ${tenant.owner_email}` : ''}
+                                                {tenant.owner_email
+                                                    ? ` • ${tenant.owner_email}`
+                                                    : ''}
                                             </p>
                                         </div>
                                         <div className="flex flex-col items-end gap-1">
                                             <span
                                                 className={`rounded-full px-2 py-0.5 text-xs font-medium ${statusClass(tenant.subscription_status)}`}
                                             >
-                                                {tenant.subscription_status_label}
+                                                {
+                                                    tenant.subscription_status_label
+                                                }
                                             </span>
                                             <span className="text-xs text-muted-foreground">
-                                                {formatDateTime(tenant.created_at)}
+                                                {formatDateTime(
+                                                    tenant.created_at,
+                                                )}
                                             </span>
                                         </div>
                                     </li>
@@ -198,7 +228,9 @@ export default function AdminDashboard({
 
                     <div className="rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
                         <div className="flex items-center justify-between border-b border-sidebar-border/70 px-5 py-4 dark:border-sidebar-border">
-                            <h2 className="font-medium">Aktivitas Admin Terbaru</h2>
+                            <h2 className="font-medium">
+                                Aktivitas Admin Terbaru
+                            </h2>
                             <Button asChild size="sm" variant="outline">
                                 <Link href={auditIndex()}>Lihat Semua</Link>
                             </Button>
@@ -211,9 +243,12 @@ export default function AdminDashboard({
                             <ul className="divide-y divide-sidebar-border/50 dark:divide-sidebar-border/50">
                                 {recentAuditLogs.map((log) => (
                                     <li key={log.id} className="px-5 py-3">
-                                        <p className="text-sm font-medium">{log.description ?? log.action}</p>
+                                        <p className="text-sm font-medium">
+                                            {log.description ?? log.action}
+                                        </p>
                                         <p className="text-xs text-muted-foreground">
-                                            {log.actor_email ?? 'Sistem'} • {formatDateTime(log.created_at)}
+                                            {log.actor_email ?? 'Sistem'} •{' '}
+                                            {formatDateTime(log.created_at)}
                                         </p>
                                     </li>
                                 ))}

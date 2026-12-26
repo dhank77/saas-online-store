@@ -14,8 +14,14 @@ export default function CategoriesIndex({
     categories: Category[];
 }) {
     function remove(category: Category) {
-        if (confirm(`Hapus kategori "${category.name}"? Produk di dalamnya tidak ikut terhapus.`)) {
-            router.delete(destroy({ store: store.slug, category: category.slug }).url);
+        if (
+            confirm(
+                `Hapus kategori "${category.name}"? Produk di dalamnya tidak ikut terhapus.`,
+            )
+        ) {
+            router.delete(
+                destroy({ store: store.slug, category: category.slug }).url,
+            );
         }
     }
 
@@ -37,26 +43,43 @@ export default function CategoriesIndex({
 
                 {categories.length === 0 ? (
                     <p className="rounded-xl border border-dashed border-sidebar-border/70 px-6 py-12 text-center text-sm text-muted-foreground dark:border-sidebar-border">
-                        Belum ada kategori. Tambahkan kategori untuk mengorganisir produkmu.
+                        Belum ada kategori. Tambahkan kategori untuk
+                        mengorganisir produkmu.
                     </p>
                 ) : (
                     <ul className="divide-y rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
                         {categories.map((category) => (
-                            <li key={category.id} className="flex items-center justify-between gap-4 px-5 py-4">
+                            <li
+                                key={category.id}
+                                className="flex items-center justify-between gap-4 px-5 py-4"
+                            >
                                 <div>
-                                    <p className="font-medium">{category.name}</p>
+                                    <p className="font-medium">
+                                        {category.name}
+                                    </p>
                                     <p className="text-sm text-muted-foreground">
                                         {category.products_count ?? 0} produk
-                                        {category.description ? ` · ${category.description}` : ''}
+                                        {category.description
+                                            ? ` · ${category.description}`
+                                            : ''}
                                     </p>
                                 </div>
                                 <div className="flex gap-2">
                                     <Button asChild size="sm" variant="outline">
-                                        <Link href={edit({ store: store.slug, category: category.slug })}>
+                                        <Link
+                                            href={edit({
+                                                store: store.slug,
+                                                category: category.slug,
+                                            })}
+                                        >
                                             <Pencil className="size-3.5" /> Edit
                                         </Link>
                                     </Button>
-                                    <Button size="sm" variant="outline" onClick={() => remove(category)}>
+                                    <Button
+                                        size="sm"
+                                        variant="outline"
+                                        onClick={() => remove(category)}
+                                    >
                                         <Trash2 className="size-3.5" /> Hapus
                                     </Button>
                                 </div>

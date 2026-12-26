@@ -26,3 +26,15 @@ test('custom domain availability endpoint reports an available domain', function
             'message' => 'Domain tersedia: toko.kedai.jabardigital.id',
         ]);
 });
+
+test('custom domain availability endpoint rejects central platform domain', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->get('http://saas-toko-online.test/subdomain-availability?domain=saas-toko-online.test')
+        ->assertOk()
+        ->assertJson([
+            'available' => false,
+            'reason' => 'reserved',
+        ]);
+});

@@ -1,5 +1,22 @@
 export type StoreTemplateKey = 'default' | 'sepatu' | 'mizanstore';
 
+export type DomainSetupConfig = {
+    central_domain: string;
+    cname_target: string;
+    server_ip: string | null;
+};
+
+export type DnsCheckResult = {
+    domain: string | null;
+    verified: boolean;
+    status: 'verified' | 'pending' | 'misconfigured' | 'none';
+    detected_cname: string[];
+    detected_ips: string[];
+    expected_cname: string;
+    expected_ip: string | null;
+    message: string;
+};
+
 export type StoreTemplateOption = {
     key: StoreTemplateKey;
     name: string;

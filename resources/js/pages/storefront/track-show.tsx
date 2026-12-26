@@ -1,5 +1,11 @@
 import { Form, Link } from '@inertiajs/react';
-import { ArrowLeft, CheckCircle2, Clock, CreditCard, Upload } from 'lucide-react';
+import {
+    ArrowLeft,
+    CheckCircle2,
+    Clock,
+    CreditCard,
+    Upload,
+} from 'lucide-react';
 import OrderTrackingController from '@/actions/App/Http/Controllers/OrderTrackingController';
 import InputError from '@/components/input-error';
 import StorefrontLayout from '@/components/storefront-layout';
@@ -44,7 +50,11 @@ export default function StorefrontTrackShow({
     };
 }) {
     return (
-        <StorefrontLayout store={store} cartCount={cartCount} title={`Pesanan ${order.code}`}>
+        <StorefrontLayout
+            store={store}
+            cartCount={cartCount}
+            title={`Pesanan ${order.code}`}
+        >
             <Button asChild variant="ghost" size="sm">
                 <Link href={trackIndex()}>
                     <ArrowLeft className="size-4" /> Lacak pesanan lain
@@ -54,10 +64,16 @@ export default function StorefrontTrackShow({
             <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
                 <div>
                     <p className="text-sm text-neutral-500">Kode order</p>
-                    <h1 className="font-mono text-2xl font-semibold tracking-tight">{order.code}</h1>
-                    <p className="mt-1 text-sm text-neutral-500">Dibuat {formatDateTime(order.created_at)}</p>
+                    <h1 className="font-mono text-2xl font-semibold tracking-tight">
+                        {order.code}
+                    </h1>
+                    <p className="mt-1 text-sm text-neutral-500">
+                        Dibuat {formatDateTime(order.created_at)}
+                    </p>
                 </div>
-                <span className={`rounded-full px-3 py-1 text-sm font-medium ${statusClass(order.status)}`}>
+                <span
+                    className={`rounded-full px-3 py-1 text-sm font-medium ${statusClass(order.status)}`}
+                >
                     {order.status_label}
                 </span>
             </div>
@@ -68,14 +84,18 @@ export default function StorefrontTrackShow({
                         <h2 className="font-semibold">Produk pesanan</h2>
                         <ul className="mt-4 divide-y divide-black/10 dark:divide-white/10">
                             {order.items.map((item, index) => (
-                                <li key={index} className="flex justify-between gap-3 py-3 text-sm">
+                                <li
+                                    key={index}
+                                    className="flex justify-between gap-3 py-3 text-sm"
+                                >
                                     <span>
                                         {item.product_name}
                                         <span className="block text-xs text-neutral-500">
-                                            {item.quantity} × {formatRupiah(item.product_price)}
+                                            {item.quantity} ×{' '}
+                                            {formatRupiah(item.product_price)}
                                         </span>
                                     </span>
-                                    <span className="whitespace-nowrap font-medium">
+                                    <span className="font-medium whitespace-nowrap">
                                         {formatRupiah(item.line_total)}
                                     </span>
                                 </li>
@@ -88,7 +108,11 @@ export default function StorefrontTrackShow({
                             </div>
                             <div className="flex justify-between gap-3">
                                 <dt className="text-neutral-500">
-                                    Ongkir ({order.shipping_method === 'per_kg' ? 'per kg' : 'flat'})
+                                    Ongkir (
+                                    {order.shipping_method === 'per_kg'
+                                        ? 'per kg'
+                                        : 'flat'}
+                                    )
                                 </dt>
                                 <dd>{formatRupiah(order.shipping_cost)}</dd>
                             </div>
@@ -104,23 +128,43 @@ export default function StorefrontTrackShow({
                             <CreditCard className="size-4" /> Pembayaran
                         </h2>
                         <p className="mt-2 text-sm text-neutral-500">
-                            Metode: <span className="font-medium text-current">{order.payment_method_label}</span>
+                            Metode:{' '}
+                            <span className="font-medium text-current">
+                                {order.payment_method_label}
+                            </span>
                         </p>
 
                         {order.payment_method === 'manual_transfer' ? (
                             <>
                                 <div className="mt-4 rounded-lg bg-neutral-50 p-4 text-sm dark:bg-neutral-800/60">
-                                    <p className="font-medium">Transfer ke rekening toko</p>
-                                    {payment.bank_name || payment.bank_account_number ? (
+                                    <p className="font-medium">
+                                        Transfer ke rekening toko
+                                    </p>
+                                    {payment.bank_name ||
+                                    payment.bank_account_number ? (
                                         <div className="mt-1 space-y-0.5">
-                                            {payment.bank_name && <p>{payment.bank_name}</p>}
-                                            {payment.bank_account_number && (
-                                                <p className="font-mono">{payment.bank_account_number}</p>
+                                            {payment.bank_name && (
+                                                <p>{payment.bank_name}</p>
                                             )}
-                                            {payment.bank_account_name && <p>a.n. {payment.bank_account_name}</p>}
+                                            {payment.bank_account_number && (
+                                                <p className="font-mono">
+                                                    {
+                                                        payment.bank_account_number
+                                                    }
+                                                </p>
+                                            )}
+                                            {payment.bank_account_name && (
+                                                <p>
+                                                    a.n.{' '}
+                                                    {payment.bank_account_name}
+                                                </p>
+                                            )}
                                         </div>
                                     ) : (
-                                        <p className="text-neutral-500">Hubungi penjual untuk informasi rekening.</p>
+                                        <p className="text-neutral-500">
+                                            Hubungi penjual untuk informasi
+                                            rekening.
+                                        </p>
                                     )}
                                     {payment.payment_instructions && (
                                         <p className="mt-2 whitespace-pre-line text-neutral-600 dark:text-neutral-300">
@@ -132,9 +176,15 @@ export default function StorefrontTrackShow({
                                 {order.has_proof && order.proof_url && (
                                     <div className="mt-4">
                                         <p className="flex items-center gap-2 text-sm font-medium text-green-700 dark:text-green-400">
-                                            <CheckCircle2 className="size-4" /> Bukti transfer sudah diunggah
+                                            <CheckCircle2 className="size-4" />{' '}
+                                            Bukti transfer sudah diunggah
                                         </p>
-                                        <a href={order.proof_url} target="_blank" rel="noreferrer" className="mt-2 block">
+                                        <a
+                                            href={order.proof_url}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            className="mt-2 block"
+                                        >
                                             <img
                                                 src={order.proof_url}
                                                 alt={`Bukti transfer ${order.code}`}
@@ -146,15 +196,22 @@ export default function StorefrontTrackShow({
 
                                 {order.can_upload_proof && (
                                     <Form
-                                        {...OrderTrackingController.uploadProof.form({ order: order.code })}
+                                        {...OrderTrackingController.uploadProof.form(
+                                            { order: order.code },
+                                        )}
                                         encType="multipart/form-data"
                                         className="mt-5 space-y-3"
                                     >
                                         {({ processing, errors }) => (
                                             <>
-                                                <label htmlFor="proof" className="flex items-center gap-2 text-sm font-medium">
+                                                <label
+                                                    htmlFor="proof"
+                                                    className="flex items-center gap-2 text-sm font-medium"
+                                                >
                                                     <Upload className="size-4" />
-                                                    {order.has_proof ? 'Ganti bukti transfer' : 'Unggah bukti transfer'}
+                                                    {order.has_proof
+                                                        ? 'Ganti bukti transfer'
+                                                        : 'Unggah bukti transfer'}
                                                 </label>
                                                 <Input
                                                     id="proof"
@@ -164,39 +221,57 @@ export default function StorefrontTrackShow({
                                                     required
                                                 />
                                                 <p className="text-xs text-neutral-500">
-                                                    JPG, PNG, atau WEBP, maksimal 5MB. Gambar dikompres otomatis.
+                                                    JPG, PNG, atau WEBP,
+                                                    maksimal 5MB. Gambar
+                                                    dikompres otomatis.
                                                 </p>
-                                                <InputError message={errors.proof} />
-                                                <Button type="submit" disabled={processing}>
-                                                    {processing ? 'Mengunggah...' : 'Kirim Bukti Transfer'}
+                                                <InputError
+                                                    message={errors.proof}
+                                                />
+                                                <Button
+                                                    type="submit"
+                                                    disabled={processing}
+                                                >
+                                                    {processing
+                                                        ? 'Mengunggah...'
+                                                        : 'Kirim Bukti Transfer'}
                                                 </Button>
                                             </>
                                         )}
                                     </Form>
                                 )}
 
-                                {!order.can_upload_proof && !order.has_proof && (
-                                    <p className="mt-4 flex items-center gap-2 text-sm text-neutral-500">
-                                        <Clock className="size-4" /> Bukti transfer tidak dapat diunggah untuk status pesanan ini.
-                                    </p>
-                                )}
+                                {!order.can_upload_proof &&
+                                    !order.has_proof && (
+                                        <p className="mt-4 flex items-center gap-2 text-sm text-neutral-500">
+                                            <Clock className="size-4" /> Bukti
+                                            transfer tidak dapat diunggah untuk
+                                            status pesanan ini.
+                                        </p>
+                                    )}
                             </>
                         ) : (
                             <>
                                 {payment.gateway_url ? (
                                     <div className="mt-4">
                                         <p className="text-sm text-neutral-600 dark:text-neutral-300">
-                                            Selesaikan pembayaran melalui payment link toko berikut.
+                                            Selesaikan pembayaran melalui
+                                            payment link toko berikut.
                                         </p>
                                         <Button asChild className="mt-3">
-                                            <a href={payment.gateway_url} target="_blank" rel="noreferrer">
+                                            <a
+                                                href={payment.gateway_url}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                            >
                                                 Buka Payment Link
                                             </a>
                                         </Button>
                                     </div>
                                 ) : (
                                     <p className="mt-4 text-sm text-neutral-500">
-                                        Payment link belum tersedia. Hubungi penjual.
+                                        Payment link belum tersedia. Hubungi
+                                        penjual.
                                     </p>
                                 )}
                             </>
@@ -218,12 +293,18 @@ export default function StorefrontTrackShow({
                             </div>
                             <div>
                                 <dt className="text-neutral-500">Alamat</dt>
-                                <dd className="whitespace-pre-line">{order.buyer_address}</dd>
+                                <dd className="whitespace-pre-line">
+                                    {order.buyer_address}
+                                </dd>
                             </div>
                             {order.notes && (
                                 <div>
-                                    <dt className="text-neutral-500">Catatan</dt>
-                                    <dd className="whitespace-pre-line">{order.notes}</dd>
+                                    <dt className="text-neutral-500">
+                                        Catatan
+                                    </dt>
+                                    <dd className="whitespace-pre-line">
+                                        {order.notes}
+                                    </dd>
                                 </div>
                             )}
                         </dl>

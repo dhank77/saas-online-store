@@ -27,7 +27,12 @@ export default function ForgotPassword({ status }: { status?: string }) {
                 <Form {...email.form()}>
                     {({ processing, errors }) => (
                         <>
-                            <input type="hidden" name="recaptcha_token" value={recaptchaToken} readOnly />
+                            <input
+                                type="hidden"
+                                name="recaptcha_token"
+                                value={recaptchaToken}
+                                readOnly
+                            />
                             <div className="grid gap-2">
                                 <Label htmlFor="email">Email address</Label>
                                 <Input

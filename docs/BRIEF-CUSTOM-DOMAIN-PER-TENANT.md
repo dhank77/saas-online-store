@@ -14,7 +14,7 @@ Saat ini, 1 toko = 1 tenant = 1 domain berbentuk subdomain:
 - Identifikasi tenancy dilakukan **per domain** (middleware `InitializeTenancyByDomain`
   di `routes/tenant.php`), sehingga domain hostname adalah kunci tenant.
 - Domain tenant disimpan di tabel `domains` (stancl `Domain`): kolom `domain` (unik)
-  + `tenant_id`.
+    - `tenant_id`.
 
 Target: toko (tenant) boleh **"memakai" domain kustom miliknya** (domain client,
 mis. `toko.kedai.jabardigital.id`) sebagai domain utama tenant, menggantikan arah
@@ -23,14 +23,14 @@ subdomain. Short-term subdomain lama tetap redirect selama 30 hari
 
 ## 2. Fakta kode yang memengaruhi desain
 
-| Aspek | Temuan |
-|---|---|
-| Domain tenant saat ini | `StoreProvisioner::provision()` memanggil `$tenant->createDomain($store->domain)`, dan `Store::domain` dihitung dari `slug . '.' . centralDomain` (`app/Models/Store.php`) |
-| Validasi subdomain saat ini | `SubdomainAvailabilityController`: regex `^[a-z0-9]+(?:-[a-z0-9]+)*$`, panjang 3–30, membuang reserved words dari `StoreProvisioner::RESERVED_SLUGS` |
-| Ganti subdomain | `StoreProvisioner::changeDomain()` menambah domain baru (`{slug}.centralDomain`) dan menghapus row domain usang (>30 hari) |
-| Central domain | `config('tenancy.identification.central_domains')` (dari `APP_URL`); central routes di `routes/web.php` diikat dengan `Route::domain(...)` per domain ini |
-| Middleware tenant routes | `routes/tenant.php`: `web`, `InitializeTenancyByDomain`, `PreventAccessFromUnwantedDomains`, `ScopeSessions`, `EnsureTenantSubscriptionIsActive` |
-| Tabel domain | `domains.domain` UNIQUE, `domains.tenant_id` → `tenants.id` |
+| Aspek                       | Temuan                                                                                                                                                                     |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Domain tenant saat ini      | `StoreProvisioner::provision()` memanggil `$tenant->createDomain($store->domain)`, dan `Store::domain` dihitung dari `slug . '.' . centralDomain` (`app/Models/Store.php`) |
+| Validasi subdomain saat ini | `SubdomainAvailabilityController`: regex `^[a-z0-9]+(?:-[a-z0-9]+)*$`, panjang 3–30, membuang reserved words dari `StoreProvisioner::RESERVED_SLUGS`                       |
+| Ganti subdomain             | `StoreProvisioner::changeDomain()` menambah domain baru (`{slug}.centralDomain`) dan menghapus row domain usang (>30 hari)                                                 |
+| Central domain              | `config('tenancy.identification.central_domains')` (dari `APP_URL`); central routes di `routes/web.php` diikat dengan `Route::domain(...)` per domain ini                  |
+| Middleware tenant routes    | `routes/tenant.php`: `web`, `InitializeTenancyByDomain`, `PreventAccessFromUnwantedDomains`, `ScopeSessions`, `EnsureTenantSubscriptionIsActive`                           |
+| Tabel domain                | `domains.domain` UNIQUE, `domains.tenant_id` → `tenants.id`                                                                                                                |
 
 Implikasi penting: untuk domain kustom bekerja, **wajib ada row di tabel `domains`
 dengan hostname domain kustom itu** — tanpa row, tenancy tidak diidentifikasi dan
@@ -55,12 +55,12 @@ Rekomendasi aturan validasi domain kustom:
 
 ## 4. Keputusan yang perlu dipilih
 
-| # | Keputusan | Rekomendasi |
-|---|---|---|
-| D1 | Apakah custom domain menggantikan subdomain (default subdomain tetap dibuat)? | Custom domain menjadi **domain utama** tenant; subdomain default tetap dibuat sebagai redirect selama 30 hari |
-| D2 | Sumber keputusan "domain aktif" untuk `Store->domain` | Gunakan row `domains` tenant yang "aktif" (belum expired / bukan redirect). `Store::domain` harus diubah agar tidak selalu `slug.centralDomain` |
-| D3 | Apakah ada endpoint pengecekan ketersediaan domain kustom? | Ya — endpoint serupa `/subdomain-availability` (mis. query `domain=...`) dengan throttle; cek unik di tabel `domains` |
-| D4 | Dari mana domain kustom diinput? | Form buat/edit toko (mis. field opsional `custom_domain`) |
+| #   | Keputusan                                                                     | Rekomendasi                                                                                                                                     |
+| --- | ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| D1  | Apakah custom domain menggantikan subdomain (default subdomain tetap dibuat)? | Custom domain menjadi **domain utama** tenant; subdomain default tetap dibuat sebagai redirect selama 30 hari                                   |
+| D2  | Sumber keputusan "domain aktif" untuk `Store->domain`                         | Gunakan row `domains` tenant yang "aktif" (belum expired / bukan redirect). `Store::domain` harus diubah agar tidak selalu `slug.centralDomain` |
+| D3  | Apakah ada endpoint pengecekan ketersediaan domain kustom?                    | Ya — endpoint serupa `/subdomain-availability` (mis. query `domain=...`) dengan throttle; cek unik di tabel `domains`                           |
+| D4  | Dari mana domain kustom diinput?                                              | Form buat/edit toko (mis. field opsional `custom_domain`)                                                                                       |
 
 ## 5. Alur implementasi (terkait kode)
 
@@ -81,11 +81,11 @@ Rekomendasi aturan validasi domain kustom:
 ## 6. DNS, SSL, dan infrastruktur
 
 - Pemilik toko (atau Anda) membuat DNS untuk domain kustom:
-  - Jika domain kustom berada **di bawah domain utama** (mis. `toko.kedai.domainutama.com`),
-    wildcard `*.domainutama` sudah menangani subdomain; domain root/apex masih butuh
-    record sendiri.
-  - Jika domain kustom berada di domain lain, buat A record (atau CNAME/ALIAS)
-    mengarah ke IP server.
+    - Jika domain kustom berada **di bawah domain utama** (mis. `toko.kedai.domainutama.com`),
+      wildcard `*.domainutama` sudah menangani subdomain; domain root/apex masih butuh
+      record sendiri.
+    - Jika domain kustom berada di domain lain, buat A record (atau CNAME/ALIAS)
+      mengarah ke IP server.
 - SSL untuk domain kustom harus valid (mis. AutoSSL di cPanel, atau sertifikat dari
   penyedia). Catatan: sertifikat wildcard untuk `*.domainutama` tidak otomatis
   menutupi domain di domain lain.
@@ -112,11 +112,11 @@ Rekomendasi aturan validasi domain kustom:
 
 ## 9. Risiko utama
 
-| Risiko | Dampak | Mitigasi |
-|---|---|---|
-| Domain kustom tidak resolvable | Tenant tidak diidentifikasi → 404 | Verifikasi DNS + row `domains` sebelum serahkan |
-| Row `domains` salah/hostname beda dengan DNS | Storefront 404 meski DNS benar | Sinkronisasi: ubah domain → update row `domains` |
-| Custom domain tumpang tindih domain tenant lain | Ambiguitas identifikasi | Cek unik di tabel `domains` (unik constraint) |
+| Risiko                                          | Dampak                            | Mitigasi                                         |
+| ----------------------------------------------- | --------------------------------- | ------------------------------------------------ |
+| Domain kustom tidak resolvable                  | Tenant tidak diidentifikasi → 404 | Verifikasi DNS + row `domains` sebelum serahkan  |
+| Row `domains` salah/hostname beda dengan DNS    | Storefront 404 meski DNS benar    | Sinkronisasi: ubah domain → update row `domains` |
+| Custom domain tumpang tindih domain tenant lain | Ambiguitas identifikasi           | Cek unik di tabel `domains` (unik constraint)    |
 
 ## 10. Catatan implementasi (29 Desember 2026)
 
