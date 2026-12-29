@@ -8,16 +8,11 @@ import {
     normalizeDomainInput,
 } from '@/components/custom-domain-instructions';
 import InputError from '@/components/input-error';
+import { selectClass, textareaClass } from '@/lib/field-class';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { Category, DomainSetupConfig, Product, Store } from '@/types';
-
-const textareaClass =
-    'border-input placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive flex w-full min-w-0 rounded-md border bg-transparent px-3 py-2 text-base shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-[3px] disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm';
-
-const selectClass =
-    'border-input focus-visible:border-ring focus-visible:ring-ring/50 flex h-9 w-full min-w-0 rounded-md border bg-transparent px-3 py-1 text-base shadow-xs outline-none focus-visible:ring-[3px] disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm';
 
 function Field({
     label,
@@ -55,7 +50,7 @@ function ActiveCheckbox({
                 name="is_active"
                 value="1"
                 defaultChecked={defaultChecked}
-                className="size-4 rounded border-input"
+                className="size-5 accent-primary"
             />
             <Label htmlFor={id}>Aktif (tampil di etalase publik)</Label>
         </div>
@@ -158,7 +153,7 @@ export function StoreForm({ store }: { store?: Store }) {
             {...(store
                 ? StoreController.update.form(store)
                 : StoreController.store.form())}
-            className="max-w-xl space-y-6"
+            className="max-w-2xl space-y-6"
         >
             {({ processing, errors }) => (
                 <>
@@ -187,7 +182,7 @@ export function StoreForm({ store }: { store?: Store }) {
                     </Field>
                     {slugStatus && (
                         <p
-                            className={`-mt-4 text-sm ${slugStatus.available ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}
+                            className={`-mt-4 text-sm ${slugStatus.available ? 'text-success' : 'text-danger'}`}
                         >
                             {slugStatus.message}
                         </p>
@@ -199,7 +194,7 @@ export function StoreForm({ store }: { store?: Store }) {
                         30 hari.
                     </p>
                     {isChangingExistingSlug && store?.slug && (
-                        <p className="-mt-3 rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-2 text-xs text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200">
+                        <p className="-mt-3 rounded-lg bg-warning-soft px-3 py-2 text-sm text-warning">
                             Subdomain akan diubah dari{' '}
                             <code className="font-mono">
                                 {store.slug}.
@@ -230,7 +225,7 @@ export function StoreForm({ store }: { store?: Store }) {
                     </Field>
                     {domainStatus && (
                         <p
-                            className={`-mt-4 text-sm ${domainStatus.available ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}
+                            className={`-mt-4 text-sm ${domainStatus.available ? 'text-success' : 'text-danger'}`}
                         >
                             {domainStatus.message}
                         </p>
@@ -264,7 +259,7 @@ export function StoreForm({ store }: { store?: Store }) {
                     </div>
 
                     {isRemovingExistingCustomDomain && store?.custom_domain && (
-                        <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 text-xs text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200">
+                        <div className="rounded-lg bg-warning-soft p-4 text-sm text-warning">
                             <p className="font-medium">
                                 Melepas domain kustom ({store.custom_domain})
                             </p>
@@ -341,9 +336,9 @@ export function StoreForm({ store }: { store?: Store }) {
                         />
                     </Field>
 
-                    <div className="space-y-4 rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border">
+                    <div className="space-y-5 rounded-lg border bg-card p-4 md:p-5">
                         <div>
-                            <h2 className="font-medium">Pengiriman</h2>
+                            <h2 className="text-base font-bold">Pengiriman</h2>
                             <p className="text-sm text-muted-foreground">
                                 Ongkir dihitung otomatis saat checkout dari
                                 berat produk.
@@ -404,9 +399,9 @@ export function StoreForm({ store }: { store?: Store }) {
                         </div>
                     </div>
 
-                    <div className="space-y-4 rounded-xl border border-sidebar-border/70 p-4 dark:border-sidebar-border">
+                    <div className="space-y-5 rounded-lg border bg-card p-4 md:p-5">
                         <div>
-                            <h2 className="font-medium">Pembayaran</h2>
+                            <h2 className="text-base font-bold">Pembayaran</h2>
                             <p className="text-sm text-muted-foreground">
                                 Rekening manual ditampilkan ke pembeli setelah
                                 checkout atau saat memilih transfer manual.
@@ -513,7 +508,7 @@ export function StoreForm({ store }: { store?: Store }) {
                     />
                     <InputError message={errors.is_active} />
 
-                    <Button disabled={processing}>
+                    <Button disabled={processing} size="lg">
                         {store ? 'Simpan Perubahan' : 'Buat Toko'}
                     </Button>
                 </>
@@ -537,7 +532,7 @@ export function CategoryForm({
                       category: category.slug,
                   })
                 : CategoryController.store.form(store))}
-            className="max-w-xl space-y-6"
+            className="max-w-2xl space-y-6"
         >
             {({ processing, errors }) => (
                 <>
@@ -569,7 +564,7 @@ export function CategoryForm({
                         />
                     </Field>
 
-                    <Button disabled={processing}>
+                    <Button disabled={processing} size="lg">
                         {category ? 'Simpan Perubahan' : 'Buat Kategori'}
                     </Button>
                 </>
@@ -613,7 +608,7 @@ export function ProductForm({
         <Form
             {...formProps}
             encType="multipart/form-data"
-            className="max-w-xl space-y-6"
+            className="max-w-2xl space-y-6"
         >
             {({ processing, errors }) => (
                 <>
@@ -759,7 +754,7 @@ export function ProductForm({
                     />
                     <InputError message={errors.is_active} />
 
-                    <Button disabled={processing}>
+                    <Button disabled={processing} size="lg">
                         {product ? 'Simpan Perubahan' : 'Tambah Produk'}
                     </Button>
                 </>

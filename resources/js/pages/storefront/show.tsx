@@ -271,7 +271,7 @@ function DefaultStorefrontTemplate({
                                     <Sparkles className="size-3.5 text-[#FFC713]" />
                                     {slide.badge} · {store.name.toUpperCase()}
                                 </span>
-                                <h1 className="max-w-lg font-display text-2xl leading-tight font-extrabold tracking-tight sm:text-4xl">
+                                <h1 className="max-w-lg font-sans text-2xl leading-tight font-extrabold tracking-tight sm:text-4xl">
                                     {slide.title}
                                 </h1>
                                 <p className="max-w-md text-xs leading-relaxed text-white/90 sm:text-sm">
@@ -349,7 +349,7 @@ function DefaultStorefrontTemplate({
                                         Best Seller
                                     </span>
                                     <div className="mt-3">
-                                        <p className="font-display text-sm leading-tight font-extrabold">
+                                        <p className="font-sans text-sm leading-tight font-extrabold">
                                             Produk Terlaris
                                         </p>
                                         <p className="mt-1 inline-block rounded-full bg-[#111827] px-2 py-0.5 text-[10px] font-bold text-white">
@@ -367,7 +367,7 @@ function DefaultStorefrontTemplate({
                                         Diskon
                                     </span>
                                     <div className="mt-3">
-                                        <p className="font-display text-sm leading-tight font-extrabold">
+                                        <p className="font-sans text-sm leading-tight font-extrabold">
                                             Hemat s/d 30%
                                         </p>
                                         <p className="mt-1 inline-block rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-[#EA580C]">
@@ -385,7 +385,7 @@ function DefaultStorefrontTemplate({
                                     <span className="inline-block rounded bg-[#FFC713] px-2 py-0.5 text-[10px] font-extrabold text-[#111827]">
                                         PAKET BUNDLING
                                     </span>
-                                    <p className="mt-1.5 font-display text-base leading-tight font-extrabold">
+                                    <p className="mt-1.5 font-sans text-base leading-tight font-extrabold">
                                         Belanja Lebih Hemat Sekaligus
                                     </p>
                                     <p className="mt-0.5 text-[11px] text-white/85">
@@ -421,7 +421,7 @@ function DefaultStorefrontTemplate({
                 {/* 3. Quick Menu Circular Icon Row (#SudahPastiMurahnya style) */}
                 {!hasActiveFilter && (
                     <section>
-                        <h2 className="mb-3 font-display text-base font-extrabold tracking-tight text-[#111827] dark:text-white">
+                        <h2 className="mb-3 font-sans text-base font-extrabold tracking-tight text-[#111827] dark:text-white">
                             Jelajah Cepat {store.name}
                         </h2>
                         <div className="grid grid-cols-4 gap-3 sm:grid-cols-8">
@@ -515,7 +515,7 @@ function DefaultStorefrontTemplate({
                         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
                             <div className="flex items-center gap-2">
                                 <Zap className="size-5 fill-[#FF8633] text-[#FF8633]" />
-                                <h2 className="font-display text-lg font-extrabold tracking-tight text-[#FF8633]">
+                                <h2 className="font-sans text-lg font-extrabold tracking-tight text-[#FF8633]">
                                     Flash Sale
                                 </h2>
                                 <span className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">
@@ -633,14 +633,14 @@ function DefaultStorefrontTemplate({
                 {!hasActiveFilter && (
                     <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-[#0F2C67] via-[#1B4FD8] to-[#0077FF] px-6 py-5 text-white">
                         <div className="flex flex-wrap items-center gap-4">
-                            <span className="rounded-lg bg-white px-3.5 py-1.5 font-display text-sm font-black tracking-tight text-[#0F2C67]">
+                            <span className="rounded-lg bg-white px-3.5 py-1.5 font-sans text-sm font-black tracking-tight text-[#0F2C67]">
                                 OFFICIAL STORE
                             </span>
                             <div>
                                 <p className="text-xs font-medium text-white/85">
                                     Koleksi Pilihan {store.name}
                                 </p>
-                                <p className="font-display text-xl font-extrabold tracking-tight sm:text-2xl">
+                                <p className="font-sans text-xl font-extrabold tracking-tight sm:text-2xl">
                                     Belanja Langsung, Stok Selalu Terbaru
                                 </p>
                             </div>
@@ -657,7 +657,7 @@ function DefaultStorefrontTemplate({
                 {/* 6. Kategori Populer (Horizontal Square Tiles matching Page 1 of PDF) */}
                 {!hasActiveFilter && (
                     <section id="kategori-populer" className="scroll-mt-24">
-                        <h2 className="mb-3 font-display text-base font-extrabold tracking-tight text-[#111827] dark:text-white">
+                        <h2 className="mb-3 font-sans text-base font-extrabold tracking-tight text-[#111827] dark:text-white">
                             Kategori Populer
                         </h2>
                         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
@@ -713,7 +713,7 @@ function DefaultStorefrontTemplate({
                     <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
                         <div className="flex items-center gap-2">
                             <Sparkles className="size-4 text-[#0077FF]" />
-                            <h2 className="font-display text-lg font-extrabold tracking-tight text-[#111827] dark:text-white">
+                            <h2 className="font-sans text-lg font-extrabold tracking-tight text-[#111827] dark:text-white">
                                 {filters.search
                                     ? `Hasil pencarian “${filters.search}”`
                                     : 'Rekomendasi Untukmu'}
@@ -786,7 +786,7 @@ function DefaultStorefrontTemplate({
                     {products.data.length === 0 ? (
                         <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-[#D1D5DB] bg-[#FAFAFA] px-6 py-16 text-center dark:border-[#2E3442] dark:bg-[#171A21]">
                             <Package className="size-10 text-[#9CA3AF]" />
-                            <p className="font-display text-base font-bold">
+                            <p className="font-sans text-base font-bold">
                                 {hasActiveFilter
                                     ? 'Produk tidak ditemukan'
                                     : 'Belum ada produk'}

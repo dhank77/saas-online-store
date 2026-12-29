@@ -1,8 +1,9 @@
 import { Link, usePage } from '@inertiajs/react';
-import { ArrowLeft, Moon, Sun } from 'lucide-react';
-import AppLogoIcon from '@/components/app-logo-icon';
+import { ArrowLeft } from 'lucide-react';
+import { Barang } from '@/components/spanduk/barang';
+import { NamaLukis } from '@/components/spanduk/spanduk';
+import { ThemeToggle } from '@/components/spanduk/theme-toggle';
 import { Button } from '@/components/ui/button';
-import { useAppearance } from '@/hooks/use-appearance';
 import { home } from '@/routes';
 import type { AuthLayoutProps } from '@/types';
 
@@ -12,89 +13,48 @@ export default function AuthSimpleLayout({
     description,
 }: AuthLayoutProps) {
     const { name } = usePage().props;
-    const { resolvedAppearance, updateAppearance } = useAppearance();
-    const brandName = name || 'TokoOnline';
-
-    function toggleTheme() {
-        updateAppearance(resolvedAppearance === 'dark' ? 'light' : 'dark');
-    }
 
     return (
-        <div className="flex min-h-svh flex-col bg-[#F5EFE2] text-[#1A1815] selection:bg-[#D13B24] selection:text-[#FFF9EE] dark:bg-[#141210] dark:text-[#F5EFE2] dark:selection:bg-[#E5533B] dark:selection:text-[#141210]">
-            {/* Top Bar matching Stempel & Label Kemasan */}
-            <header className="border-b-2 border-dashed border-[#1A1815]/20 bg-[#F5EFE2] dark:border-[#F5EFE2]/20 dark:bg-[#141210]">
-                <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
-                    <Link href={home()} className="flex items-center gap-2.5">
-                        <span className="flex size-8 -rotate-3 items-center justify-center rounded-md bg-[#D13B24] text-[#FFF9EE] dark:bg-[#E5533B] dark:text-[#141210]">
-                            <AppLogoIcon className="size-4 fill-current" />
-                        </span>
-                        <span className="font-display text-base font-extrabold tracking-[-0.02em]">
-                            {brandName}
-                        </span>
-                    </Link>
-
-                    <div className="flex items-center gap-2">
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            onClick={toggleTheme}
-                            aria-label={
-                                resolvedAppearance === 'dark'
-                                    ? 'Aktifkan mode terang'
-                                    : 'Aktifkan mode gelap'
-                            }
-                            title={
-                                resolvedAppearance === 'dark'
-                                    ? 'Mode Terang'
-                                    : 'Mode Gelap'
-                            }
-                            className="text-[#544D44] hover:bg-[#1A1815]/8 hover:text-[#1A1815] dark:text-[#BDB5A9] dark:hover:bg-[#F5EFE2]/10 dark:hover:text-[#F5EFE2]"
-                        >
-                            {resolvedAppearance === 'dark' ? (
-                                <Sun className="size-4" />
-                            ) : (
-                                <Moon className="size-4" />
-                            )}
-                        </Button>
-                        <Button
-                            asChild
-                            variant="ghost"
-                            size="sm"
-                            className="font-semibold text-[#544D44] hover:bg-[#1A1815]/8 hover:text-[#1A1815] dark:text-[#BDB5A9] dark:hover:bg-[#F5EFE2]/10 dark:hover:text-[#F5EFE2]"
-                        >
-                            <Link href={home()}>
-                                <ArrowLeft className="size-4" />
-                                Beranda
-                            </Link>
-                        </Button>
-                    </div>
+        <div className="grid min-h-svh grid-rows-[auto_1fr] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:grid-rows-1">
+            <aside className="relative flex flex-col justify-center overflow-hidden border-b-[12px] border-biru bg-kain px-6 py-7 text-tinta lg:border-r-[20px] lg:border-b-0 lg:px-10 lg:py-14">
+                <Link
+                    href={home()}
+                    className="mx-auto block w-full max-w-56 -rotate-2 focus-visible:outline-biru lg:max-w-xl"
+                >
+                    <NamaLukis>{name || 'TokoOnline'}</NamaLukis>
+                </Link>
+                <p className="mt-8 hidden text-center text-2xl font-extrabold text-biru lg:block">
+                    Buka toko di link sendiri
+                </p>
+                <div className="mt-12 hidden items-end justify-center gap-10 lg:flex">
+                    <Barang jenis="bolu" className="w-1/4 -rotate-6" />
+                    <Barang jenis="kopi-merah" className="w-1/4" />
+                    <Barang jenis="kemeja" className="w-1/4 rotate-6" />
                 </div>
-            </header>
+            </aside>
 
-            {/* Centered Label Sheet */}
-            <main className="flex flex-1 items-center justify-center px-4 py-10 sm:px-6 md:py-14">
-                <div className="w-full max-w-md overflow-hidden rounded-2xl border-2 border-[#1A1815] bg-[#FFFDF7] dark:border-[#F5EFE2]/25 dark:bg-[#1C1916]">
-                    {/* Cobalt Strip */}
-                    <div className="flex items-center justify-between bg-[#1B4FD8] px-6 py-3 font-mono text-xs font-bold tracking-wide text-[#FFF9EE] uppercase dark:bg-[#173FA8]">
-                        <span>{brandName}</span>
-                        <span className="text-[#FDE047]">Akun Toko</span>
+            <main className="flex flex-col px-4 pb-14 sm:px-8">
+                <div className="flex h-16 items-center justify-between">
+                    <Button asChild variant="ghost" className="-ml-3">
+                        <Link href={home()}>
+                            <ArrowLeft />
+                            Beranda
+                        </Link>
+                    </Button>
+                    <ThemeToggle />
+                </div>
+                <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 pt-4">
+                    <div>
+                        <h1 className="text-3xl leading-tight font-extrabold tracking-tight">
+                            {title}
+                        </h1>
+                        {description && (
+                            <p className="mt-2 text-base text-muted-foreground">
+                                {description}
+                            </p>
+                        )}
                     </div>
-
-                    <div className="flex flex-col gap-6 p-6 sm:p-8">
-                        <div className="flex flex-col gap-1.5 border-b-2 border-dashed border-[#1A1815]/15 pb-5 dark:border-[#F5EFE2]/15">
-                            <h1 className="font-display text-2xl leading-tight font-extrabold tracking-[-0.025em]">
-                                {title}
-                            </h1>
-                            {description && (
-                                <p className="text-sm leading-relaxed text-[#544D44] dark:text-[#BDB5A9]">
-                                    {description}
-                                </p>
-                            )}
-                        </div>
-
-                        {children}
-                    </div>
+                    {children}
                 </div>
             </main>
         </div>

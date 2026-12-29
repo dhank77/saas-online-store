@@ -20,12 +20,14 @@ export default function EditStore({ store }: { store: Store }) {
     return (
         <>
             <Head title={`Edit ${store.name}`} />
-            <div className="flex flex-col gap-6 p-4 md:p-6">
+            <div className="flex w-full max-w-7xl flex-col gap-6 p-4 md:p-8">
                 <Heading title="Edit Toko" description={store.name} />
                 <StoreForm store={store} />
 
-                <div className="max-w-xl rounded-xl border border-destructive/40 p-5">
-                    <h2 className="font-medium text-destructive">Hapus toko</h2>
+                <div className="max-w-xl rounded-lg border border-destructive/50 bg-card p-5">
+                    <h2 className="text-base font-bold text-destructive">
+                        Hapus toko
+                    </h2>
                     <p className="mt-1 text-sm text-muted-foreground">
                         Toko, semua kategori, dan semua produk di dalamnya akan
                         dihapus permanen.

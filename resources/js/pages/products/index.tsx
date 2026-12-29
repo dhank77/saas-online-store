@@ -1,6 +1,8 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import Heading from '@/components/heading';
+import { StatusPill } from '@/components/status-pill';
+import { Pagination } from '@/components/pagination';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { formatRupiah } from '@/lib/format';
@@ -36,7 +38,7 @@ export default function ProductsIndex({
     return (
         <>
             <Head title={`Produk ${store.name}`} />
-            <div className="flex flex-col gap-6 p-4 md:p-6">
+            <div className="flex w-full max-w-7xl flex-col gap-6 p-4 md:p-8">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <Heading
                         title="Produk"
@@ -61,33 +63,33 @@ export default function ProductsIndex({
                 </div>
 
                 {products.data.length === 0 ? (
-                    <p className="rounded-xl border border-dashed border-sidebar-border/70 px-6 py-12 text-center text-sm text-muted-foreground dark:border-sidebar-border">
+                    <p className="rounded-lg border border-dashed border-input px-6 py-12 text-center text-sm text-muted-foreground">
                         {filters.search
                             ? `Tidak ada produk yang cocok dengan "${filters.search}".`
                             : 'Belum ada produk. Tambahkan produk pertamamu.'}
                     </p>
                 ) : (
                     <>
-                        <div className="overflow-x-auto rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
+                        <div className="overflow-x-auto rounded-lg border bg-card">
                             <table className="w-full text-sm">
                                 <thead>
-                                    <tr className="border-b border-sidebar-border/70 text-left text-muted-foreground dark:border-sidebar-border">
-                                        <th className="px-4 py-3 font-medium">
+                                    <tr className="border-b bg-muted/60 text-left text-muted-foreground">
+                                        <th className="px-4 py-3 font-semibold">
                                             Produk
                                         </th>
-                                        <th className="px-4 py-3 font-medium">
+                                        <th className="px-4 py-3 font-semibold">
                                             Kategori
                                         </th>
-                                        <th className="px-4 py-3 font-medium">
+                                        <th className="px-4 py-3 font-semibold">
                                             Harga
                                         </th>
-                                        <th className="px-4 py-3 font-medium">
+                                        <th className="px-4 py-3 font-semibold">
                                             Stok
                                         </th>
-                                        <th className="px-4 py-3 font-medium">
+                                        <th className="px-4 py-3 font-semibold">
                                             Status
                                         </th>
-                                        <th className="px-4 py-3 font-medium">
+                                        <th className="px-4 py-3 font-semibold">
                                             Aksi
                                         </th>
                                     </tr>
@@ -96,7 +98,7 @@ export default function ProductsIndex({
                                     {products.data.map((product) => (
                                         <tr
                                             key={product.id}
-                                            className="border-b border-sidebar-border/40 last:border-0 dark:border-sidebar-border/40"
+                                            className="border-b transition-colors last:border-0 hover:bg-muted/50"
                                         >
                                             <td className="px-4 py-3">
                                                 <div className="flex items-center gap-3">
@@ -124,13 +126,17 @@ export default function ProductsIndex({
                                                 {product.stock}
                                             </td>
                                             <td className="px-4 py-3">
-                                                <span
-                                                    className={`rounded-full px-2 py-0.5 text-xs font-medium ${product.is_active ? 'bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300' : 'bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300'}`}
+                                                <StatusPill
+                                                    status={
+                                                        product.is_active
+                                                            ? 'active'
+                                                            : 'inactive'
+                                                    }
                                                 >
                                                     {product.is_active
                                                         ? 'Aktif'
                                                         : 'Nonaktif'}
-                                                </span>
+                                                </StatusPill>
                                             </td>
                                             <td className="px-4 py-3">
                                                 <div className="flex gap-2">
@@ -169,35 +175,7 @@ export default function ProductsIndex({
                         </div>
 
                         {products.last_page > 1 && (
-                            <nav className="flex flex-wrap gap-2">
-                                {products.links.map((link, i) => (
-                                    <Button
-                                        key={i}
-                                        asChild
-                                        size="sm"
-                                        variant={
-                                            link.active ? 'default' : 'outline'
-                                        }
-                                        disabled={!link.url}
-                                    >
-                                        {link.url ? (
-                                            <Link href={link.url}>
-                                                {link.label.replace(
-                                                    /&[^;]+;/g,
-                                                    '',
-                                                )}
-                                            </Link>
-                                        ) : (
-                                            <span>
-                                                {link.label.replace(
-                                                    /&[^;]+;/g,
-                                                    '',
-                                                )}
-                                            </span>
-                                        )}
-                                    </Button>
-                                ))}
-                            </nav>
+                            <Pagination links={products.links} />
                         )}
                     </>
                 )}

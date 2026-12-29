@@ -30,20 +30,18 @@ export default function GoogleButton({ storeName, storeSlug }: Props) {
 
     return (
         <div className="flex flex-col gap-4">
-            <div className="relative text-center text-xs font-semibold text-[#544D44] dark:text-[#B4ACA0]">
-                <span className="relative z-10 bg-[#FFFDF7] px-3 dark:bg-[#1C1916]">
-                    atau
-                </span>
-                <span className="absolute inset-x-0 top-1/2 border-t-2 border-dashed border-[#1A1815]/15 dark:border-[#F5EFE2]/15" />
+            <div className="flex items-center gap-3 text-sm text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
+                atau
             </div>
             <Button
                 asChild
                 variant="outline"
-                className="h-10 w-full rounded-lg border-2 border-[#1A1815]/20 bg-transparent font-bold text-[#1A1815] hover:bg-[#F5EFE2] dark:border-[#F5EFE2]/20 dark:text-[#F5EFE2] dark:hover:bg-[#141210]"
+                size="lg"
+                className="w-full"
                 data-test="google-login-button"
             >
                 <a href={href}>
-                    <span className="font-extrabold text-[#4285F4]">G</span>
+                    <span className="font-extrabold">G</span>
                     Lanjutkan dengan Google
                 </a>
             </Button>

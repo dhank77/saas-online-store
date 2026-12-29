@@ -1,18 +1,21 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import {
-    ArrowRight,
-    BadgeCheck,
-    Check,
-    Clock,
-    CreditCard,
-    LayoutGrid,
-    ShieldCheck,
-    Store,
-} from 'lucide-react';
+import { Check } from 'lucide-react';
+import { PublicFooter, PublicHeader } from '@/components/spanduk/public-header';
+import { Kain, NamaLukis } from '@/components/spanduk/spanduk';
 import { Button } from '@/components/ui/button';
 import { formatRupiah } from '@/lib/format';
-import { dashboard, home, login, register } from '@/routes';
+import { dashboard, register } from '@/routes';
+import { create as createStore } from '@/routes/stores';
 import type { BillingPlan } from '@/types';
+
+const FEATURES = [
+    'Etalase toko online dengan subdomain sendiri',
+    'Kelola produk, kategori, foto, harga, dan stok',
+    'Keranjang belanja dan checkout tamu tanpa akun',
+    'Lacak pesanan untuk pembeli',
+    'Notifikasi pesanan baru via email',
+    'Pembayaran langganan otomatis lewat payment gateway',
+];
 
 export default function PricingIndex({
     plan,
@@ -22,189 +25,104 @@ export default function PricingIndex({
     hasStore: boolean;
 }) {
     const { auth } = usePage<{ auth: { user: { id: number } | null } }>().props;
-    const features = [
-        'Etalase toko online dengan subdomain sendiri',
-        'Kelola produk, kategori, foto, harga, dan stok',
-        'Keranjang belanja dan checkout tamu tanpa akun',
-        'Lacak pesanan untuk pembeli',
-        'Notifikasi pesanan baru via email',
-        'Pembayaran langganan otomatis lewat payment gateway',
+    const action = !auth.user
+        ? { label: 'Buat Toko Gratis', href: register() }
+        : hasStore
+          ? { label: 'Kelola Langganan di Dashboard', href: dashboard() }
+          : { label: 'Buat Toko Sekarang', href: createStore() };
+    const terms = [
+        {
+            title: `Gratis ${plan.trial_days} hari pertama`,
+            detail: `Semua fitur bisa dipakai gratis selama ${plan.trial_days} hari sejak toko dibuat.`,
+        },
+        {
+            title: `Telat bayar? Ada tenggang ${plan.grace_days} hari`,
+            detail: `Toko tetap bisa diakses selama ${plan.grace_days} hari sebelum dinonaktifkan sementara. Data tetap aman.`,
+        },
+        {
+            title: 'Bayar lewat iPaymu',
+            detail: 'Pembayaran diproses di halaman resmi iPaymu. Langganan aktif otomatis setelah pembayaran terverifikasi.',
+        },
     ];
 
     return (
         <>
             <Head title="Harga" />
-            <div className="min-h-screen bg-[#FFF9EE] text-[#1A1815] dark:bg-[#12110F] dark:text-[#F5EFE2]">
-                <header className="border-b border-[#1A1815]/10 dark:border-[#F5EFE2]/10">
-                    <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
-                        <Link
-                            href={home()}
-                            className="flex items-center gap-2 font-bold"
-                        >
-                            <span className="flex size-9 items-center justify-center rounded-xl bg-[#1B4FD8] text-white">
-                                <Store className="size-4" />
-                            </span>
-                            Tokosaas
-                        </Link>
-                        <nav className="flex items-center gap-2">
-                            {auth.user ? (
-                                <Button
-                                    asChild
-                                    className="rounded-lg bg-[#1B4FD8] font-bold text-white hover:bg-[#1540B0]"
-                                >
-                                    <Link href={dashboard()} prefetch>
-                                        Buka Dashboard{' '}
-                                        <ArrowRight className="size-4" />
-                                    </Link>
-                                </Button>
-                            ) : (
-                                <>
-                                    <Button
-                                        asChild
-                                        variant="ghost"
-                                        className="font-semibold"
-                                    >
-                                        <Link href={login()} prefetch>
-                                            Masuk
-                                        </Link>
-                                    </Button>
-                                    <Button
-                                        asChild
-                                        className="rounded-lg bg-[#1B4FD8] font-bold text-white hover:bg-[#1540B0]"
-                                    >
-                                        <Link href={register()} prefetch>
-                                            Buat Toko Gratis{' '}
-                                            <ArrowRight className="size-4" />
-                                        </Link>
-                                    </Button>
-                                </>
-                            )}
-                        </nav>
-                    </div>
-                </header>
-
-                <main className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-                    <div className="mx-auto max-w-2xl text-center">
-                        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#1B4FD8]/20 bg-[#1B4FD8]/10 px-3 py-1 text-xs font-bold tracking-wide text-[#1B4FD8] dark:text-[#8FB0FF]">
-                            <CreditCard className="size-3.5" /> Paket Standar
-                        </span>
-                        <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
-                            Satu harga sederhana untuk toko online Anda
-                        </h1>
-                        <p className="mt-3 text-base text-[#544D44] dark:text-[#BDB5A9]">
-                            Coba gratis {plan.trial_days} hari, lalu lanjutkan
-                            dengan {formatRupiah(plan.price)} per bulan. Tanpa
-                            biaya tersembunyi.
-                        </p>
-                    </div>
-
-                    <div className="mx-auto mt-10 grid max-w-4xl gap-6 md:grid-cols-[1.1fr_0.9fr]">
-                        <div className="rounded-2xl border border-[#1A1815]/10 bg-white p-7 shadow-sm dark:border-[#F5EFE2]/10 dark:bg-[#1B1916]">
-                            <div className="flex items-baseline gap-2">
-                                <span className="font-display text-4xl font-extrabold">
-                                    {formatRupiah(plan.price)}
-                                </span>
-                                <span className="text-sm text-[#6B6257] dark:text-[#BDB5A9]">
-                                    / bulan
-                                </span>
-                            </div>
-                            <p className="mt-2 text-sm text-[#544D44] dark:text-[#BDB5A9]">
-                                {plan.product_name}. Masa aktif 1 bulan per
-                                pembayaran.
+            <div className="flex min-h-screen flex-col bg-background">
+                <PublicHeader />
+                <main className="flex-1">
+                    <Kain>
+                        <div className="mx-auto max-w-6xl px-6 py-12 text-center sm:py-16">
+                            <h1 className="text-2xl leading-tight font-extrabold text-biru sm:text-4xl">
+                                Satu harga untuk satu toko
+                            </h1>
+                            <p className="mt-5 -rotate-2">
+                                <NamaLukis>
+                                    {formatRupiah(plan.price).replace(
+                                        /\u00a0/g,
+                                        ' ',
+                                    )}
+                                </NamaLukis>
                             </p>
+                            <p className="mt-5 text-lg font-bold sm:text-2xl">
+                                per bulan, setelah coba gratis {plan.trial_days}{' '}
+                                hari
+                            </p>
+                            <Button
+                                asChild
+                                className="mt-7 h-14 bg-magenta px-8 text-lg font-extrabold text-white hover:bg-magenta-deep focus-visible:outline-biru dark:hover:bg-magenta-deep"
+                            >
+                                <Link href={action.href} prefetch>
+                                    {action.label}
+                                </Link>
+                            </Button>
+                        </div>
+                    </Kain>
 
-                            <ul className="mt-6 space-y-3">
-                                {features.map((feature) => (
+                    <div className="mx-auto grid max-w-6xl gap-x-16 gap-y-14 px-4 py-16 sm:px-8 sm:py-24 lg:grid-cols-2">
+                        <section>
+                            <h2 className="font-display text-4xl leading-tight font-extrabold sm:text-5xl">
+                                Yang Anda dapat
+                            </h2>
+                            <p className="mt-3 text-muted-foreground">
+                                {plan.product_name}. Masa aktif 1 bulan per
+                                pembayaran, tanpa biaya tersembunyi.
+                            </p>
+                            <ul className="mt-7 space-y-4">
+                                {FEATURES.map((feature) => (
                                     <li
                                         key={feature}
-                                        className="flex items-start gap-2.5 text-sm"
+                                        className="flex items-start gap-3 text-lg leading-snug font-semibold"
                                     >
-                                        <Check className="mt-0.5 size-4 shrink-0 text-[#1B4FD8]" />
-                                        <span>{feature}</span>
+                                        <Check
+                                            aria-hidden
+                                            className="mt-0.5 size-5 shrink-0 stroke-[3] text-success"
+                                        />
+                                        {feature}
                                     </li>
                                 ))}
                             </ul>
-
-                            <div className="mt-7">
-                                {auth.user ? (
-                                    <Button
-                                        asChild
-                                        className="w-full rounded-lg bg-[#1B4FD8] font-bold text-white hover:bg-[#1540B0]"
-                                    >
-                                        <Link
-                                            href={
-                                                hasStore
-                                                    ? dashboard()
-                                                    : register()
-                                            }
-                                            prefetch
-                                        >
-                                            {hasStore
-                                                ? 'Kelola Langganan di Dashboard'
-                                                : 'Buat Toko Sekarang'}
-                                            <ArrowRight className="size-4" />
-                                        </Link>
-                                    </Button>
-                                ) : (
-                                    <Button
-                                        asChild
-                                        className="w-full rounded-lg bg-[#1B4FD8] font-bold text-white hover:bg-[#1540B0]"
-                                    >
-                                        <Link href={register()} prefetch>
-                                            Buat Toko Gratis{' '}
-                                            <ArrowRight className="size-4" />
-                                        </Link>
-                                    </Button>
-                                )}
-                            </div>
-                        </div>
-
-                        <div className="flex flex-col gap-4">
-                            <div className="rounded-2xl border border-[#1A1815]/10 bg-white p-6 dark:border-[#F5EFE2]/10 dark:bg-[#1B1916]">
-                                <div className="flex items-center gap-2 font-bold">
-                                    <Clock className="size-4 text-[#1B4FD8]" />{' '}
-                                    Trial {plan.trial_days} hari
-                                </div>
-                                <p className="mt-2 text-sm text-[#544D44] dark:text-[#BDB5A9]">
-                                    Semua fitur paket Standar bisa dipakai
-                                    gratis selama {plan.trial_days} hari sejak
-                                    toko dibuat.
-                                </p>
-                            </div>
-                            <div className="rounded-2xl border border-[#1A1815]/10 bg-white p-6 dark:border-[#F5EFE2]/10 dark:bg-[#1B1916]">
-                                <div className="flex items-center gap-2 font-bold">
-                                    <BadgeCheck className="size-4 text-[#1B4FD8]" />{' '}
-                                    Masa tenggang {plan.grace_days} hari
-                                </div>
-                                <p className="mt-2 text-sm text-[#544D44] dark:text-[#BDB5A9]">
-                                    Jika belum sempat membayar, toko tetap bisa
-                                    diakses selama {plan.grace_days} hari
-                                    sebelum dinonaktifkan sementara. Data tetap
-                                    aman.
-                                </p>
-                            </div>
-                            <div className="rounded-2xl border border-[#1A1815]/10 bg-white p-6 dark:border-[#F5EFE2]/10 dark:bg-[#1B1916]">
-                                <div className="flex items-center gap-2 font-bold">
-                                    <ShieldCheck className="size-4 text-[#1B4FD8]" />{' '}
-                                    Pembayaran aman
-                                </div>
-                                <p className="mt-2 text-sm text-[#544D44] dark:text-[#BDB5A9]">
-                                    Pembayaran diproses melalui halaman resmi
-                                    iPaymu. Langganan aktif otomatis setelah
-                                    pembayaran terverifikasi.
-                                </p>
-                            </div>
-                        </div>
+                        </section>
+                        <section>
+                            <h2 className="font-display text-4xl leading-tight font-extrabold sm:text-5xl">
+                                Aturan mainnya
+                            </h2>
+                            <dl className="mt-7 divide-y border-y">
+                                {terms.map((term) => (
+                                    <div key={term.title} className="py-5">
+                                        <dt className="text-lg font-bold">
+                                            {term.title}
+                                        </dt>
+                                        <dd className="mt-1 text-base leading-relaxed text-muted-foreground">
+                                            {term.detail}
+                                        </dd>
+                                    </div>
+                                ))}
+                            </dl>
+                        </section>
                     </div>
-
-                    {auth.user && !hasStore && (
-                        <div className="mx-auto mt-8 flex max-w-4xl items-center gap-3 rounded-xl border border-[#1B4FD8]/20 bg-[#1B4FD8]/8 px-4 py-3 text-sm">
-                            <LayoutGrid className="size-4 text-[#1B4FD8]" />
-                            Buat toko pertamamu dulu, lalu kelola langganan dari
-                            dashboard.
-                        </div>
-                    )}
                 </main>
+                <PublicFooter />
             </div>
         </>
     );

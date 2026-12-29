@@ -1,6 +1,5 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
-    AlertTriangle,
     ArrowLeft,
     CreditCard,
     ReceiptText,
@@ -9,6 +8,8 @@ import {
 import { useState } from 'react';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
+import { StatusPill } from '@/components/status-pill';
+import { Notice } from '@/components/notice';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -27,35 +28,6 @@ type BillingStore = {
     slug: string;
     domain: string;
 };
-
-function statusClass(status: string): string {
-    switch (status) {
-        case 'active':
-            return 'bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300';
-        case 'trial':
-            return 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300';
-        case 'grace':
-            return 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300';
-        case 'suspended':
-            return 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300';
-        default:
-            return 'bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300';
-    }
-}
-
-function paymentStatusClass(status: string): string {
-    switch (status) {
-        case 'paid':
-            return 'bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300';
-        case 'pending':
-            return 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300';
-        case 'failed':
-        case 'expired':
-            return 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300';
-        default:
-            return 'bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300';
-    }
-}
 
 export default function BillingShow({
     store,
@@ -100,7 +72,7 @@ export default function BillingShow({
     return (
         <>
             <Head title={`Langganan ${store.name}`} />
-            <div className="flex flex-col gap-6 p-4 md:p-6">
+            <div className="flex w-full max-w-7xl flex-col gap-6 p-4 md:p-8">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <Heading
                         title="Langganan"
@@ -114,57 +86,42 @@ export default function BillingShow({
                 </div>
 
                 {flash?.success && (
-                    <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-900 dark:bg-green-950 dark:text-green-300">
-                        {flash.success}
-                    </div>
+                    <Notice tone="success">{flash.success}</Notice>
                 )}
 
-                {flash?.error && (
-                    <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-300">
-                        <AlertTriangle className="mt-0.5 size-4 shrink-0" />
-                        <span>{flash.error}</span>
-                    </div>
-                )}
+                {flash?.error && <Notice tone="danger">{flash.error}</Notice>}
 
                 {subscription.status === 'grace' && (
-                    <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-300">
-                        <AlertTriangle className="mt-0.5 size-4 shrink-0" />
-                        <span>
-                            Langganan sudah berakhir dan toko sedang dalam masa
-                            tenggang sampai{' '}
-                            <strong>
-                                {formatDateTime(subscription.grace_ends_at)}
-                            </strong>
-                            . Perpanjang sebelum masa tenggang habis agar
-                            etalase tidak dinonaktifkan.
-                        </span>
-                    </div>
+                    <Notice tone="warning">
+                        Langganan sudah berakhir dan toko sedang dalam masa
+                        tenggang sampai{' '}
+                        <strong>
+                            {formatDateTime(subscription.grace_ends_at)}
+                        </strong>
+                        . Perpanjang sebelum masa tenggang habis agar etalase
+                        tidak dinonaktifkan.
+                    </Notice>
                 )}
 
                 {subscription.status === 'suspended' && (
-                    <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-300">
-                        <AlertTriangle className="mt-0.5 size-4 shrink-0" />
-                        <span>
-                            Toko sedang nonaktif karena langganan berakhir. Data
-                            toko tetap tersimpan. Perpanjang langganan untuk
-                            mengaktifkan etalase kembali.
-                        </span>
-                    </div>
+                    <Notice tone="danger">
+                        Toko sedang nonaktif karena langganan berakhir. Data
+                        toko tetap tersimpan. Perpanjang langganan untuk
+                        mengaktifkan etalase kembali.
+                    </Notice>
                 )}
 
                 <div className="grid gap-4 md:grid-cols-[1.2fr_0.8fr]">
-                    <div className="rounded-xl border border-sidebar-border/70 p-6 dark:border-sidebar-border">
+                    <div className="rounded-lg border bg-card p-6">
                         <div className="flex flex-wrap items-center justify-between gap-3">
                             <div>
-                                <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                                <p className="text-sm text-muted-foreground">
                                     Status Langganan
                                 </p>
                                 <div className="mt-2 flex items-center gap-2">
-                                    <span
-                                        className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${statusClass(subscription.status)}`}
-                                    >
+                                    <StatusPill status={subscription.status}>
                                         {subscription.status_label}
-                                    </span>
+                                    </StatusPill>
                                     <span className="text-sm text-muted-foreground">
                                         {subscription.status === 'active'
                                             ? `Aktif sampai ${formatDateTime(subscription.subscription_ends_at)}`
@@ -178,12 +135,12 @@ export default function BillingShow({
                             </div>
                         </div>
 
-                        <div className="mt-6 flex flex-wrap items-end justify-between gap-4 border-t border-sidebar-border/70 pt-5 dark:border-sidebar-border">
+                        <div className="mt-6 flex flex-wrap items-end justify-between gap-4 border-t pt-5">
                             <div>
-                                <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                                <p className="text-sm text-muted-foreground">
                                     Paket Standar
                                 </p>
-                                <p className="mt-1 font-display text-2xl font-bold">
+                                <p className="mt-1 text-2xl font-bold tabular-nums">
                                     {formatRupiah(billing.price)}{' '}
                                     <span className="text-sm font-normal text-muted-foreground">
                                         / bulan
@@ -225,7 +182,7 @@ export default function BillingShow({
                         </div>
 
                         {!gatewayReady && (
-                            <p className="mt-3 text-sm text-amber-700 dark:text-amber-400">
+                            <p className="mt-3 text-sm text-warning">
                                 Gateway pembayaran belum dikonfigurasi. Hubungi
                                 dukungan untuk mengaktifkan pembayaran
                                 langganan.
@@ -233,8 +190,10 @@ export default function BillingShow({
                         )}
                     </div>
 
-                    <div className="rounded-xl border border-sidebar-border/70 p-6 text-sm dark:border-sidebar-border">
-                        <h2 className="font-medium">Cara kerja langganan</h2>
+                    <div className="rounded-lg border bg-card p-6 text-sm">
+                        <h2 className="text-base font-bold">
+                            Cara kerja langganan
+                        </h2>
                         <ul className="mt-3 space-y-2 text-muted-foreground">
                             <li>
                                 &bull; Trial gratis {billing.trial_days} hari
@@ -258,9 +217,9 @@ export default function BillingShow({
                     </div>
                 </div>
 
-                <div className="rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sidebar-border/70 px-5 py-4 dark:border-sidebar-border">
-                        <h2 className="flex items-center gap-2 font-medium">
+                <div className="rounded-lg border bg-card">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4">
+                        <h2 className="flex items-center gap-2 text-base font-bold">
                             <ReceiptText className="size-4" /> Pembayaran
                             Terakhir
                         </h2>
@@ -279,20 +238,20 @@ export default function BillingShow({
                         <div className="overflow-x-auto">
                             <table className="w-full text-sm">
                                 <thead>
-                                    <tr className="border-b border-sidebar-border/70 text-left text-muted-foreground dark:border-sidebar-border">
-                                        <th className="px-4 py-3 font-medium">
+                                    <tr className="border-b bg-muted/60 text-left text-muted-foreground">
+                                        <th className="px-4 py-3 font-semibold">
                                             Invoice
                                         </th>
-                                        <th className="px-4 py-3 font-medium">
+                                        <th className="px-4 py-3 font-semibold">
                                             Nominal
                                         </th>
-                                        <th className="px-4 py-3 font-medium">
+                                        <th className="px-4 py-3 font-semibold">
                                             Status
                                         </th>
-                                        <th className="px-4 py-3 font-medium">
+                                        <th className="px-4 py-3 font-semibold">
                                             Dibuat
                                         </th>
-                                        <th className="px-4 py-3 font-medium">
+                                        <th className="px-4 py-3 font-semibold">
                                             Aksi
                                         </th>
                                     </tr>
@@ -301,7 +260,7 @@ export default function BillingShow({
                                     {payments.map((payment) => (
                                         <tr
                                             key={payment.id}
-                                            className="border-b border-sidebar-border/40 last:border-0 dark:border-sidebar-border/40"
+                                            className="border-b transition-colors last:border-0 hover:bg-muted/50"
                                         >
                                             <td className="px-4 py-3 font-mono text-xs font-medium">
                                                 {payment.reference}
@@ -310,11 +269,11 @@ export default function BillingShow({
                                                 {formatRupiah(payment.amount)}
                                             </td>
                                             <td className="px-4 py-3">
-                                                <span
-                                                    className={`rounded-full px-2 py-0.5 text-xs font-medium ${paymentStatusClass(payment.status)}`}
+                                                <StatusPill
+                                                    status={payment.status}
                                                 >
                                                     {payment.status_label}
-                                                </span>
+                                                </StatusPill>
                                             </td>
                                             <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
                                                 {formatDateTime(

@@ -28,7 +28,7 @@ export default function CategoriesIndex({
     return (
         <>
             <Head title={`Kategori ${store.name}`} />
-            <div className="flex flex-col gap-6 p-4 md:p-6">
+            <div className="flex w-full max-w-7xl flex-col gap-6 p-4 md:p-8">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <Heading
                         title="Kategori"
@@ -42,12 +42,12 @@ export default function CategoriesIndex({
                 </div>
 
                 {categories.length === 0 ? (
-                    <p className="rounded-xl border border-dashed border-sidebar-border/70 px-6 py-12 text-center text-sm text-muted-foreground dark:border-sidebar-border">
+                    <p className="rounded-lg border border-dashed border-input px-6 py-12 text-center text-sm text-muted-foreground">
                         Belum ada kategori. Tambahkan kategori untuk
                         mengorganisir produkmu.
                     </p>
                 ) : (
-                    <ul className="divide-y rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
+                    <ul className="divide-y rounded-lg border bg-card">
                         {categories.map((category) => (
                             <li
                                 key={category.id}

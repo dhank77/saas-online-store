@@ -1,7 +1,7 @@
 import { Form, Head } from '@inertiajs/react';
-import { ArrowRight } from 'lucide-react';
 import GoogleButton from '@/components/google-button';
 import InputError from '@/components/input-error';
+import { Notice } from '@/components/notice';
 import PasskeyVerify from '@/components/passkey-verify';
 import PasswordInput from '@/components/password-input';
 import TextLink from '@/components/text-link';
@@ -27,11 +27,7 @@ export default function Login({ status, canResetPassword }: Props) {
         <>
             <Head title="Masuk ke Akun" />
 
-            {status && (
-                <div className="rounded-lg border-2 border-dashed border-[#1B4FD8]/40 bg-[#1B4FD8]/10 px-3.5 py-2.5 text-center text-sm font-semibold text-[#1B4FD8] dark:text-[#8FB0FF]">
-                    {status}
-                </div>
-            )}
+            {status && <Notice tone="info">{status}</Notice>}
 
             <PasskeyVerify />
 
@@ -49,13 +45,8 @@ export default function Login({ status, canResetPassword }: Props) {
                             readOnly
                         />
                         <div className="grid gap-4">
-                            <div className="grid gap-1.5">
-                                <Label
-                                    htmlFor="email"
-                                    className="text-xs font-bold tracking-wide text-[#4A443C] uppercase dark:text-[#C5BEB2]"
-                                >
-                                    Alamat Email
-                                </Label>
+                            <div className="grid gap-2">
+                                <Label htmlFor="email">Alamat Email</Label>
                                 <Input
                                     id="email"
                                     type="email"
@@ -65,23 +56,18 @@ export default function Login({ status, canResetPassword }: Props) {
                                     tabIndex={1}
                                     autoComplete="email"
                                     placeholder="nama@usahaanda.com"
-                                    className="h-10 rounded-lg border-2 border-[#1A1815]/18 bg-[#F5EFE2] font-medium focus-visible:border-[#1B4FD8] dark:border-[#F5EFE2]/20 dark:bg-[#141210] dark:focus-visible:border-[#6694FF]"
+                                    className="h-11"
                                 />
                                 <InputError message={errors.email} />
                             </div>
 
-                            <div className="grid gap-1.5">
+                            <div className="grid gap-2">
                                 <div className="flex items-center justify-between gap-2">
-                                    <Label
-                                        htmlFor="password"
-                                        className="text-xs font-bold tracking-wide text-[#4A443C] uppercase dark:text-[#C5BEB2]"
-                                    >
-                                        Kata Sandi
-                                    </Label>
+                                    <Label htmlFor="password">Kata Sandi</Label>
                                     {canResetPassword && (
                                         <TextLink
                                             href={request()}
-                                            className="text-xs font-semibold text-[#1B4FD8] decoration-[#1B4FD8]/40 hover:text-[#1540B0] dark:text-[#7AA3FF]"
+                                            className="text-sm"
                                             tabIndex={5}
                                         >
                                             Lupa kata sandi?
@@ -95,7 +81,7 @@ export default function Login({ status, canResetPassword }: Props) {
                                     tabIndex={2}
                                     autoComplete="current-password"
                                     placeholder="Masukkan kata sandi"
-                                    className="h-10 rounded-lg border-2 border-[#1A1815]/18 bg-[#F5EFE2] font-medium focus-visible:border-[#1B4FD8] dark:border-[#F5EFE2]/20 dark:bg-[#141210] dark:focus-visible:border-[#6694FF]"
+                                    className="h-11"
                                 />
                                 <InputError message={errors.password} />
                             </div>
@@ -105,11 +91,10 @@ export default function Login({ status, canResetPassword }: Props) {
                                     id="remember"
                                     name="remember"
                                     tabIndex={3}
-                                    className="border-2 border-[#1A1815]/30 data-[state=checked]:border-[#1B4FD8] data-[state=checked]:bg-[#1B4FD8] dark:border-[#F5EFE2]/30"
                                 />
                                 <Label
                                     htmlFor="remember"
-                                    className="text-sm font-medium text-[#4A443C] dark:text-[#C5BEB2]"
+                                    className="font-medium"
                                 >
                                     Ingat saya di perangkat ini
                                 </Label>
@@ -117,25 +102,21 @@ export default function Login({ status, canResetPassword }: Props) {
 
                             <Button
                                 type="submit"
-                                className="mt-1 h-11 w-full rounded-lg bg-[#D13B24] font-bold text-[#FFF9EE] hover:bg-[#B8301B] dark:bg-[#E5533B] dark:text-[#141210] dark:hover:bg-[#EF6852]"
+                                size="lg"
+                                className="mt-1 w-full"
                                 tabIndex={4}
                                 disabled={processing}
                                 data-test="login-button"
                             >
                                 {processing && <Spinner />}
                                 Masuk ke Dashboard
-                                <ArrowRight className="size-4" />
                             </Button>
                             <InputError message={errors.recaptcha_token} />
                         </div>
 
-                        <div className="border-t-2 border-dashed border-[#1A1815]/15 pt-4 text-center text-sm text-[#544D44] dark:border-[#F5EFE2]/15 dark:text-[#B4ACA0]">
+                        <div className="text-center text-sm text-muted-foreground">
                             Belum punya akun?{' '}
-                            <TextLink
-                                href={register()}
-                                tabIndex={6}
-                                className="font-bold text-[#D13B24] decoration-[#D13B24]/40 hover:text-[#B8301B] dark:text-[#F0715B]"
-                            >
+                            <TextLink href={register()} tabIndex={6}>
                                 Buat toko gratis
                             </TextLink>
                         </div>

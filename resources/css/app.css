@@ -9,10 +9,12 @@
 
 @theme {
     --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
+        'Figtree', ui-sans-serif, system-ui, sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
-    --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+    /* Huruf lukis spanduk: hanya untuk landing, harga, auth, dan nama toko. */
+    --font-display: 'Sansita Swashed', 'Figtree', ui-sans-serif, sans-serif;
+    --font-condensed: 'Barlow Condensed', 'Figtree', ui-sans-serif, sans-serif;
     --font-mono:
         'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
@@ -44,6 +46,24 @@
     --color-destructive: var(--destructive);
     --color-destructive-foreground: var(--destructive-foreground);
 
+    --color-success: var(--success);
+    --color-success-soft: var(--success-soft);
+    --color-warning: var(--warning);
+    --color-warning-soft: var(--warning-soft);
+    --color-info: var(--info);
+    --color-info-soft: var(--info-soft);
+    --color-danger: var(--danger);
+    --color-danger-soft: var(--danger-soft);
+
+    /* Cat spanduk: tetap sama di mode terang dan gelap. */
+    --color-kain: #ffd60a;
+    --color-magenta: #d1006c;
+    --color-magenta-deep: #a80057;
+    --color-biru: #0b3ba7;
+    --color-biru-deep: #082c80;
+    --color-hijau: #007a45;
+    --color-tinta: #1a1433;
+
     --color-border: var(--border);
     --color-input: var(--input);
     --color-ring: var(--ring);
@@ -65,82 +85,297 @@
 }
 
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
+    --background: oklch(0.977 0.006 270);
+    --foreground: oklch(0.215 0.06 288);
     --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
+    --card-foreground: oklch(0.215 0.06 288);
     --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --destructive-foreground: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.87 0 0);
-    --chart-1: oklch(0.646 0.222 41.116);
-    --chart-2: oklch(0.6 0.118 184.704);
-    --chart-3: oklch(0.398 0.07 227.392);
-    --chart-4: oklch(0.828 0.189 84.429);
-    --chart-5: oklch(0.769 0.188 70.08);
-    --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.87 0 0);
+    --popover-foreground: oklch(0.215 0.06 288);
+    --primary: #d1006c;
+    --primary-foreground: #ffffff;
+    --secondary: oklch(0.94 0.018 270);
+    --secondary-foreground: oklch(0.3 0.1 275);
+    --muted: oklch(0.955 0.01 270);
+    --muted-foreground: oklch(0.47 0.04 282);
+    --accent: oklch(0.94 0.018 270);
+    --accent-foreground: oklch(0.3 0.1 275);
+    --destructive: oklch(0.53 0.21 27);
+    --destructive-foreground: oklch(0.45 0.19 27);
+    --border: oklch(0.895 0.014 275);
+    --input: oklch(0.8 0.025 277);
+    --ring: #0b3ba7;
+    --success: oklch(0.42 0.11 155);
+    --success-soft: oklch(0.945 0.045 155);
+    --warning: oklch(0.43 0.095 70);
+    --warning-soft: oklch(0.955 0.075 95);
+    --info: oklch(0.4 0.16 264);
+    --info-soft: oklch(0.94 0.032 264);
+    --danger: oklch(0.45 0.18 27);
+    --danger-soft: oklch(0.95 0.028 20);
+    --chart-1: #d1006c;
+    --chart-2: #0b3ba7;
+    --chart-3: #007a45;
+    --chart-4: #ffd60a;
+    --chart-5: #7a5cc7;
+    --radius: 0.5rem;
+    --sidebar: #0b3ba7;
+    --sidebar-foreground: #e9eeff;
+    --sidebar-primary: #ffd60a;
+    --sidebar-primary-foreground: #1a1433;
+    --sidebar-accent: #ffd60a;
+    --sidebar-accent-foreground: #1a1433;
+    --sidebar-border: #3a62c0;
+    --sidebar-ring: #ffd60a;
 }
 
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.145 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.145 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.985 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.396 0.141 25.723);
-    --destructive-foreground: oklch(0.637 0.237 25.331);
-    --border: oklch(0.269 0 0);
-    --input: oklch(0.269 0 0);
-    --ring: oklch(0.439 0 0);
-    --chart-1: oklch(0.488 0.243 264.376);
-    --chart-2: oklch(0.696 0.17 162.48);
-    --chart-3: oklch(0.769 0.188 70.08);
-    --chart-4: oklch(0.627 0.265 303.9);
-    --chart-5: oklch(0.645 0.246 16.439);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.985 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(0.269 0 0);
-    --sidebar-ring: oklch(0.439 0 0);
+    --background: oklch(0.175 0.035 285);
+    --foreground: oklch(0.955 0.012 280);
+    --card: oklch(0.22 0.042 285);
+    --card-foreground: oklch(0.955 0.012 280);
+    --popover: oklch(0.245 0.045 285);
+    --popover-foreground: oklch(0.955 0.012 280);
+    --primary: #ff6bae;
+    --primary-foreground: #2b0318;
+    --secondary: oklch(0.29 0.05 283);
+    --secondary-foreground: oklch(0.955 0.012 280);
+    --muted: oklch(0.265 0.043 284);
+    --muted-foreground: oklch(0.75 0.03 280);
+    --accent: oklch(0.3 0.055 282);
+    --accent-foreground: oklch(0.97 0.01 280);
+    --destructive: oklch(0.53 0.2 27);
+    --destructive-foreground: oklch(0.8 0.11 22);
+    --border: oklch(0.325 0.045 283);
+    --input: oklch(0.44 0.05 282);
+    --ring: #ffd60a;
+    --success: oklch(0.85 0.13 155);
+    --success-soft: oklch(0.31 0.06 158);
+    --warning: oklch(0.89 0.13 92);
+    --warning-soft: oklch(0.33 0.058 80);
+    --info: oklch(0.83 0.08 262);
+    --info-soft: oklch(0.32 0.09 266);
+    --danger: oklch(0.83 0.09 20);
+    --danger-soft: oklch(0.31 0.085 22);
+    --chart-1: #ff6bae;
+    --chart-2: #7ea0ff;
+    --chart-3: #4cc98a;
+    --chart-4: #ffd60a;
+    --chart-5: #b9a3f0;
+    --sidebar: #0a2566;
+    --sidebar-foreground: #dfe7ff;
+    --sidebar-primary: #ffd60a;
+    --sidebar-primary-foreground: #1a1433;
+    --sidebar-accent: #ffd60a;
+    --sidebar-accent-foreground: #1a1433;
+    --sidebar-border: #2c4a94;
+    --sidebar-ring: #ffd60a;
+}
+
+/*
+ * Etalase tenant memakai token yang sama dengan nilai berbeda per template,
+ * sehingga keranjang, checkout, dan lacak pesanan ikut menyesuaikan.
+ */
+[data-etalase] {
+    /* Petakan ulang: nilai @theme dihitung di :root. */
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+    --background: oklch(0.965 0.004 255);
+    --foreground: oklch(0.22 0.02 260);
+    --card-foreground: oklch(0.22 0.02 260);
+    --primary: #1257c9;
+    --primary-foreground: #ffffff;
+    --secondary: oklch(0.935 0.02 257);
+    --secondary-foreground: oklch(0.35 0.12 260);
+    --muted: oklch(0.945 0.006 255);
+    --muted-foreground: oklch(0.47 0.02 258);
+    --accent: oklch(0.935 0.02 257);
+    --accent-foreground: oklch(0.35 0.12 260);
+    --border: oklch(0.885 0.008 255);
+    --input: oklch(0.78 0.015 255);
+    --ring: #1257c9;
+}
+
+.dark [data-etalase] {
+    --background: oklch(0.18 0.015 260);
+    --foreground: oklch(0.95 0.006 255);
+    --card: oklch(0.225 0.018 260);
+    --card-foreground: oklch(0.95 0.006 255);
+    --primary: #8ab4ff;
+    --primary-foreground: #06204f;
+    --secondary: oklch(0.29 0.03 260);
+    --secondary-foreground: oklch(0.95 0.006 255);
+    --muted: oklch(0.27 0.018 260);
+    --muted-foreground: oklch(0.75 0.015 257);
+    --accent: oklch(0.3 0.035 260);
+    --accent-foreground: oklch(0.96 0.006 255);
+    --border: oklch(0.33 0.02 260);
+    --input: oklch(0.45 0.025 260);
+    --ring: #8ab4ff;
+}
+
+[data-etalase='sepatu'] {
+    --background: #ffffff;
+    --foreground: oklch(0.2 0.02 165);
+    --card-foreground: oklch(0.2 0.02 165);
+    --primary: #0a5c43;
+    --secondary: oklch(0.945 0.02 165);
+    --secondary-foreground: #0a5c43;
+    --muted: oklch(0.955 0.007 165);
+    --muted-foreground: oklch(0.46 0.02 165);
+    --accent: oklch(0.945 0.02 165);
+    --accent-foreground: #0a5c43;
+    --border: oklch(0.885 0.01 165);
+    --input: oklch(0.76 0.018 165);
+    --ring: #0a5c43;
+    --radius: 0rem;
+}
+
+.dark [data-etalase='sepatu'] {
+    --background: oklch(0.175 0.018 168);
+    --foreground: oklch(0.95 0.01 160);
+    --card: oklch(0.22 0.022 168);
+    --card-foreground: oklch(0.95 0.01 160);
+    --primary: #6fd9ae;
+    --primary-foreground: #03291c;
+    --secondary: oklch(0.29 0.03 168);
+    --secondary-foreground: oklch(0.95 0.01 160);
+    --muted: oklch(0.265 0.022 168);
+    --muted-foreground: oklch(0.75 0.02 163);
+    --accent: oklch(0.3 0.035 168);
+    --accent-foreground: oklch(0.96 0.01 160);
+    --border: oklch(0.33 0.024 168);
+    --input: oklch(0.45 0.03 168);
+    --ring: #6fd9ae;
+}
+
+[data-etalase='mizanstore'] {
+    --background: #ffffff;
+    --foreground: oklch(0.23 0.015 20);
+    --card-foreground: oklch(0.23 0.015 20);
+    --primary: #c02626;
+    --secondary: oklch(0.945 0.022 20);
+    --secondary-foreground: #9b1c1c;
+    --muted: oklch(0.96 0.005 20);
+    --muted-foreground: oklch(0.47 0.015 20);
+    --accent: oklch(0.945 0.022 20);
+    --accent-foreground: #9b1c1c;
+    --border: oklch(0.895 0.007 20);
+    --input: oklch(0.77 0.012 20);
+    --ring: #c02626;
+    --radius: 0.375rem;
+}
+
+.dark [data-etalase='mizanstore'] {
+    --background: oklch(0.18 0.01 20);
+    --foreground: oklch(0.95 0.005 20);
+    --card: oklch(0.225 0.013 20);
+    --card-foreground: oklch(0.95 0.005 20);
+    --primary: #ff9a94;
+    --primary-foreground: #400a0a;
+    --secondary: oklch(0.29 0.03 20);
+    --secondary-foreground: oklch(0.95 0.005 20);
+    --muted: oklch(0.27 0.013 20);
+    --muted-foreground: oklch(0.75 0.012 20);
+    --accent: oklch(0.3 0.035 20);
+    --accent-foreground: oklch(0.96 0.005 20);
+    --border: oklch(0.33 0.015 20);
+    --input: oklch(0.45 0.02 20);
+    --ring: #ff9a94;
 }
 
 @layer base {
     * {
-        @apply border-border outline-ring/50;
+        @apply border-border outline-ring/60;
+    }
+
+    html {
+        scroll-behavior: smooth;
+        scrollbar-color: var(--input) transparent;
     }
 
     body {
         @apply bg-background text-foreground;
+        caret-color: var(--primary);
+    }
+
+    ::selection {
+        background: #ffd60a;
+        color: #1a1433;
+    }
+
+    h1,
+    h2,
+    h3 {
+        text-wrap: balance;
+    }
+
+    table,
+    dd {
+        font-variant-numeric: tabular-nums;
+    }
+
+    button:not(:disabled),
+    [role='button']:not(:disabled) {
+        cursor: pointer;
+    }
+
+    :is(a, button, summary):focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+}
+
+/* Huruf lukis: isi cat dengan garis luar putih seperti spanduk warung. */
+@utility huruf-lukis {
+    font-family: var(--font-display);
+    font-weight: 800;
+    paint-order: stroke fill;
+    -webkit-text-stroke: 0.13em #fff;
+    stroke-linejoin: round;
+}
+
+/* Kain spanduk: jahitan di tepi dalam. */
+@utility kain-jahit {
+    outline: 2px dashed color-mix(in oklab, currentColor 45%, transparent);
+    outline-offset: -10px;
+}
+
+@keyframes lukis {
+    from {
+        clip-path: inset(-15% 100% -15% -5%);
+    }
+
+    to {
+        clip-path: inset(-15% -5% -15% -5%);
+    }
+}
+
+@utility animate-lukis {
+    animation: lukis 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    ::before,
+    ::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
     }
 }

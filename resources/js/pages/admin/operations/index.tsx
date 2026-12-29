@@ -8,6 +8,8 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import Heading from '@/components/heading';
+import { StatusPill } from '@/components/status-pill';
+import { Notice } from '@/components/notice';
 import { Button } from '@/components/ui/button';
 import { formatDateTime } from '@/lib/format';
 import { dashboard as adminDashboard } from '@/routes/admin';
@@ -44,17 +46,6 @@ function formatBytes(value: number | null): string {
     }
 
     return `${(value / (1024 * 1024)).toFixed(1)} MB`;
-}
-
-function backupStatusClass(status: string): string {
-    switch (status) {
-        case 'completed':
-            return 'bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300';
-        case 'failed':
-            return 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300';
-        default:
-            return 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300';
-    }
 }
 
 export default function AdminOperationsIndex({
@@ -101,26 +92,20 @@ export default function AdminOperationsIndex({
     return (
         <>
             <Head title="Operasional" />
-            <div className="flex flex-col gap-6 p-4 md:p-6">
+            <div className="flex w-full max-w-7xl flex-col gap-6 p-4 md:p-8">
                 <Heading
                     title="Operasional"
                     description="Backup terjadwal database & file tenant, uji restore, health check, dan pemantauan error terpusat."
                 />
 
                 {flash?.success && (
-                    <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-900 dark:bg-green-950 dark:text-green-300">
-                        {flash.success}
-                    </div>
+                    <Notice tone="success">{flash.success}</Notice>
                 )}
-                {flash?.error && (
-                    <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-300">
-                        {flash.error}
-                    </div>
-                )}
+                {flash?.error && <Notice tone="danger">{flash.error}</Notice>}
 
                 <div className="grid gap-4 md:grid-cols-3">
-                    <div className="rounded-xl border border-sidebar-border/70 p-5 text-sm dark:border-sidebar-border">
-                        <h2 className="flex items-center gap-2 font-medium">
+                    <div className="rounded-lg border bg-card p-5 text-sm">
+                        <h2 className="flex items-center gap-2 text-base font-bold">
                             <HeartPulse className="size-4" /> Health Check
                         </h2>
                         <p className="mt-2 text-muted-foreground">
@@ -145,8 +130,8 @@ export default function AdminOperationsIndex({
                         </Button>
                     </div>
 
-                    <div className="rounded-xl border border-sidebar-border/70 p-5 text-sm dark:border-sidebar-border">
-                        <h2 className="flex items-center gap-2 font-medium">
+                    <div className="rounded-lg border bg-card p-5 text-sm">
+                        <h2 className="flex items-center gap-2 text-base font-bold">
                             <Activity className="size-4" /> Monitoring Error
                         </h2>
                         <p className="mt-2 text-muted-foreground">
@@ -175,8 +160,8 @@ export default function AdminOperationsIndex({
                         </Button>
                     </div>
 
-                    <div className="rounded-xl border border-sidebar-border/70 p-5 text-sm dark:border-sidebar-border">
-                        <h2 className="flex items-center gap-2 font-medium">
+                    <div className="rounded-lg border bg-card p-5 text-sm">
+                        <h2 className="flex items-center gap-2 text-base font-bold">
                             <DatabaseBackup className="size-4" /> Backup
                         </h2>
                         <p className="mt-2 text-muted-foreground">
@@ -202,9 +187,9 @@ export default function AdminOperationsIndex({
                 </div>
 
                 {monitoring.latest_completed_backup && (
-                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sidebar-border/70 p-5 text-sm dark:border-sidebar-border">
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card p-5 text-sm">
                         <div>
-                            <h2 className="flex items-center gap-2 font-medium">
+                            <h2 className="flex items-center gap-2 text-base font-bold">
                                 <ShieldCheck className="size-4" /> Backup
                                 Selesai Terbaru
                             </h2>
@@ -233,8 +218,8 @@ export default function AdminOperationsIndex({
                                     className={`mt-1 text-xs ${
                                         monitoring.latest_completed_backup
                                             .restore_test_result === 'passed'
-                                            ? 'text-green-700 dark:text-green-400'
-                                            : 'text-red-700 dark:text-red-400'
+                                            ? 'text-success'
+                                            : 'text-danger'
                                     }`}
                                 >
                                     Uji restore terakhir:{' '}
@@ -269,9 +254,9 @@ export default function AdminOperationsIndex({
                     </div>
                 )}
 
-                <div className="rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                    <div className="border-b border-sidebar-border/70 px-5 py-4 dark:border-sidebar-border">
-                        <h2 className="font-medium">Riwayat Backup</h2>
+                <div className="rounded-lg border bg-card">
+                    <div className="border-b px-5 py-4">
+                        <h2 className="text-base font-bold">Riwayat Backup</h2>
                     </div>
                     {backups.data.length === 0 ? (
                         <p className="px-5 py-8 text-center text-sm text-muted-foreground">
@@ -282,26 +267,26 @@ export default function AdminOperationsIndex({
                         <div className="overflow-x-auto">
                             <table className="w-full text-sm">
                                 <thead>
-                                    <tr className="border-b border-sidebar-border/70 text-left text-muted-foreground dark:border-sidebar-border">
-                                        <th className="px-4 py-3 font-medium">
+                                    <tr className="border-b bg-muted/60 text-left text-muted-foreground">
+                                        <th className="px-4 py-3 font-semibold">
                                             File
                                         </th>
-                                        <th className="px-4 py-3 font-medium">
+                                        <th className="px-4 py-3 font-semibold">
                                             Status
                                         </th>
-                                        <th className="px-4 py-3 font-medium">
+                                        <th className="px-4 py-3 font-semibold">
                                             Ukuran
                                         </th>
-                                        <th className="px-4 py-3 font-medium">
+                                        <th className="px-4 py-3 font-semibold">
                                             Tenant
                                         </th>
-                                        <th className="px-4 py-3 font-medium">
+                                        <th className="px-4 py-3 font-semibold">
                                             Mulai
                                         </th>
-                                        <th className="px-4 py-3 font-medium">
+                                        <th className="px-4 py-3 font-semibold">
                                             Uji Restore
                                         </th>
-                                        <th className="px-4 py-3 font-medium">
+                                        <th className="px-4 py-3 font-semibold">
                                             Aksi
                                         </th>
                                     </tr>
@@ -310,19 +295,17 @@ export default function AdminOperationsIndex({
                                     {backups.data.map((run) => (
                                         <tr
                                             key={run.id}
-                                            className="border-b border-sidebar-border/40 align-top last:border-0 dark:border-sidebar-border/40"
+                                            className="border-b align-top transition-colors last:border-0 hover:bg-muted/50"
                                         >
                                             <td className="px-4 py-3 font-mono text-xs">
                                                 {run.filename}
                                             </td>
                                             <td className="px-4 py-3">
-                                                <span
-                                                    className={`rounded-full px-2 py-0.5 text-xs font-medium ${backupStatusClass(run.status)}`}
-                                                >
+                                                <StatusPill status={run.status}>
                                                     {run.status}
-                                                </span>
+                                                </StatusPill>
                                                 {run.failure_reason && (
-                                                    <p className="mt-1 text-xs text-red-600 dark:text-red-400">
+                                                    <p className="mt-1 text-xs text-danger">
                                                         {run.failure_reason}
                                                     </p>
                                                 )}
@@ -343,8 +326,8 @@ export default function AdminOperationsIndex({
                                                             className={
                                                                 run.restore_test_result ===
                                                                 'passed'
-                                                                    ? 'text-green-700 dark:text-green-400'
-                                                                    : 'text-red-700 dark:text-red-400'
+                                                                    ? 'text-success'
+                                                                    : 'text-danger'
                                                             }
                                                         >
                                                             {
@@ -400,9 +383,9 @@ export default function AdminOperationsIndex({
                     )}
                 </div>
 
-                <div className="rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                    <div className="border-b border-sidebar-border/70 px-5 py-4 dark:border-sidebar-border">
-                        <h2 className="font-medium">Error Terbaru</h2>
+                <div className="rounded-lg border bg-card">
+                    <div className="border-b px-5 py-4">
+                        <h2 className="text-base font-bold">Error Terbaru</h2>
                     </div>
                     {recentErrors.length === 0 ? (
                         <p className="px-5 py-8 text-center text-sm text-muted-foreground">
@@ -412,17 +395,17 @@ export default function AdminOperationsIndex({
                         <div className="overflow-x-auto">
                             <table className="w-full text-sm">
                                 <thead>
-                                    <tr className="border-b border-sidebar-border/70 text-left text-muted-foreground dark:border-sidebar-border">
-                                        <th className="px-4 py-3 font-medium">
+                                    <tr className="border-b bg-muted/60 text-left text-muted-foreground">
+                                        <th className="px-4 py-3 font-semibold">
                                             Waktu
                                         </th>
-                                        <th className="px-4 py-3 font-medium">
+                                        <th className="px-4 py-3 font-semibold">
                                             Level
                                         </th>
-                                        <th className="px-4 py-3 font-medium">
+                                        <th className="px-4 py-3 font-semibold">
                                             Pesan
                                         </th>
-                                        <th className="px-4 py-3 font-medium">
+                                        <th className="px-4 py-3 font-semibold">
                                             Lokasi
                                         </th>
                                     </tr>
@@ -431,14 +414,14 @@ export default function AdminOperationsIndex({
                                     {recentErrors.map((event) => (
                                         <tr
                                             key={event.id}
-                                            className="border-b border-sidebar-border/40 align-top last:border-0 dark:border-sidebar-border/40"
+                                            className="border-b align-top transition-colors last:border-0 hover:bg-muted/50"
                                         >
                                             <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
                                                 {formatDateTime(
                                                     event.occurred_at,
                                                 )}
                                             </td>
-                                            <td className="px-4 py-3 text-xs font-semibold uppercase">
+                                            <td className="px-4 py-3 text-xs font-semibold">
                                                 {event.level}
                                             </td>
                                             <td className="px-4 py-3">

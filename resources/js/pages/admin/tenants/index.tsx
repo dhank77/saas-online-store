@@ -2,6 +2,9 @@ import { Head, Link, router } from '@inertiajs/react';
 import { Search } from 'lucide-react';
 import { useState } from 'react';
 import Heading from '@/components/heading';
+import { selectClass } from '@/lib/field-class';
+import { StatusPill } from '@/components/status-pill';
+import { Pagination } from '@/components/pagination';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { formatDateTime } from '@/lib/format';
@@ -19,21 +22,6 @@ const statuses = [
     { value: 'grace', label: 'Masa Tenggang' },
     { value: 'suspended', label: 'Suspended' },
 ];
-
-function statusClass(status: string): string {
-    switch (status) {
-        case 'active':
-            return 'bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300';
-        case 'trial':
-            return 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300';
-        case 'grace':
-            return 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300';
-        case 'suspended':
-            return 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300';
-        default:
-            return 'bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300';
-    }
-}
 
 export default function AdminTenantsIndex({
     tenants,
@@ -60,7 +48,7 @@ export default function AdminTenantsIndex({
     return (
         <>
             <Head title="Kelola Tenant" />
-            <div className="flex flex-col gap-6 p-4 md:p-6">
+            <div className="flex w-full max-w-7xl flex-col gap-6 p-4 md:p-8">
                 <Heading
                     title="Tenant"
                     description="Daftar semua toko/tenant, status langganan, dan akses cepat ke detail tenant."
@@ -82,7 +70,8 @@ export default function AdminTenantsIndex({
                     <select
                         value={status}
                         onChange={(event) => setStatus(event.target.value)}
-                        className="h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs"
+                        aria-label="Filter status"
+                        className={`${selectClass} sm:w-48`}
                     >
                         {statuses.map((option) => (
                             <option key={option.value} value={option.value}>
@@ -94,30 +83,30 @@ export default function AdminTenantsIndex({
                 </form>
 
                 {tenants.data.length === 0 ? (
-                    <p className="rounded-xl border border-dashed border-sidebar-border/70 px-6 py-12 text-center text-sm text-muted-foreground dark:border-sidebar-border">
+                    <p className="rounded-lg border border-dashed border-input px-6 py-12 text-center text-sm text-muted-foreground">
                         Tidak ada tenant yang cocok dengan filter.
                     </p>
                 ) : (
-                    <div className="overflow-x-auto rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
+                    <div className="overflow-x-auto rounded-lg border bg-card">
                         <table className="w-full text-sm">
                             <thead>
-                                <tr className="border-b border-sidebar-border/70 text-left text-muted-foreground dark:border-sidebar-border">
-                                    <th className="px-4 py-3 font-medium">
+                                <tr className="border-b bg-muted/60 text-left text-muted-foreground">
+                                    <th className="px-4 py-3 font-semibold">
                                         Toko
                                     </th>
-                                    <th className="px-4 py-3 font-medium">
+                                    <th className="px-4 py-3 font-semibold">
                                         Pemilik
                                     </th>
-                                    <th className="px-4 py-3 font-medium">
+                                    <th className="px-4 py-3 font-semibold">
                                         Status
                                     </th>
-                                    <th className="px-4 py-3 font-medium">
+                                    <th className="px-4 py-3 font-semibold">
                                         Berakhir
                                     </th>
-                                    <th className="px-4 py-3 font-medium">
+                                    <th className="px-4 py-3 font-semibold">
                                         Dibuat
                                     </th>
-                                    <th className="px-4 py-3 font-medium">
+                                    <th className="px-4 py-3 font-semibold">
                                         Aksi
                                     </th>
                                 </tr>
@@ -126,7 +115,7 @@ export default function AdminTenantsIndex({
                                 {tenants.data.map((tenant) => (
                                     <tr
                                         key={tenant.id}
-                                        className="border-b border-sidebar-border/40 last:border-0 dark:border-sidebar-border/40"
+                                        className="border-b transition-colors last:border-0 hover:bg-muted/50"
                                     >
                                         <td className="px-4 py-3">
                                             <Link
@@ -148,13 +137,15 @@ export default function AdminTenantsIndex({
                                             </p>
                                         </td>
                                         <td className="px-4 py-3">
-                                            <span
-                                                className={`rounded-full px-2 py-0.5 text-xs font-medium ${statusClass(tenant.subscription_status)}`}
+                                            <StatusPill
+                                                status={
+                                                    tenant.subscription_status
+                                                }
                                             >
                                                 {
                                                     tenant.subscription_status_label
                                                 }
-                                            </span>
+                                            </StatusPill>
                                         </td>
                                         <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
                                             {tenant.subscription_status ===
@@ -196,29 +187,7 @@ export default function AdminTenantsIndex({
                     </div>
                 )}
 
-                {tenants.last_page > 1 && (
-                    <nav className="flex flex-wrap gap-2">
-                        {tenants.links.map((link, index) => (
-                            <Button
-                                key={index}
-                                asChild
-                                size="sm"
-                                variant={link.active ? 'default' : 'outline'}
-                                disabled={!link.url}
-                            >
-                                {link.url ? (
-                                    <Link href={link.url}>
-                                        {link.label.replace(/&[^;]+;/g, '')}
-                                    </Link>
-                                ) : (
-                                    <span>
-                                        {link.label.replace(/&[^;]+;/g, '')}
-                                    </span>
-                                )}
-                            </Button>
-                        ))}
-                    </nav>
-                )}
+                {tenants.last_page > 1 && <Pagination links={tenants.links} />}
             </div>
         </>
     );

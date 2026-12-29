@@ -130,10 +130,8 @@ function CopyableValue({ value, label }: { value: string; label: string }) {
             >
                 {copied ? (
                     <>
-                        <Check className="size-3.5 text-green-600 dark:text-green-400" />
-                        <span className="text-green-600 dark:text-green-400">
-                            Tersalin
-                        </span>
+                        <Check className="size-3.5 text-success" />
+                        <span className="text-success">Tersalin</span>
                     </>
                 ) : (
                     <Copy className="size-3.5" />
@@ -224,14 +222,14 @@ export function CustomDomainInstructions({
     }
 
     return (
-        <div className="space-y-4 rounded-xl border border-blue-200/80 bg-blue-50/40 p-4 text-sm dark:border-blue-900/60 dark:bg-blue-950/20">
+        <div className="space-y-4 rounded-lg border bg-card p-4 text-sm md:p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex items-start gap-2.5">
-                    <Globe className="mt-0.5 size-4 shrink-0 text-blue-600 dark:text-blue-400" />
+                    <Globe className="mt-0.5 size-4 shrink-0 text-info" />
                     <div>
-                        <h3 className="font-medium text-foreground">
+                        <h3 className="text-base font-bold">
                             Instruksi Pengaturan Domain{' '}
-                            <span className="font-mono text-xs text-blue-700 dark:text-blue-300">
+                            <span className="font-mono text-xs text-info">
                                 ({parsed.normalized})
                             </span>
                         </h3>
@@ -263,18 +261,18 @@ export function CustomDomainInstructions({
 
             {dnsResult && canVerifySavedDns && (
                 <div
-                    className={`flex items-start gap-2 rounded-lg border px-3 py-2.5 text-xs ${
+                    className={`flex items-start gap-2 rounded-md px-3 py-2.5 text-xs ${
                         dnsResult.status === 'verified' &&
                         dnsResult.hosting_status === 'active'
-                            ? 'border-green-200 bg-green-50 text-green-800 dark:border-green-900 dark:bg-green-950 dark:text-green-300'
+                            ? 'bg-success-soft text-success'
                             : dnsResult.status === 'verified' &&
                                 dnsResult.hosting_status === 'provisioning_ssl'
-                              ? 'border-blue-200 bg-blue-50 text-blue-900 dark:border-blue-900 dark:bg-blue-950 dark:text-blue-200'
+                              ? 'bg-info-soft text-info'
                               : dnsResult.status === 'verified'
-                                ? 'border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200'
+                                ? 'bg-warning-soft text-warning'
                                 : dnsResult.status === 'misconfigured'
-                                  ? 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-300'
-                                  : 'border-neutral-200 bg-background text-muted-foreground dark:border-neutral-800'
+                                  ? 'bg-warning-soft text-warning'
+                                  : 'bg-muted text-muted-foreground'
                     }`}
                 >
                     {dnsResult.status === 'verified' &&
@@ -314,7 +312,7 @@ export function CustomDomainInstructions({
                 </div>
             )}
 
-            <ol className="list-decimal space-y-2.5 pl-4 text-xs text-foreground/90">
+            <ol className="list-decimal space-y-2.5 pl-4 text-sm">
                 <li>
                     Buka menu <strong>DNS Management / Zone Editor</strong>{' '}
                     untuk domain{' '}
@@ -385,7 +383,7 @@ export function CustomDomainInstructions({
                 </table>
             </div>
 
-            <div className="space-y-1.5 text-xs text-muted-foreground">
+            <div className="max-w-prose space-y-2 text-sm text-muted-foreground">
                 {!parsed.isApex && serverIp && (
                     <p className="flex items-start gap-1.5">
                         <Info className="mt-0.5 size-3.5 shrink-0" />
@@ -469,7 +467,7 @@ export function CustomDomainInstructions({
                 </p>
 
                 {isChangingExistingCustomDomain && previousDomain && (
-                    <p className="rounded-md border border-amber-200/80 bg-amber-50/70 px-2.5 py-2 text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200">
+                    <p className="rounded-md bg-warning-soft px-3 py-2 text-warning">
                         <strong>Mengganti domain dari {previousDomain}:</strong>{' '}
                         Biarkan record DNS pada domain lama tetap mengarah
                         selama maksimal <strong>30 hari</strong> bila Anda ingin

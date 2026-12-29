@@ -8,7 +8,7 @@ export default function CreateCategory({ store }: { store: Store }) {
     return (
         <>
             <Head title="Tambah Kategori" />
-            <div className="flex flex-col gap-6 p-4 md:p-6">
+            <div className="flex w-full max-w-7xl flex-col gap-6 p-4 md:p-8">
                 <Heading
                     title="Tambah Kategori"
                     description={`Untuk toko ${store.name}`}

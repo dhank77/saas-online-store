@@ -22,7 +22,7 @@ export default function StorefrontSuspended({
                     <p className="mt-5 text-xs font-bold tracking-[0.18em] text-[#1B4FD8] uppercase dark:text-[#8FB0FF]">
                         {store.domain}
                     </p>
-                    <h1 className="mt-2 font-display text-2xl font-extrabold">
+                    <h1 className="mt-2 font-sans text-2xl font-extrabold">
                         Toko sedang nonaktif
                     </h1>
                     <p className="mt-3 text-sm leading-relaxed text-[#544D44] dark:text-[#BDB5A9]">

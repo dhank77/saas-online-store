@@ -72,7 +72,7 @@ export default function StorefrontLayout({
         return (
             <>
                 <Head title={title ? `${title} — ${store.name}` : store.name} />
-                <div className="flex min-h-screen flex-col bg-white text-[#111827] selection:bg-[#0A6B4E] selection:text-white dark:bg-[#0C1110] dark:text-[#F3F4F6]">
+                <div data-etalase="sepatu" className="flex min-h-screen flex-col bg-white text-[#111827] selection:bg-[#0A6B4E] selection:text-white dark:bg-[#0C1110] dark:text-[#F3F4F6]">
                     <div className="bg-[#0A6B4E] px-4 py-2 text-center text-xs font-semibold text-white">
                         Yeay, lagi ada promo spesial di {store.name}!{' '}
                         <Link
@@ -280,7 +280,7 @@ export default function StorefrontLayout({
         return (
             <>
                 <Head title={title ? `${title} — ${store.name}` : store.name} />
-                <div className="flex min-h-screen flex-col bg-white text-[#1F2937] selection:bg-[#E03131] selection:text-white dark:bg-[#111114] dark:text-[#F3F4F6]">
+                <div data-etalase="mizanstore" className="flex min-h-screen flex-col bg-white text-[#1F2937] selection:bg-[#E03131] selection:text-white dark:bg-[#111114] dark:text-[#F3F4F6]">
                     <div className="border-b border-neutral-100 bg-neutral-50/80 text-[11px] text-neutral-500 dark:border-neutral-800 dark:bg-[#16161A] dark:text-neutral-400">
                         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-1.5 sm:px-6 lg:px-8">
                             <span className="truncate">
@@ -475,7 +475,7 @@ export default function StorefrontLayout({
     return (
         <>
             <Head title={title ? `${title} — ${store.name}` : store.name} />
-            <div className="flex min-h-screen flex-col bg-white text-[#1F2937] selection:bg-[#0077FF] selection:text-white dark:bg-[#0F1115] dark:text-[#F3F4F6]">
+            <div data-etalase="default" className="flex min-h-screen flex-col bg-white text-[#1F2937] selection:bg-[#0077FF] selection:text-white dark:bg-[#0F1115] dark:text-[#F3F4F6]">
                 {/* Light Gray Top Utility Strip (matching screenshot) */}
                 <div className="border-b border-[#EFEFEF] bg-[#F5F5F5] text-[#555555] dark:border-[#1E232E] dark:bg-[#14171F] dark:text-[#9CA3AF]">
                     <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-1.5 text-[11px] sm:px-6 lg:px-8">

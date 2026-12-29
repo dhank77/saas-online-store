@@ -1,5 +1,4 @@
 import { Form, Head } from '@inertiajs/react';
-import { ArrowRight, Globe, Store } from 'lucide-react';
 import { useState } from 'react';
 import GoogleButton from '@/components/google-button';
 import InputError from '@/components/input-error';
@@ -84,23 +83,17 @@ export default function Register({
                             readOnly
                         />
 
-                        {/* Claimed Store / Subdomain Label Section */}
-                        <div className="flex flex-col gap-3 rounded-xl border-2 border-dashed border-[#1B4FD8]/45 bg-[#F5EFE2] p-4 dark:border-[#6694FF]/40 dark:bg-[#141210]">
-                            <div className="flex items-center justify-between gap-2">
-                                <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold tracking-wide text-[#1B4FD8] uppercase dark:text-[#7AA3FF]">
-                                    <Store className="size-3.5" />
-                                    {hasClaimed
-                                        ? 'Link toko siap didaftarkan'
-                                        : 'Link toko pertama (opsional)'}
-                                </span>
-                            </div>
+                        <fieldset className="rounded-lg bg-kain p-4 text-tinta sm:p-5">
+                            <legend className="sr-only">Toko pertama</legend>
+                            <p className="mb-4 text-base font-bold">
+                                {hasClaimed
+                                    ? 'Link toko siap didaftarkan'
+                                    : 'Toko pertama (boleh diisi nanti)'}
+                            </p>
 
                             <div className="grid gap-3">
-                                <div className="grid gap-1.5">
-                                    <Label
-                                        htmlFor="store_name"
-                                        className="text-xs font-bold tracking-wide text-[#4A443C] uppercase dark:text-[#C5BEB2]"
-                                    >
+                                <div className="grid gap-2">
+                                    <Label htmlFor="store_name">
                                         Nama Usaha / Toko
                                     </Label>
                                     <Input
@@ -114,22 +107,16 @@ export default function Register({
                                             )
                                         }
                                         placeholder="Contoh: Dapur Kue Sari"
-                                        className="h-9 rounded-lg border-2 border-[#1A1815]/18 bg-[#FFFDF7] text-sm font-semibold focus-visible:border-[#1B4FD8] dark:border-[#F5EFE2]/20 dark:bg-[#1C1916] dark:focus-visible:border-[#6694FF]"
+                                        className="h-11 border-transparent bg-white font-semibold text-tinta placeholder:text-[#625c78] focus-visible:border-biru focus-visible:ring-biru dark:bg-white"
                                     />
                                     <InputError message={errors.store_name} />
                                 </div>
 
-                                <div className="grid gap-1.5">
-                                    <Label
-                                        htmlFor="store_slug"
-                                        className="text-xs font-bold tracking-wide text-[#4A443C] uppercase dark:text-[#C5BEB2]"
-                                    >
+                                <div className="grid gap-2">
+                                    <Label htmlFor="store_slug">
                                         Alamat Subdomain
                                     </Label>
-                                    <div className="flex items-center overflow-hidden rounded-lg border-2 border-[#1A1815]/18 bg-[#FFFDF7] focus-within:border-[#1B4FD8] dark:border-[#F5EFE2]/20 dark:bg-[#1C1916] dark:focus-within:border-[#6694FF]">
-                                        <span className="flex items-center pl-2.5 text-[#1B4FD8] dark:text-[#7AA3FF]">
-                                            <Globe className="size-3.5" />
-                                        </span>
+                                    <div className="flex items-center overflow-hidden rounded-md bg-white focus-within:ring-[3px] focus-within:ring-biru">
                                         <input
                                             id="store_slug"
                                             type="text"
@@ -141,25 +128,20 @@ export default function Register({
                                                 )
                                             }
                                             placeholder="dapur-kue-sari"
-                                            className="h-9 min-w-0 flex-1 bg-transparent px-2 font-mono text-xs font-bold outline-none placeholder:font-normal placeholder:text-[#847C71] dark:placeholder:text-[#968E83]"
+                                            className="h-11 min-w-0 flex-1 bg-transparent px-3 text-base font-bold outline-none placeholder:font-normal placeholder:text-[#625c78] md:text-sm"
                                         />
-                                        <span className="shrink-0 border-l border-dashed border-[#1A1815]/20 bg-[#F5EFE2] px-2.5 py-2 font-mono text-[11px] font-medium text-[#544D44] dark:border-[#F5EFE2]/20 dark:bg-[#141210] dark:text-[#B4ACA0]">
+                                        <span className="max-w-[55%] shrink-0 truncate pr-3 text-sm font-semibold text-biru">
                                             .{centralDomain}
                                         </span>
                                     </div>
                                     <InputError message={errors.store_slug} />
                                 </div>
                             </div>
-                        </div>
+                        </fieldset>
 
                         <div className="grid gap-4">
-                            <div className="grid gap-1.5">
-                                <Label
-                                    htmlFor="name"
-                                    className="text-xs font-bold tracking-wide text-[#4A443C] uppercase dark:text-[#C5BEB2]"
-                                >
-                                    Nama Lengkap Anda
-                                </Label>
+                            <div className="grid gap-2">
+                                <Label htmlFor="name">Nama Lengkap Anda</Label>
                                 <Input
                                     id="name"
                                     type="text"
@@ -169,18 +151,13 @@ export default function Register({
                                     autoComplete="name"
                                     name="name"
                                     placeholder="Nama pemilik toko"
-                                    className="h-10 rounded-lg border-2 border-[#1A1815]/18 bg-[#F5EFE2] font-medium focus-visible:border-[#1B4FD8] dark:border-[#F5EFE2]/20 dark:bg-[#141210] dark:focus-visible:border-[#6694FF]"
+                                    className="h-11"
                                 />
                                 <InputError message={errors.name} />
                             </div>
 
-                            <div className="grid gap-1.5">
-                                <Label
-                                    htmlFor="email"
-                                    className="text-xs font-bold tracking-wide text-[#4A443C] uppercase dark:text-[#C5BEB2]"
-                                >
-                                    Alamat Email
-                                </Label>
+                            <div className="grid gap-2">
+                                <Label htmlFor="email">Alamat Email</Label>
                                 <Input
                                     id="email"
                                     type="email"
@@ -189,18 +166,13 @@ export default function Register({
                                     autoComplete="email"
                                     name="email"
                                     placeholder="nama@usahaanda.com"
-                                    className="h-10 rounded-lg border-2 border-[#1A1815]/18 bg-[#F5EFE2] font-medium focus-visible:border-[#1B4FD8] dark:border-[#F5EFE2]/20 dark:bg-[#141210] dark:focus-visible:border-[#6694FF]"
+                                    className="h-11"
                                 />
                                 <InputError message={errors.email} />
                             </div>
 
-                            <div className="grid gap-1.5">
-                                <Label
-                                    htmlFor="password"
-                                    className="text-xs font-bold tracking-wide text-[#4A443C] uppercase dark:text-[#C5BEB2]"
-                                >
-                                    Kata Sandi
-                                </Label>
+                            <div className="grid gap-2">
+                                <Label htmlFor="password">Kata Sandi</Label>
                                 <PasswordInput
                                     id="password"
                                     required
@@ -209,16 +181,13 @@ export default function Register({
                                     name="password"
                                     placeholder="Buat kata sandi"
                                     passwordrules={passwordRules}
-                                    className="h-10 rounded-lg border-2 border-[#1A1815]/18 bg-[#F5EFE2] font-medium focus-visible:border-[#1B4FD8] dark:border-[#F5EFE2]/20 dark:bg-[#141210] dark:focus-visible:border-[#6694FF]"
+                                    className="h-11"
                                 />
                                 <InputError message={errors.password} />
                             </div>
 
-                            <div className="grid gap-1.5">
-                                <Label
-                                    htmlFor="password_confirmation"
-                                    className="text-xs font-bold tracking-wide text-[#4A443C] uppercase dark:text-[#C5BEB2]"
-                                >
+                            <div className="grid gap-2">
+                                <Label htmlFor="password_confirmation">
                                     Konfirmasi Kata Sandi
                                 </Label>
                                 <PasswordInput
@@ -229,7 +198,7 @@ export default function Register({
                                     name="password_confirmation"
                                     placeholder="Ulangi kata sandi"
                                     passwordrules={passwordRules}
-                                    className="h-10 rounded-lg border-2 border-[#1A1815]/18 bg-[#F5EFE2] font-medium focus-visible:border-[#1B4FD8] dark:border-[#F5EFE2]/20 dark:bg-[#141210] dark:focus-visible:border-[#6694FF]"
+                                    className="h-11"
                                 />
                                 <InputError
                                     message={errors.password_confirmation}
@@ -238,7 +207,8 @@ export default function Register({
 
                             <Button
                                 type="submit"
-                                className="mt-1 h-11 w-full rounded-lg bg-[#D13B24] font-bold text-[#FFF9EE] hover:bg-[#B8301B] dark:bg-[#E5533B] dark:text-[#141210] dark:hover:bg-[#EF6852]"
+                                size="lg"
+                                className="mt-1 w-full"
                                 tabIndex={5}
                                 data-test="register-user-button"
                             >
@@ -246,18 +216,13 @@ export default function Register({
                                 {hasClaimed
                                     ? 'Daftar & Aktifkan Toko'
                                     : 'Buat Akun Gratis'}
-                                <ArrowRight className="size-4" />
                             </Button>
                             <InputError message={errors.recaptcha_token} />
                         </div>
 
-                        <div className="border-t-2 border-dashed border-[#1A1815]/15 pt-4 text-center text-sm text-[#544D44] dark:border-[#F5EFE2]/15 dark:text-[#B4ACA0]">
+                        <div className="text-center text-sm text-muted-foreground">
                             Sudah punya akun?{' '}
-                            <TextLink
-                                href={login()}
-                                tabIndex={6}
-                                className="font-bold text-[#1B4FD8] decoration-[#1B4FD8]/40 hover:text-[#1540B0] dark:text-[#7AA3FF]"
-                            >
+                            <TextLink href={login()} tabIndex={6}>
                                 Masuk di sini
                             </TextLink>
                         </div>

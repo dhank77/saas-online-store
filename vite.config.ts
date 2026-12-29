@@ -12,14 +12,21 @@ export default defineConfig({
             input: ['resources/css/app.css', 'resources/js/app.tsx'],
             refresh: true,
             fonts: [
-                bunny('Instrument Sans', {
-                    weights: [400, 500, 600],
+                bunny('Figtree', {
+                    weights: [400, 500, 600, 700, 800],
+                    preload: [{ weight: 400 }, { weight: 600 }],
                 }),
-                bunny('Bricolage Grotesque', {
-                    weights: [500, 600, 700, 800],
+                bunny('Sansita Swashed', {
+                    weights: [700, 800],
+                    preload: false,
+                }),
+                bunny('Barlow Condensed', {
+                    weights: [600, 700],
+                    preload: false,
                 }),
                 bunny('JetBrains Mono', {
-                    weights: [400, 500],
+                    weights: [500],
+                    preload: false,
                 }),
             ],
         }),

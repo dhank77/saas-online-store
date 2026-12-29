@@ -195,7 +195,7 @@ export default function MizanstoreTemplate({
     return (
         <>
             <Head title={store.name} />
-            <div className="flex min-h-screen flex-col bg-white text-[#1F2937] selection:bg-[#E03131] selection:text-white dark:bg-[#111114] dark:text-[#F3F4F6]">
+            <div data-etalase="mizanstore" className="flex min-h-screen flex-col bg-white text-[#1F2937] selection:bg-[#E03131] selection:text-white dark:bg-[#111114] dark:text-[#F3F4F6]">
                 {/* Top Minimal Utility Strip */}
                 <div className="border-b border-neutral-100 bg-neutral-50/80 text-[11px] text-neutral-500 dark:border-neutral-800 dark:bg-[#16161A] dark:text-neutral-400">
                     <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-1.5 sm:px-6 lg:px-8">
