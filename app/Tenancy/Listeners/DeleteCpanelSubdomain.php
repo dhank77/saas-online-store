@@ -7,6 +7,7 @@ namespace App\Tenancy\Listeners;
 use App\Services\CpanelService;
 use Stancl\Tenancy\Database\Models\Domain;
 use Stancl\Tenancy\Events\DomainDeleted;
+use Throwable;
 
 class DeleteCpanelSubdomain
 {
@@ -18,6 +19,20 @@ class DeleteCpanelSubdomain
             return;
         }
 
-        $this->cpanel->deleteSubdomain($event->domain->domain);
+        $fqdn = $event->domain->domain;
+
+        if ($this->cpanel->extractSubdomainLabel($fqdn) !== null) {
+            $this->cpanel->deleteSubdomain($fqdn);
+
+            return;
+        }
+
+        if ($this->cpanel->managesCustomDomains()) {
+            try {
+                $this->cpanel->deleteCustomDomain($fqdn);
+            } catch (Throwable $e) {
+                report($e);
+            }
+        }
     }
 }

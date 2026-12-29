@@ -47,6 +47,8 @@ return [
         'db_user' => env('CPANEL_DB_USER'),
         'db_prefix' => env('CPANEL_DB_PREFIX'),
         'manage_subdomains' => filter_var(env('CPANEL_MANAGE_SUBDOMAINS', true), FILTER_VALIDATE_BOOL),
+        'manage_custom_domains' => filter_var(env('CPANEL_MANAGE_CUSTOM_DOMAINS', true), FILTER_VALIDATE_BOOL),
+        'cpapi2_binary' => env('CPANEL_CPAPI2_BINARY'),
         'root_domain' => env('CPANEL_ROOT_DOMAIN'),
         'subdomain_docroot' => env('CPANEL_SUBDOMAIN_DOCROOT'),
     ],

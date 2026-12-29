@@ -15,6 +15,17 @@ export type DnsCheckResult = {
     expected_cname: string;
     expected_ip: string | null;
     message: string;
+    hosting_status?:
+        | 'active'
+        | 'provisioning_ssl'
+        | 'docroot_mismatch'
+        | 'cpanel_error'
+        | 'manual_required'
+        | 'not_checked';
+    ssl_active?: boolean;
+    autossl_triggered?: boolean;
+    expected_docroot?: string | null;
+    hosting_message?: string | null;
 };
 
 export type StoreTemplateOption = {

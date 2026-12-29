@@ -33,6 +33,11 @@ class CpanelService
         return (bool) config('services.cpanel.manage_subdomains', true);
     }
 
+    public function managesCustomDomains(): bool
+    {
+        return (bool) config('services.cpanel.manage_custom_domains', true);
+    }
+
     public function activeTransport(): ?string
     {
         return $this->activeTransport;
@@ -347,6 +352,449 @@ class CpanelService
         }
     }
 
+    public function isExternalCustomDomain(string $fqdn): bool
+    {
+        $host = strtolower(trim($fqdn));
+
+        if ($host === '' || preg_match('/^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/', $host) !== 1) {
+            return false;
+        }
+
+        $rootDomain = $this->rootDomain();
+
+        return $host !== $rootDomain && ! str_ends_with($host, '.'.$rootDomain);
+    }
+
+    /**
+     * Deterministic internal subdomain label required by cPanel `AddonDomain::addaddondomain`.
+     */
+    public function formatAddonSubdomainLabel(string $fqdn): string
+    {
+        $host = strtolower(trim($fqdn));
+        $slug = trim((string) preg_replace('/[^a-z0-9]+/', '-', $host), '-');
+        $slug = substr($slug !== '' ? $slug : 'domain', 0, 18);
+        $slug = rtrim($slug, '-');
+        $hash = substr(hash('sha256', $host), 0, 6);
+
+        return 'cd-'.$slug.'-'.$hash;
+    }
+
+    /**
+     * Inspect how a custom domain is currently configured inside cPanel (`DomainInfo::domains_data`).
+     *
+     * @return array{
+     *     registered: bool,
+     *     type: 'main'|'addon'|'subdomain'|'parked'|null,
+     *     document_root: string|null,
+     *     expected_docroot: string,
+     *     docroot_matches: bool,
+     *     subdomain_key: string|null,
+     * }
+     */
+    public function inspectCustomDomain(string $fqdn): array
+    {
+        $host = strtolower(trim($fqdn));
+        $expectedDocroot = $this->resolveSubdomainDocroot();
+        $response = $this->uapi('DomainInfo', 'domains_data');
+        $data = is_array($response['data'] ?? null) ? $response['data'] : [];
+
+        $mainDomain = is_array($data['main_domain'] ?? null) ? $data['main_domain'] : [];
+        $mainDocroot = isset($mainDomain['documentroot']) && is_string($mainDomain['documentroot'])
+            ? $mainDomain['documentroot']
+            : null;
+
+        if (isset($mainDomain['domain']) && strtolower((string) $mainDomain['domain']) === $host) {
+            return [
+                'registered' => true,
+                'type' => 'main',
+                'document_root' => $mainDocroot,
+                'expected_docroot' => $expectedDocroot,
+                'docroot_matches' => $this->documentRootMatches($mainDocroot, $expectedDocroot),
+                'subdomain_key' => null,
+            ];
+        }
+
+        foreach (['addon_domains' => 'addon', 'sub_domains' => 'subdomain', 'parked_domains' => 'parked'] as $key => $type) {
+            $items = is_array($data[$key] ?? null) ? $data[$key] : [];
+            foreach ($items as $item) {
+                if (is_string($item) && strtolower($item) === $host) {
+                    $effectiveDocroot = $type === 'parked' ? $mainDocroot : null;
+
+                    return [
+                        'registered' => true,
+                        'type' => $type,
+                        'document_root' => $effectiveDocroot,
+                        'expected_docroot' => $expectedDocroot,
+                        'docroot_matches' => $effectiveDocroot !== null
+                            ? $this->documentRootMatches($effectiveDocroot, $expectedDocroot)
+                            : false,
+                        'subdomain_key' => null,
+                    ];
+                }
+
+                if (is_array($item) && strtolower((string) ($item['domain'] ?? '')) === $host) {
+                    $docroot = isset($item['documentroot']) && is_string($item['documentroot'])
+                        ? $item['documentroot']
+                        : ($type === 'parked' ? $mainDocroot : null);
+                    $subdomainKey = isset($item['domainkey']) && is_string($item['domainkey']) && $item['domainkey'] !== ''
+                        ? $item['domainkey']
+                        : (isset($item['sub_domain']) && is_string($item['sub_domain']) ? $item['sub_domain'] : null);
+
+                    return [
+                        'registered' => true,
+                        'type' => $type,
+                        'document_root' => $docroot,
+                        'expected_docroot' => $expectedDocroot,
+                        'docroot_matches' => $this->documentRootMatches($docroot, $expectedDocroot),
+                        'subdomain_key' => $subdomainKey,
+                    ];
+                }
+            }
+        }
+
+        return [
+            'registered' => false,
+            'type' => null,
+            'document_root' => null,
+            'expected_docroot' => $expectedDocroot,
+            'docroot_matches' => false,
+            'subdomain_key' => null,
+        ];
+    }
+
+    /**
+     * Check whether cPanel has an active, non-self-signed SSL certificate covering `$fqdn`.
+     */
+    public function hasActiveSsl(string $fqdn): bool
+    {
+        $host = strtolower(trim($fqdn));
+
+        if ($host === '') {
+            return false;
+        }
+
+        try {
+            $response = $this->uapi('SSL', 'installed_hosts');
+        } catch (CpanelApiException) {
+            return false;
+        }
+
+        $hosts = is_array($response['data'] ?? null) ? $response['data'] : [];
+
+        foreach ($hosts as $entry) {
+            if (! is_array($entry)) {
+                continue;
+            }
+
+            $cert = is_array($entry['certificate'] ?? null) ? $entry['certificate'] : [];
+
+            if ((int) ($cert['is_self_signed'] ?? $entry['is_self_signed'] ?? 0) === 1) {
+                continue;
+            }
+
+            if (isset($cert['not_after']) && (int) $cert['not_after'] > 0 && (int) $cert['not_after'] <= time()) {
+                continue;
+            }
+
+            $domains = [];
+            if (is_array($entry['domains'] ?? null)) {
+                $domains = array_merge($domains, $entry['domains']);
+            }
+            if (is_array($cert['domains'] ?? null)) {
+                $domains = array_merge($domains, $cert['domains']);
+            }
+            if (isset($entry['servername']) && is_string($entry['servername'])) {
+                $domains[] = $entry['servername'];
+            }
+
+            foreach ($domains as $candidate) {
+                if (! is_string($candidate)) {
+                    continue;
+                }
+
+                $pattern = strtolower(trim($candidate));
+                if ($pattern === $host) {
+                    return true;
+                }
+
+                if (str_starts_with($pattern, '*.')) {
+                    $wildcardBase = substr($pattern, 2);
+                    $suffix = '.'.$wildcardBase;
+                    if (str_ends_with($host, $suffix)) {
+                        $prefix = substr($host, 0, -strlen($suffix));
+                        if ($prefix !== '' && ! str_contains($prefix, '.')) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Trigger cPanel AutoSSL check (`SSL::start_autossl_check`) so newly added
+     * custom domains receive their free Let's Encrypt / Sectigo certificate immediately.
+     */
+    public function startAutoSsl(): bool
+    {
+        try {
+            $this->uapi('SSL', 'start_autossl_check');
+
+            return true;
+        } catch (CpanelApiException) {
+            return false;
+        }
+    }
+
+    /**
+     * Ensure a custom domain is registered in cPanel pointing to the Laravel `public`
+     * document root (not the hosting account's unrelated primary domain) and trigger AutoSSL.
+     *
+     * @return array{
+     *     registered: bool,
+     *     created: bool,
+     *     docroot_matches: bool,
+     *     expected_docroot: string,
+     *     actual_docroot: string|null,
+     *     ssl_active: bool,
+     *     autossl_triggered: bool,
+     * }
+     */
+    public function provisionCustomDomain(string $fqdn): array
+    {
+        $host = strtolower(trim($fqdn));
+        $expectedDocroot = $this->resolveSubdomainDocroot();
+
+        if (! $this->isEnabled() || ! $this->managesCustomDomains()) {
+            return [
+                'registered' => false,
+                'created' => false,
+                'docroot_matches' => false,
+                'expected_docroot' => $expectedDocroot,
+                'actual_docroot' => null,
+                'ssl_active' => false,
+                'autossl_triggered' => false,
+            ];
+        }
+
+        $rootDomain = $this->rootDomain();
+
+        // Multi-level subdomain under rootDomain (e.g. toko.kedai.rootdomain.id)
+        if ($host !== $rootDomain && str_ends_with($host, '.'.$rootDomain)) {
+            $subPrefix = substr($host, 0, -strlen('.'.$rootDomain));
+            $state = $this->inspectCustomDomain($host);
+            $created = false;
+
+            if (! $state['registered']) {
+                $this->uapi('SubDomain', 'addsubdomain', [
+                    'domain' => $subPrefix,
+                    'rootdomain' => $rootDomain,
+                    'dir' => $expectedDocroot,
+                ]);
+                $created = true;
+                $state = [
+                    'registered' => true,
+                    'document_root' => $expectedDocroot,
+                    'docroot_matches' => true,
+                ];
+            }
+
+            $sslActive = $this->hasActiveSsl($host);
+            $autoSslTriggered = ! $sslActive ? $this->startAutoSsl() : false;
+
+            return [
+                'registered' => true,
+                'created' => $created,
+                'docroot_matches' => $state['docroot_matches'],
+                'expected_docroot' => $expectedDocroot,
+                'actual_docroot' => $state['document_root'],
+                'ssl_active' => $sslActive,
+                'autossl_triggered' => $autoSslTriggered,
+            ];
+        }
+
+        if (! $this->isExternalCustomDomain($host)) {
+            return [
+                'registered' => true,
+                'created' => false,
+                'docroot_matches' => true,
+                'expected_docroot' => $expectedDocroot,
+                'actual_docroot' => $expectedDocroot,
+                'ssl_active' => $this->hasActiveSsl($host),
+                'autossl_triggered' => false,
+            ];
+        }
+
+        $state = $this->inspectCustomDomain($host);
+        $created = false;
+
+        // If the domain was previously parked as an Alias on a different primary site
+        // (e.g. parked on public_html of another website while this SaaS app runs in its own docroot),
+        // unpark it first so we can re-bind it to the Laravel public docroot.
+        if ($state['registered'] && $state['type'] === 'parked' && ! $state['docroot_matches']) {
+            $this->uapi('Park', 'unpark', ['domain' => $host]);
+            $state['registered'] = false;
+        }
+
+        if (! $state['registered']) {
+            $this->addExternalDomainToCpanel($host, $expectedDocroot);
+            $created = true;
+            $state = [
+                'registered' => true,
+                'document_root' => $expectedDocroot,
+                'docroot_matches' => true,
+            ];
+        }
+
+        $sslActive = $this->hasActiveSsl($host);
+        $autoSslTriggered = ! $sslActive ? $this->startAutoSsl() : false;
+
+        return [
+            'registered' => $state['registered'],
+            'created' => $created,
+            'docroot_matches' => $state['docroot_matches'],
+            'expected_docroot' => $expectedDocroot,
+            'actual_docroot' => $state['document_root'],
+            'ssl_active' => $sslActive,
+            'autossl_triggered' => $autoSslTriggered,
+        ];
+    }
+
+    public function deleteCustomDomain(string $fqdn): void
+    {
+        if (! $this->isEnabled() || ! $this->managesCustomDomains()) {
+            return;
+        }
+
+        $host = strtolower(trim($fqdn));
+
+        if (! $this->isExternalCustomDomain($host)) {
+            return;
+        }
+
+        try {
+            $state = $this->inspectCustomDomain($host);
+        } catch (CpanelApiException) {
+            return;
+        }
+
+        if (! $state['registered'] || $state['type'] === 'main') {
+            return;
+        }
+
+        try {
+            if ($state['type'] === 'parked') {
+                $this->uapi('Park', 'unpark', ['domain' => $host]);
+
+                return;
+            }
+
+            if ($state['type'] === 'addon') {
+                $subdomainKey = $state['subdomain_key'];
+
+                if ($subdomainKey === null || $subdomainKey === '') {
+                    $subdomainKey = $this->lookupAddonSubdomainKey($host);
+                }
+
+                if ($subdomainKey !== null && $subdomainKey !== '') {
+                    $this->callAddonDomainApi('deladdondomain', [
+                        'domain' => $host,
+                        'subdomain' => $subdomainKey,
+                    ]);
+                }
+            }
+        } catch (CpanelApiException $e) {
+            if ($this->isNotFoundMessage($e->getMessage())) {
+                return;
+            }
+
+            throw $e;
+        }
+    }
+
+    protected function addExternalDomainToCpanel(string $host, string $expectedDocroot): void
+    {
+        $subLabel = $this->formatAddonSubdomainLabel($host);
+
+        try {
+            $this->callAddonDomainApi('addaddondomain', [
+                'newdomain' => $host,
+                'subdomain' => $subLabel,
+                'dir' => $expectedDocroot,
+            ]);
+        } catch (CpanelApiException $e) {
+            if ($this->isAlreadyExistsMessage($e->getMessage())) {
+                return;
+            }
+
+            // Fallback to Alias/Parked domain ONLY if the Laravel app actually lives in
+            // the main account's `public_html` and addon domain quota is 0.
+            if ($expectedDocroot === 'public_html' && $this->isQuotaExceededMessage($e->getMessage())) {
+                $this->uapi('Park', 'park', ['domain' => $host]);
+
+                return;
+            }
+
+            throw $e;
+        }
+    }
+
+    /**
+     * Execute an `AddonDomain` action via cPanel API 2 (`cpapi2` / `/json-api/cpanel`),
+     * which is available across all cPanel & WHM versions.
+     *
+     * @param  array<string, scalar>  $params
+     * @return array<string, mixed>
+     */
+    protected function callAddonDomainApi(string $function, array $params): array
+    {
+        return $this->cpapi2('AddonDomain', $function, $params);
+    }
+
+    protected function lookupAddonSubdomainKey(string $host): ?string
+    {
+        $result = $this->cpapi2('AddonDomain', 'listaddondomains');
+        $rows = is_array($result['data'] ?? null) ? $result['data'] : [];
+
+        foreach ($rows as $row) {
+            if (! is_array($row) || strtolower((string) ($row['domain'] ?? '')) !== $host) {
+                continue;
+            }
+
+            $key = (string) ($row['domainkey'] ?? $row['fullsubdomain'] ?? $row['subdomain'] ?? '');
+
+            if ($key !== '') {
+                return $key;
+            }
+        }
+
+        return null;
+    }
+
+    protected function documentRootMatches(?string $actualDocroot, string $expectedRelativeDocroot): bool
+    {
+        if ($actualDocroot === null || trim($actualDocroot) === '') {
+            return false;
+        }
+
+        $actual = rtrim(str_replace('\\', '/', trim($actualDocroot)), '/');
+        $expected = trim(str_replace('\\', '/', $expectedRelativeDocroot), '/');
+
+        if ($actual === $expected || $actual === '/'.$expected) {
+            return true;
+        }
+
+        $username = $this->username();
+
+        if (preg_match('#^/home[^/]*/'.preg_quote($username, '#').'/'.preg_quote($expected, '#').'$#', $actual) === 1) {
+            return true;
+        }
+
+        return str_ends_with($actual, '/'.$username.'/'.$expected);
+    }
+
     /**
      * Non-destructive health check for `php artisan tenancy:cpanel-check`.
      *
@@ -447,6 +895,288 @@ class CpanelService
         }
 
         return $this->uapiViaHttp($module, $function, $params, $cliError);
+    }
+
+    /**
+     * Execute a cPanel API 2 call via local `/usr/bin/cpapi2` or HTTPS `/json-api/cpanel`
+     * (used for `AddonDomain` operations which live in API 2 on cPanel & WHM).
+     *
+     * @param  array<string, scalar>  $params
+     * @return array<string, mixed>
+     */
+    public function cpapi2(string $module, string $function, array $params = []): array
+    {
+        if (preg_match('/^[A-Za-z0-9_]+$/', $module) !== 1 || preg_match('/^[A-Za-z0-9_]+$/', $function) !== 1) {
+            throw new CpanelApiException('Modul atau fungsi API2 cPanel tidak valid.');
+        }
+
+        foreach (array_keys($params) as $paramKey) {
+            if (preg_match('/^[A-Za-z0-9_-]+$/', (string) $paramKey) !== 1) {
+                throw new CpanelApiException('Nama parameter API2 cPanel tidak valid: '.$paramKey);
+            }
+        }
+
+        $driver = strtolower(trim((string) config('services.cpanel.driver', 'auto')));
+        if ($driver === '') {
+            $driver = 'auto';
+        }
+
+        if (! in_array($driver, ['auto', 'cli', 'http'], true)) {
+            throw new CpanelApiException('CPANEL_DRIVER tidak valid (gunakan auto, cli, atau http).');
+        }
+
+        $cliError = null;
+
+        if ($driver === 'cli' || $driver === 'auto') {
+            $binary = $this->resolveCpapi2Binary($driver);
+
+            if ($binary !== null) {
+                try {
+                    return $this->cpapi2ViaCli($binary, $module, $function, $params);
+                } catch (CpanelTransportException $e) {
+                    if ($driver === 'cli') {
+                        throw new CpanelApiException($e->getMessage(), 0, $e);
+                    }
+
+                    $cliError = $e->getMessage();
+                }
+            } elseif ($driver === 'cli') {
+                throw new CpanelApiException('Binary CLI cPanel API2 (/usr/bin/cpapi2) tidak ditemukan atau proc_open dinonaktifkan.');
+            }
+        }
+
+        return $this->cpapi2ViaHttp($module, $function, $params, $cliError);
+    }
+
+    /**
+     * @param  array<string, scalar>  $params
+     * @return array<string, mixed>
+     */
+    protected function cpapi2ViaCli(string $binary, string $module, string $function, array $params): array
+    {
+        $command = [$binary, '--output=json'];
+
+        if (function_exists('posix_geteuid') && posix_geteuid() === 0) {
+            $command[] = '--user='.$this->username();
+        }
+
+        $command[] = $module;
+        $command[] = $function;
+
+        foreach ($params as $key => $value) {
+            $command[] = $key.'='.(string) $value;
+        }
+
+        $timeout = max(5, (int) config('services.cpanel.timeout', 30));
+
+        try {
+            $result = Process::timeout($timeout)->run($command);
+        } catch (Throwable $e) {
+            throw new CpanelTransportException('Eksekusi CLI cpapi2 gagal: '.$e->getMessage(), 0, $e);
+        }
+
+        $stdout = trim($result->output());
+
+        if ($stdout === '') {
+            $stderr = trim($result->errorOutput());
+            throw new CpanelTransportException(
+                'CLI cpapi2 tidak mengembalikan output JSON'.($stderr !== '' ? ' ('.mb_substr($stderr, 0, 200).')' : '.'),
+            );
+        }
+
+        $decoded = json_decode($stdout, true);
+
+        if (! is_array($decoded)) {
+            throw new CpanelTransportException('Output CLI cpapi2 bukan JSON yang valid: '.mb_substr($stdout, 0, 200));
+        }
+
+        $payload = isset($decoded['cpanelresult']) && is_array($decoded['cpanelresult'])
+            ? $decoded['cpanelresult']
+            : $decoded;
+
+        $this->activeTransport = 'cli ('.$binary.')';
+
+        return $this->ensureCpapi2Succeeded($module, $function, $payload);
+    }
+
+    /**
+     * @param  array<string, scalar>  $params
+     * @return array<string, mixed>
+     */
+    protected function cpapi2ViaHttp(string $module, string $function, array $params, ?string $cliError = null): array
+    {
+        $username = $this->username();
+        $token = trim((string) config('services.cpanel.api_token', ''));
+
+        if ($token === '') {
+            throw new CpanelApiException('CPANEL_API_TOKEN belum diatur di .env.');
+        }
+
+        $verifySsl = (bool) config('services.cpanel.verify_ssl', true);
+        $timeout = max(5, (int) config('services.cpanel.timeout', 30));
+        $connectTimeout = min(5, $timeout);
+        $candidates = $this->candidateHttpBaseUrls();
+        $attemptErrors = [];
+
+        if ($cliError !== null) {
+            $attemptErrors[] = 'cli -> '.$this->sanitizeMessage($cliError, $token);
+        }
+
+        $queryParams = [
+            'cpanel_jsonapi_user' => $username,
+            'cpanel_jsonapi_apiversion' => 2,
+            'cpanel_jsonapi_module' => $module,
+            'cpanel_jsonapi_func' => $function,
+            ...$params,
+        ];
+
+        foreach ($candidates as $index => $baseUrl) {
+            $isLast = $index === count($candidates) - 1;
+            $url = $baseUrl.'/json-api/cpanel';
+
+            try {
+                $response = Http::withHeaders([
+                    'Authorization' => 'cpanel '.$username.':'.$token,
+                    'Accept' => 'application/json',
+                ])
+                    ->withOptions(['verify' => $verifySsl])
+                    ->connectTimeout($connectTimeout)
+                    ->timeout($timeout)
+                    ->get($url, $queryParams);
+            } catch (ConnectionException $e) {
+                $attemptErrors[] = $baseUrl.' -> '.$this->sanitizeMessage($e->getMessage(), $token);
+
+                if ($this->resolvedHttpBaseUrl === $baseUrl) {
+                    $this->resolvedHttpBaseUrl = null;
+                }
+
+                continue;
+            }
+
+            if ($response->status() === 401 || $response->status() === 403) {
+                throw new CpanelApiException(
+                    sprintf('Autentikasi cPanel API2 ditolak (HTTP %d) pada %s::%s di %s. Periksa CPANEL_USERNAME dan CPANEL_API_TOKEN.', $response->status(), $module, $function, $baseUrl),
+                );
+            }
+
+            if (! $response->successful()) {
+                if (! $isLast && in_array($response->status(), [404, 502, 503, 504], true)) {
+                    $attemptErrors[] = $baseUrl.' -> HTTP '.$response->status();
+
+                    continue;
+                }
+
+                throw new CpanelApiException(
+                    sprintf('cPanel API2 %s::%s di %s gagal dengan HTTP %d.', $module, $function, $baseUrl, $response->status()),
+                );
+            }
+
+            $decoded = $response->json();
+            $payload = is_array($decoded) && isset($decoded['cpanelresult']) && is_array($decoded['cpanelresult'])
+                ? $decoded['cpanelresult']
+                : null;
+
+            if (! is_array($payload)) {
+                if (! $isLast) {
+                    $attemptErrors[] = $baseUrl.' -> respons bukan JSON cPanel API2';
+
+                    continue;
+                }
+
+                throw new CpanelApiException(
+                    sprintf('Respons cPanel API2 %s::%s di %s bukan JSON cPanel yang valid.', $module, $function, $baseUrl),
+                );
+            }
+
+            $this->resolvedHttpBaseUrl = $baseUrl;
+            $this->activeTransport = 'http ('.$baseUrl.')';
+
+            return $this->ensureCpapi2Succeeded($module, $function, $payload);
+        }
+
+        $summary = implode(' | ', $attemptErrors);
+
+        throw new CpanelApiException(
+            sprintf(
+                'Tidak dapat terhubung ke cPanel API2 (%s::%s). Percobaan: [%s].',
+                $module,
+                $function,
+                $summary !== '' ? $summary : 'tidak ada endpoint',
+            ),
+        );
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     * @return array<string, mixed>
+     */
+    protected function ensureCpapi2Succeeded(string $module, string $function, array $payload): array
+    {
+        if (isset($payload['error']) && is_string($payload['error']) && trim($payload['error']) !== '') {
+            throw new CpanelApiException(
+                sprintf('cPanel API2 %s::%s gagal: %s', $module, $function, trim($payload['error'])),
+            );
+        }
+
+        $data = $payload['data'] ?? null;
+        if (is_array($data) && isset($data[0]) && is_array($data[0]) && array_key_exists('result', $data[0])) {
+            if ((int) $data[0]['result'] !== 1) {
+                $reason = trim((string) ($data[0]['reason'] ?? ''));
+
+                throw new CpanelApiException(
+                    sprintf(
+                        'cPanel API2 %s::%s gagal: %s',
+                        $module,
+                        $function,
+                        $reason !== '' ? $reason : 'Result 0 tanpa pesan error.',
+                    ),
+                );
+            }
+        }
+
+        if (isset($payload['event']) && is_array($payload['event']) && isset($payload['event']['result']) && (int) $payload['event']['result'] !== 1) {
+            $reason = trim((string) ($payload['event']['reason'] ?? ''));
+
+            throw new CpanelApiException(
+                sprintf(
+                    'cPanel API2 %s::%s gagal: %s',
+                    $module,
+                    $function,
+                    $reason !== '' ? $reason : 'Event result 0.',
+                ),
+            );
+        }
+
+        return $payload;
+    }
+
+    protected function resolveCpapi2Binary(string $driver): ?string
+    {
+        $configured = trim((string) config('services.cpanel.cpapi2_binary', ''));
+
+        if ($driver === 'auto' && app()->runningUnitTests() && $configured === '') {
+            return null;
+        }
+
+        if (! function_exists('proc_open')) {
+            return null;
+        }
+
+        if ($configured !== '') {
+            if ($driver === 'cli' && app()->runningUnitTests()) {
+                return $configured;
+            }
+
+            return is_file($configured) && is_executable($configured) ? $configured : null;
+        }
+
+        foreach (['/usr/bin/cpapi2', '/usr/local/cpanel/bin/cpapi2'] as $candidate) {
+            if (is_file($candidate) && is_executable($candidate)) {
+                return $candidate;
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -811,5 +1541,23 @@ class CpanelService
             || str_contains($lower, 'do not exist')
             || str_contains($lower, 'unable to find')
             || str_contains($lower, 'could not find');
+    }
+
+    protected function isAlreadyExistsMessage(string $message): bool
+    {
+        $lower = strtolower($message);
+
+        return str_contains($lower, 'already exists')
+            || str_contains($lower, 'already configured')
+            || str_contains($lower, 'is already owned');
+    }
+
+    protected function isQuotaExceededMessage(string $message): bool
+    {
+        $lower = strtolower($message);
+
+        return str_contains($lower, 'maximum number of addon')
+            || str_contains($lower, 'exceeded the maximum')
+            || str_contains($lower, '0 addon domains');
     }
 }

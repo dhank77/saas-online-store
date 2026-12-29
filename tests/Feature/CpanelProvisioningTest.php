@@ -6,6 +6,7 @@ use App\Models\Store;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Services\CpanelService;
+use App\Services\CustomDomainService;
 use App\Services\StoreProvisioner;
 use App\Tenancy\DatabaseManagers\CpanelMySQLDatabaseManager;
 use Illuminate\Http\Client\ConnectionException;
@@ -203,6 +204,20 @@ test('external custom domains are skipped by cpanel subdomain uapi while platfor
     Http::fake([
         'https://cpanel.tokosaas.id:2083/execute/SubDomain/addsubdomain*' => Http::response(['status' => 1]),
         'https://cpanel.tokosaas.id:2083/execute/SubDomain/delsubdomain*' => Http::response(['status' => 1]),
+        'https://cpanel.tokosaas.id:2083/execute/DomainInfo/domains_data*' => Http::response([
+            'status' => 1,
+            'data' => [
+                'main_domain' => ['domain' => 'alecia.id', 'documentroot' => '/home/cpuser/public_html'],
+                'addon_domains' => [],
+                'sub_domains' => [],
+                'parked_domains' => [],
+            ],
+        ]),
+        'https://cpanel.tokosaas.id:2083/json-api/cpanel*' => Http::response([
+            'cpanelresult' => [
+                'data' => [['result' => 0, 'reason' => 'Domain does not resolve to this server yet.']],
+            ],
+        ]),
     ]);
 
     $user = User::factory()->create();
@@ -216,9 +231,12 @@ test('external custom domains are skipped by cpanel subdomain uapi while platfor
 
     $store = Store::firstOrFail();
 
-    // Platform fallback subdomain is created in cPanel, custom domain is NOT sent to SubDomain::addsubdomain
-    Http::assertSentCount(1);
-    Http::assertSent(fn (Request $r): bool => ($r['domain'] ?? null) === 'awal-slug');
+    // Platform fallback subdomain is created via SubDomain::addsubdomain, external custom domain is NOT sent to SubDomain::addsubdomain,
+    // and store creation still succeeds even if DNS for the external custom domain is not pointed yet!
+    Http::assertSent(fn (Request $r): bool => str_starts_with($r->url(), 'https://cpanel.tokosaas.id:2083/execute/SubDomain/addsubdomain')
+        && ($r['domain'] ?? null) === 'awal-slug');
+    Http::assertNotSent(fn (Request $r): bool => str_starts_with($r->url(), 'https://cpanel.tokosaas.id:2083/execute/SubDomain/addsubdomain')
+        && ($r['domain'] ?? null) === 'belanja.brandku.id');
 
     // Backdate the initial subdomain > 30 days and change to a new subdomain
     DB::table('domains')
@@ -235,6 +253,129 @@ test('external custom domains are skipped by cpanel subdomain uapi while platfor
 
     app(StoreProvisioner::class)->deprovision($store);
     $store->delete();
+});
+
+test('verified custom domain check automatically registers addon domain to laravel docroot and triggers autossl', function () {
+    config([
+        'services.cpanel.subdomain_docroot' => '/home/cpuser/tokosaas/public',
+        'services.custom_domain.server_ip' => '203.0.113.77',
+    ]);
+
+    Http::fake([
+        'https://cpanel.tokosaas.id:2083/execute/DomainInfo/domains_data*' => Http::response([
+            'status' => 1,
+            'data' => [
+                'main_domain' => [
+                    'domain' => 'alecia.id',
+                    'documentroot' => '/home/cpuser/public_html',
+                ],
+                'addon_domains' => [],
+                'sub_domains' => [],
+                'parked_domains' => [],
+            ],
+        ]),
+        'https://cpanel.tokosaas.id:2083/json-api/cpanel*' => Http::response([
+            'cpanelresult' => [
+                'apiversion' => 2,
+                'module' => 'AddonDomain',
+                'func' => 'addaddondomain',
+                'data' => [['result' => 1, 'reason' => 'The addon domain has been created.']],
+                'event' => ['result' => 1],
+            ],
+        ]),
+        'https://cpanel.tokosaas.id:2083/execute/SSL/installed_hosts*' => Http::response([
+            'status' => 1,
+            'data' => [
+                [
+                    'servername' => 'alecia.id',
+                    'domains' => ['alecia.id', 'www.alecia.id'],
+                    'certificate' => ['is_self_signed' => 0, 'not_after' => time() + 86400 * 60],
+                ],
+            ],
+        ]),
+        'https://cpanel.tokosaas.id:2083/execute/SSL/start_autossl_check*' => Http::response([
+            'status' => 1,
+            'data' => null,
+        ]),
+    ]);
+
+    $owner = User::factory()->create();
+    $store = Store::factory()->for($owner)->create([
+        'slug' => 'toko-hamdani',
+        'custom_domain' => 'hamdanilatjoro.my.id',
+    ]);
+
+    $customDomains = app(CustomDomainService::class);
+    $this->app->instance(CustomDomainService::class, $customDomains);
+    $customDomains->resolveUsing(fn (string $host, int $type): array => $host === 'hamdanilatjoro.my.id' && $type === DNS_A
+        ? [['ip' => '203.0.113.77']]
+        : []);
+
+    $this->actingAs($owner)
+        ->getJson(route('stores.domain-check', $store))
+        ->assertOk()
+        ->assertJson([
+            'domain' => 'hamdanilatjoro.my.id',
+            'verified' => true,
+            'hosting_status' => 'provisioning_ssl',
+            'ssl_active' => false,
+            'autossl_triggered' => true,
+            'expected_docroot' => 'tokosaas/public',
+        ]);
+
+    Http::assertSent(fn (Request $r): bool => str_starts_with($r->url(), 'https://cpanel.tokosaas.id:2083/json-api/cpanel')
+        && ($r['cpanel_jsonapi_module'] ?? null) === 'AddonDomain'
+        && ($r['cpanel_jsonapi_func'] ?? null) === 'addaddondomain'
+        && ($r['newdomain'] ?? null) === 'hamdanilatjoro.my.id'
+        && ($r['dir'] ?? null) === 'tokosaas/public');
+
+    Http::assertSent(fn (Request $r): bool => str_starts_with($r->url(), 'https://cpanel.tokosaas.id:2083/execute/SSL/start_autossl_check'));
+});
+
+test('cpanel sync custom domains artisan command registers existing custom domains and reports active ssl', function () {
+    config([
+        'services.cpanel.subdomain_docroot' => '/home/cpuser/tokosaas/public',
+    ]);
+
+    Http::fake([
+        'https://cpanel.tokosaas.id:2083/execute/DomainInfo/domains_data*' => Http::response([
+            'status' => 1,
+            'data' => [
+                'main_domain' => ['domain' => 'alecia.id', 'documentroot' => '/home/cpuser/public_html'],
+                'addon_domains' => [
+                    [
+                        'domain' => 'hamdanilatjoro.my.id',
+                        'documentroot' => '/home/cpuser/tokosaas/public',
+                        'domainkey' => 'cd-hamdanilatjoro_alecia.id',
+                    ],
+                ],
+                'sub_domains' => [],
+                'parked_domains' => [],
+            ],
+        ]),
+        'https://cpanel.tokosaas.id:2083/execute/SSL/installed_hosts*' => Http::response([
+            'status' => 1,
+            'data' => [
+                [
+                    'servername' => 'hamdanilatjoro.my.id',
+                    'domains' => ['hamdanilatjoro.my.id', 'www.hamdanilatjoro.my.id'],
+                    'certificate' => ['is_self_signed' => 0, 'not_after' => time() + 86400 * 60],
+                ],
+            ],
+        ]),
+    ]);
+
+    $owner = User::factory()->create();
+    Store::factory()->for($owner)->create([
+        'name' => 'Toko Hamdani',
+        'slug' => 'toko-hamdani',
+        'custom_domain' => 'hamdanilatjoro.my.id',
+    ]);
+
+    $this->artisan('tenancy:cpanel-sync-domains')
+        ->expectsOutputToContain('hamdanilatjoro.my.id')
+        ->expectsOutputToContain('SSL Aktif')
+        ->assertSuccessful();
 });
 
 test('diagnostic command verifies uapi connection', function () {

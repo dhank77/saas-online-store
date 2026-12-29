@@ -1,4 +1,5 @@
 import {
+    AlertTriangle,
     Check,
     CheckCircle2,
     Clock,
@@ -6,7 +7,7 @@ import {
     Globe,
     Info,
     RefreshCw,
-    AlertTriangle,
+    ShieldCheck,
 } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -253,7 +254,9 @@ export function CustomDomainInstructions({
                         <RefreshCw
                             className={`size-3.5 ${checkingDns ? 'animate-spin' : ''}`}
                         />
-                        {checkingDns ? 'Memeriksa...' : 'Cek Status DNS'}
+                        {checkingDns
+                            ? 'Memeriksa...'
+                            : 'Cek DNS & Aktifkan SSL'}
                     </Button>
                 )}
             </div>
@@ -261,29 +264,52 @@ export function CustomDomainInstructions({
             {dnsResult && canVerifySavedDns && (
                 <div
                     className={`flex items-start gap-2 rounded-lg border px-3 py-2.5 text-xs ${
-                        dnsResult.status === 'verified'
+                        dnsResult.status === 'verified' &&
+                        dnsResult.hosting_status === 'active'
                             ? 'border-green-200 bg-green-50 text-green-800 dark:border-green-900 dark:bg-green-950 dark:text-green-300'
-                            : dnsResult.status === 'misconfigured'
-                              ? 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-300'
-                              : 'border-neutral-200 bg-background text-muted-foreground dark:border-neutral-800'
+                            : dnsResult.status === 'verified' &&
+                                dnsResult.hosting_status === 'provisioning_ssl'
+                              ? 'border-blue-200 bg-blue-50 text-blue-900 dark:border-blue-900 dark:bg-blue-950 dark:text-blue-200'
+                              : dnsResult.status === 'verified'
+                                ? 'border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200'
+                                : dnsResult.status === 'misconfigured'
+                                  ? 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-300'
+                                  : 'border-neutral-200 bg-background text-muted-foreground dark:border-neutral-800'
                     }`}
                 >
-                    {dnsResult.status === 'verified' ? (
-                        <CheckCircle2 className="mt-0.5 size-4 shrink-0" />
-                    ) : dnsResult.status === 'misconfigured' ? (
+                    {dnsResult.status === 'verified' &&
+                    dnsResult.hosting_status === 'active' ? (
+                        <ShieldCheck className="mt-0.5 size-4 shrink-0" />
+                    ) : dnsResult.status === 'verified' &&
+                      dnsResult.hosting_status === 'provisioning_ssl' ? (
+                        <Clock className="mt-0.5 size-4 shrink-0" />
+                    ) : dnsResult.status === 'verified' ||
+                      dnsResult.status === 'misconfigured' ? (
                         <AlertTriangle className="mt-0.5 size-4 shrink-0" />
                     ) : (
-                        <Clock className="mt-0.5 size-4 shrink-0" />
+                        <CheckCircle2 className="mt-0.5 size-4 shrink-0 opacity-60" />
                     )}
                     <div className="space-y-1">
                         <p className="font-medium">
-                            {dnsResult.status === 'verified'
-                                ? 'DNS Terhubung'
-                                : dnsResult.status === 'misconfigured'
-                                  ? 'DNS Perlu Disesuaikan'
-                                  : 'Menunggu Propagasi DNS'}
+                            {dnsResult.status === 'verified' &&
+                            dnsResult.hosting_status === 'active'
+                                ? 'DNS, Server & SSL Aktif'
+                                : dnsResult.status === 'verified' &&
+                                    dnsResult.hosting_status ===
+                                        'provisioning_ssl'
+                                  ? 'DNS Terhubung · Menerbitkan Sertifikat SSL (AutoSSL)'
+                                  : dnsResult.status === 'verified'
+                                    ? 'DNS Terhubung · Perlu Sinkronisasi VirtualHost / SSL Server'
+                                    : dnsResult.status === 'misconfigured'
+                                      ? 'DNS Perlu Disesuaikan'
+                                      : 'Menunggu Propagasi DNS'}
                         </p>
                         <p>{dnsResult.message}</p>
+                        {dnsResult.hosting_message && (
+                            <p className="pt-0.5 font-medium">
+                                {dnsResult.hosting_message}
+                            </p>
+                        )}
                     </div>
                 </div>
             )}
@@ -428,9 +454,15 @@ export function CustomDomainInstructions({
                 )}
 
                 <p>
-                    <strong>Propagasi &amp; SSL:</strong> Perubahan DNS biasanya
-                    aktif dalam 5–30 menit (maksimal 1×24 jam). Jika menggunakan{' '}
-                    <strong>Cloudflare</strong>, disarankan set ke{' '}
+                    <strong>Aktivasi Server &amp; SSL:</strong> Setelah
+                    menyimpan record DNS dan propagasi selesai (biasanya 5–30
+                    menit, maks. 1×24 jam), klik tombol{' '}
+                    <strong>Cek DNS &amp; Aktifkan SSL</strong> agar server
+                    mendaftarkan domain Anda dan menerbitkan sertifikat HTTPS (
+                    <em>AutoSSL</em>, sekitar 1–5 menit). Sebelum SSL aktif,
+                    membuka domain dapat memunculkan peringatan SSL atau terarah
+                    ke domain default server. Jika memakai{' '}
+                    <strong>Cloudflare</strong>, set ke{' '}
                     <strong>DNS Only (awan abu-abu)</strong> terlebih dahulu
                     sampai SSL aktif, atau gunakan mode SSL/TLS{' '}
                     <strong>Full</strong> bila Proxy (awan oranye) dinyalakan.
