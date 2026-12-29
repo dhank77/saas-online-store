@@ -2,6 +2,7 @@ import { Form, Head, router } from '@inertiajs/react';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import { ProductForm } from '@/components/toko-forms';
+import { selectClass } from '@/lib/field-class';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -30,7 +31,7 @@ export default function EditProduct({
     return (
         <>
             <Head title={`Edit ${product.name}`} />
-            <div className="flex flex-col gap-6 p-4 md:p-6">
+            <div className="flex w-full max-w-7xl flex-col gap-6 p-4 md:p-8">
                 <Heading title="Edit Produk" description={product.name} />
                 <ProductForm
                     store={store}
@@ -38,8 +39,8 @@ export default function EditProduct({
                     categories={categories}
                 />
 
-                <div className="max-w-xl rounded-xl border border-sidebar-border/70 p-5 dark:border-sidebar-border">
-                    <h2 className="font-medium">Penyesuaian stok</h2>
+                <div className="max-w-xl rounded-lg border bg-card p-5">
+                    <h2 className="text-base font-bold">Penyesuaian stok</h2>
                     <p className="mt-1 text-sm text-muted-foreground">
                         Stok saat ini:{' '}
                         <span className="font-medium">{product.stock}</span>.
@@ -61,7 +62,7 @@ export default function EditProduct({
                                         id="direction"
                                         name="direction"
                                         defaultValue="in"
-                                        className="flex h-9 w-32 rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 md:text-sm"
+                                        className={`${selectClass} w-32`}
                                     >
                                         <option value="in">Masuk (+)</option>
                                         <option value="out">Keluar (−)</option>
@@ -89,8 +90,8 @@ export default function EditProduct({
                     </Form>
                 </div>
 
-                <div className="max-w-xl rounded-xl border border-destructive/40 p-5">
-                    <h2 className="font-medium text-destructive">
+                <div className="max-w-xl rounded-lg border border-destructive/50 bg-card p-5">
+                    <h2 className="text-base font-bold text-destructive">
                         Hapus produk
                     </h2>
                     <p className="mt-1 text-sm text-muted-foreground">

@@ -108,7 +108,7 @@ export default function SepatuTemplate({
     return (
         <>
             <Head title={store.name} />
-            <div className="flex min-h-screen flex-col bg-white text-[#111827] selection:bg-[#0A6B4E] selection:text-white dark:bg-[#0C1110] dark:text-[#F3F4F6]">
+            <div data-etalase="sepatu" className="flex min-h-screen flex-col bg-white text-[#111827] selection:bg-[#0A6B4E] selection:text-white dark:bg-[#0C1110] dark:text-[#F3F4F6]">
                 {/* Top Emerald Announcement Bar (K-Walk Signature) */}
                 {showAnnouncement && (
                     <div className="relative bg-[#0A6B4E] px-4 py-2 text-center text-xs font-semibold text-white">

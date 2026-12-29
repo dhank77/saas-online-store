@@ -2,6 +2,8 @@ import { Head, router } from '@inertiajs/react';
 import { Search } from 'lucide-react';
 import { useState } from 'react';
 import Heading from '@/components/heading';
+import { selectClass } from '@/lib/field-class';
+import { Pagination } from '@/components/pagination';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { formatDateTime } from '@/lib/format';
@@ -36,7 +38,7 @@ export default function AdminAuditIndex({
     return (
         <>
             <Head title="Audit Log Admin" />
-            <div className="flex flex-col gap-6 p-4 md:p-6">
+            <div className="flex w-full max-w-7xl flex-col gap-6 p-4 md:p-8">
                 <Heading
                     title="Audit Log Admin"
                     description="Jejak audit semua aksi admin: siapa, kapan, tenant mana, dan detail perubahannya."
@@ -58,7 +60,8 @@ export default function AdminAuditIndex({
                     <select
                         value={action}
                         onChange={(event) => setAction(event.target.value)}
-                        className="h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs"
+                        aria-label="Filter aksi"
+                        className={`${selectClass} sm:w-56`}
                     >
                         <option value="">Semua Aksi</option>
                         {actions.map((item) => (
@@ -71,30 +74,30 @@ export default function AdminAuditIndex({
                 </form>
 
                 {logs.data.length === 0 ? (
-                    <p className="rounded-xl border border-dashed border-sidebar-border/70 px-6 py-12 text-center text-sm text-muted-foreground dark:border-sidebar-border">
+                    <p className="rounded-lg border border-dashed border-input px-6 py-12 text-center text-sm text-muted-foreground">
                         Belum ada catatan audit yang cocok.
                     </p>
                 ) : (
-                    <div className="overflow-x-auto rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
+                    <div className="overflow-x-auto rounded-lg border bg-card">
                         <table className="w-full text-sm">
                             <thead>
-                                <tr className="border-b border-sidebar-border/70 text-left text-muted-foreground dark:border-sidebar-border">
-                                    <th className="px-4 py-3 font-medium">
+                                <tr className="border-b bg-muted/60 text-left text-muted-foreground">
+                                    <th className="px-4 py-3 font-semibold">
                                         Waktu
                                     </th>
-                                    <th className="px-4 py-3 font-medium">
+                                    <th className="px-4 py-3 font-semibold">
                                         Admin
                                     </th>
-                                    <th className="px-4 py-3 font-medium">
+                                    <th className="px-4 py-3 font-semibold">
                                         Aksi
                                     </th>
-                                    <th className="px-4 py-3 font-medium">
+                                    <th className="px-4 py-3 font-semibold">
                                         Deskripsi
                                     </th>
-                                    <th className="px-4 py-3 font-medium">
+                                    <th className="px-4 py-3 font-semibold">
                                         Tenant
                                     </th>
-                                    <th className="px-4 py-3 font-medium">
+                                    <th className="px-4 py-3 font-semibold">
                                         IP
                                     </th>
                                 </tr>
@@ -103,7 +106,7 @@ export default function AdminAuditIndex({
                                 {logs.data.map((log) => (
                                     <tr
                                         key={log.id}
-                                        className="border-b border-sidebar-border/40 align-top last:border-0 dark:border-sidebar-border/40"
+                                        className="border-b align-top transition-colors last:border-0 hover:bg-muted/50"
                                     >
                                         <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
                                             {formatDateTime(log.created_at)}
@@ -112,7 +115,7 @@ export default function AdminAuditIndex({
                                             {log.actor_email ?? 'Sistem'}
                                         </td>
                                         <td className="px-4 py-3">
-                                            <span className="rounded bg-neutral-100 px-2 py-0.5 font-mono text-xs dark:bg-neutral-800">
+                                            <span className="rounded bg-muted px-2 py-0.5 font-mono text-xs">
                                                 {log.action}
                                             </span>
                                         </td>
@@ -125,7 +128,7 @@ export default function AdminAuditIndex({
                                                         <summary className="cursor-pointer text-xs text-muted-foreground">
                                                             Detail metadata
                                                         </summary>
-                                                        <pre className="mt-1 max-w-md overflow-x-auto rounded bg-neutral-100 p-2 text-xs dark:bg-neutral-800">
+                                                        <pre className="mt-1 max-w-md overflow-x-auto rounded bg-muted p-2 text-xs">
                                                             {JSON.stringify(
                                                                 log.metadata,
                                                                 null,
@@ -148,24 +151,7 @@ export default function AdminAuditIndex({
                     </div>
                 )}
 
-                {logs.last_page > 1 && (
-                    <nav className="flex flex-wrap gap-2">
-                        {logs.links.map((link, index) => (
-                            <Button
-                                key={index}
-                                type="button"
-                                size="sm"
-                                variant={link.active ? 'default' : 'outline'}
-                                disabled={!link.url}
-                                onClick={() =>
-                                    link.url && router.visit(link.url)
-                                }
-                            >
-                                {link.label.replace(/&[^;]+;/g, '')}
-                            </Button>
-                        ))}
-                    </nav>
-                )}
+                {logs.last_page > 1 && <Pagination links={logs.links} />}
             </div>
         </>
     );

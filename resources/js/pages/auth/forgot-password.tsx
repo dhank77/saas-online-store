@@ -15,10 +15,10 @@ export default function ForgotPassword({ status }: { status?: string }) {
 
     return (
         <>
-            <Head title="Forgot password" />
+            <Head title="Lupa kata sandi" />
 
             {status && (
-                <div className="mb-4 text-center text-sm font-medium text-green-600">
+                <div className="rounded-lg bg-success-soft px-4 py-3 text-sm font-medium text-success">
                     {status}
                 </div>
             )}
@@ -34,14 +34,14 @@ export default function ForgotPassword({ status }: { status?: string }) {
                                 readOnly
                             />
                             <div className="grid gap-2">
-                                <Label htmlFor="email">Email address</Label>
+                                <Label htmlFor="email">Alamat email</Label>
                                 <Input
                                     id="email"
                                     type="email"
                                     name="email"
                                     autoComplete="off"
                                     autoFocus
-                                    placeholder="email@example.com"
+                                    placeholder="nama@usahaanda.com"
                                 />
 
                                 <InputError message={errors.email} />
@@ -50,6 +50,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
 
                             <div className="my-6 flex items-center justify-start">
                                 <Button
+                                    size="lg"
                                     className="w-full"
                                     disabled={processing}
                                     data-test="email-password-reset-link-button"
@@ -57,7 +58,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
                                     {processing && (
                                         <LoaderCircle className="h-4 w-4 animate-spin" />
                                     )}
-                                    Email password reset link
+                                    Kirim link atur ulang
                                 </Button>
                             </div>
                         </>
@@ -65,8 +66,8 @@ export default function ForgotPassword({ status }: { status?: string }) {
                 </Form>
 
                 <div className="space-x-1 text-center text-sm text-muted-foreground">
-                    <span>Or, return to</span>
-                    <TextLink href={login()}>log in</TextLink>
+                    <span>Sudah ingat?</span>
+                    <TextLink href={login()}>Masuk</TextLink>
                 </div>
             </div>
         </>
@@ -74,6 +75,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
 }
 
 ForgotPassword.layout = {
-    title: 'Forgot password',
-    description: 'Enter your email to receive a password reset link',
+    title: 'Lupa kata sandi?',
+    description:
+        'Tulis email Anda, kami kirim link untuk membuat kata sandi baru.',
 };

@@ -1,24 +1,82 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import {
-    AlertTriangle,
-    CreditCard,
-    ExternalLink,
-    LayoutGrid,
-    Package,
-    Pencil,
-    ShoppingBag,
-    Tags,
-} from 'lucide-react';
+import { CreditCard, ExternalLink, Package, Pencil } from 'lucide-react';
 import { CustomDomainInstructions } from '@/components/custom-domain-instructions';
+import { EmptyState } from '@/components/empty-state';
+import Heading from '@/components/heading';
+import { Notice } from '@/components/notice';
+import { StatusPill } from '@/components/status-pill';
 import { Button } from '@/components/ui/button';
 import { formatDateTime, formatRupiah } from '@/lib/format';
 import { dashboard } from '@/routes';
 import { show as billingShow } from '@/routes/billing';
 import { index as categoriesIndex } from '@/routes/categories';
 import { index as ordersIndex } from '@/routes/orders';
-import { index as productsIndex } from '@/routes/products';
+import {
+    create as createProduct,
+    index as productsIndex,
+} from '@/routes/products';
 import { edit as editStore } from '@/routes/stores';
 import type { DomainSetupConfig, Product, Store } from '@/types';
+
+function SubscriptionBar({ store }: { store: Store }) {
+    const status = store.subscription_status ?? 'trial';
+    const label = store.subscription_status_label ?? status;
+    const billingUrl = billingShow({ store: store.slug });
+
+    if (status === 'suspended') {
+        return (
+            <Notice
+                tone="danger"
+                action={
+                    <Button asChild size="sm">
+                        <Link href={billingUrl}>Perpanjang Sekarang</Link>
+                    </Button>
+                }
+            >
+                Langganan {label}: toko sedang nonaktif. Perpanjang untuk
+                mengaktifkan etalase kembali.
+            </Notice>
+        );
+    }
+
+    if (status === 'grace') {
+        return (
+            <Notice
+                tone="warning"
+                action={
+                    <Button asChild size="sm">
+                        <Link href={billingUrl}>Perpanjang</Link>
+                    </Button>
+                }
+            >
+                Langganan {label} sampai{' '}
+                {formatDateTime(store.grace_ends_at ?? null)}. Segera perpanjang
+                agar toko tidak dinonaktifkan.
+            </Notice>
+        );
+    }
+
+    const deadline =
+        status === 'trial' ? store.trial_ends_at : store.subscription_ends_at;
+
+    return (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+            <StatusPill status={status}>{label}</StatusPill>
+            {deadline && (
+                <span className="text-muted-foreground">
+                    {status === 'trial' ? 'Trial berakhir' : 'Jatuh tempo'}{' '}
+                    {formatDateTime(deadline)}
+                </span>
+            )}
+            <Link
+                href={billingUrl}
+                className="font-semibold text-info underline-offset-4 hover:underline"
+            >
+                {status === 'trial' ? 'Berlangganan' : 'Perpanjang'}
+            </Link>
+        </div>
+    );
+}
 
 export default function ShowStore({
     store,
@@ -42,164 +100,66 @@ export default function ShowStore({
         cname_target: 'localhost',
         server_ip: null,
     };
-
-    const stats = [
-        { label: 'Total Produk', value: store.products_count, icon: Package },
-        { label: 'Kategori', value: store.categories_count, icon: Tags },
-        {
-            label:
-                (store.new_orders_count ?? 0) > 0
-                    ? `Pesanan Baru (${store.new_orders_count})`
-                    : 'Total Pesanan',
-            value: store.orders_count ?? 0,
-            icon: ShoppingBag,
-        },
-    ];
+    const newOrders = store.new_orders_count ?? 0;
 
     return (
         <>
             <Head title={store.name} />
-            <div className="flex flex-col gap-6 p-4 md:p-6">
+            <div className="flex w-full max-w-7xl flex-col gap-6 p-4 md:p-8">
                 {flash?.success && (
-                    <div className="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-900 dark:bg-green-950 dark:text-green-300">
-                        {flash.success}
-                    </div>
+                    <Notice tone="success">{flash.success}</Notice>
                 )}
+                {flash?.error && <Notice tone="danger">{flash.error}</Notice>}
 
-                {flash?.error && (
-                    <div className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-300">
-                        <AlertTriangle className="mt-0.5 size-4 shrink-0" />
-                        <span>{flash.error}</span>
-                    </div>
-                )}
-
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                    <div>
-                        <h1 className="text-2xl font-semibold tracking-tight">
-                            {store.name}
-                        </h1>
-                        <p className="text-sm text-muted-foreground">
-                            {store.domain}
-                            {!store.is_active &&
-                                ' · Nonaktif (tidak tampil publik)'}
-                        </p>
-                        {store.description && (
-                            <p className="mt-2 max-w-xl text-sm">
-                                {store.description}
+                <Heading
+                    title={store.name}
+                    description={
+                        <>
+                            <p>
+                                {store.domain}
+                                {!store.is_active &&
+                                    ' · Nonaktif (tidak tampil publik)'}
                             </p>
-                        )}
-                        {(store.phone || store.address) && (
-                            <p className="mt-1 text-sm text-muted-foreground">
-                                {[store.phone, store.address]
-                                    .filter(Boolean)
-                                    .join(' · ')}
-                            </p>
-                        )}
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                        <Button asChild variant="outline">
-                            <Link href={billingShow({ store: store.slug })}>
-                                <CreditCard className="size-4" /> Langganan
-                            </Link>
-                        </Button>
-                        <Button asChild variant="outline">
-                            <a
-                                href={`https://${store.domain}`}
-                                target="_blank"
-                                rel="noreferrer"
-                            >
-                                <ExternalLink className="size-4" /> Lihat
-                                Etalase
-                            </a>
-                        </Button>
-                        <Button asChild variant="outline">
-                            <Link href={editStore(store)}>
-                                <Pencil className="size-4" /> Edit Toko
-                            </Link>
-                        </Button>
-                    </div>
-                </div>
-
-                {(() => {
-                    const subStatus = store.subscription_status ?? 'trial';
-                    const statusLabel =
-                        store.subscription_status_label ?? subStatus;
-                    const deadline =
-                        subStatus === 'trial'
-                            ? store.trial_ends_at
-                            : subStatus === 'grace'
-                              ? store.grace_ends_at
-                              : store.subscription_ends_at;
-
-                    if (subStatus === 'suspended') {
-                        return (
-                            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-300">
-                                <span className="flex items-start gap-2">
-                                    <AlertTriangle className="mt-0.5 size-4 shrink-0" />
-                                    Langganan {statusLabel}: toko sedang
-                                    nonaktif. Perpanjang untuk mengaktifkan
-                                    etalase kembali.
-                                </span>
-                                <Button asChild size="sm">
-                                    <Link
-                                        href={billingShow({
-                                            store: store.slug,
-                                        })}
-                                    >
-                                        Perpanjang Sekarang
-                                    </Link>
-                                </Button>
-                            </div>
-                        );
+                            {store.description && (
+                                <p className="mt-2 text-foreground">
+                                    {store.description}
+                                </p>
+                            )}
+                            {(store.phone || store.address) && (
+                                <p className="mt-1">
+                                    {[store.phone, store.address]
+                                        .filter(Boolean)
+                                        .join(' · ')}
+                                </p>
+                            )}
+                        </>
                     }
-
-                    if (subStatus === 'grace') {
-                        return (
-                            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-300">
-                                <span className="flex items-start gap-2">
-                                    <AlertTriangle className="mt-0.5 size-4 shrink-0" />
-                                    Langganan {statusLabel} sampai{' '}
-                                    {formatDateTime(deadline ?? null)}. Segera
-                                    perpanjang agar toko tidak dinonaktifkan.
-                                </span>
-                                <Button asChild size="sm">
-                                    <Link
-                                        href={billingShow({
-                                            store: store.slug,
-                                        })}
-                                    >
-                                        Perpanjang
-                                    </Link>
-                                </Button>
-                            </div>
-                        );
-                    }
-
-                    return (
-                        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sidebar-border/70 px-4 py-3 text-sm dark:border-sidebar-border">
-                            <span>
-                                Status langganan: <strong>{statusLabel}</strong>
-                                {deadline && (
-                                    <>
-                                        {' '}
-                                        &middot;{' '}
-                                        {subStatus === 'trial'
-                                            ? 'Trial berakhir'
-                                            : 'Jatuh tempo'}{' '}
-                                        {formatDateTime(deadline ?? null)}
-                                    </>
-                                )}
-                            </span>
-                            <Button asChild size="sm" variant="outline">
+                    actions={
+                        <>
+                            <Button asChild variant="outline">
                                 <Link href={billingShow({ store: store.slug })}>
-                                    {subStatus === 'trial'
-                                        ? 'Berlangganan'
-                                        : 'Perpanjang'}
+                                    <CreditCard /> Langganan
                                 </Link>
                             </Button>
-                        </div>
-                    );
-                })()}
+                            <Button asChild variant="outline">
+                                <Link href={editStore(store)}>
+                                    <Pencil /> Edit Toko
+                                </Link>
+                            </Button>
+                            <Button asChild>
+                                <a
+                                    href={`https://${store.domain}`}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                >
+                                    <ExternalLink /> Lihat Etalase
+                                </a>
+                            </Button>
+                        </>
+                    }
+                />
+
+                <SubscriptionBar store={store} />
 
                 {store.custom_domain && (
                     <CustomDomainInstructions
@@ -211,115 +171,135 @@ export default function ShowStore({
                     />
                 )}
 
-                <div className="grid gap-4 sm:grid-cols-3">
-                    {stats.map((stat) => (
-                        <div
-                            key={stat.label}
-                            className="flex items-center gap-4 rounded-xl border border-sidebar-border/70 p-5 dark:border-sidebar-border"
+                <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)]">
+                    <nav
+                        aria-label="Kelola isi toko"
+                        className="flex flex-col divide-y overflow-hidden rounded-lg border bg-card"
+                    >
+                        <Link
+                            href={ordersIndex(store)}
+                            className="flex-1 p-5 transition-colors hover:bg-accent focus-visible:-outline-offset-2"
                         >
-                            <stat.icon className="size-8 text-muted-foreground" />
-                            <div>
-                                <p className="text-2xl font-semibold">
-                                    {stat.value}
-                                </p>
-                                <p className="text-sm text-muted-foreground">
-                                    {stat.label}
-                                </p>
-                            </div>
-                        </div>
-                    ))}
-                </div>
-
-                <div className="grid gap-4 md:grid-cols-3">
-                    <Link
-                        href={productsIndex(store)}
-                        className="group rounded-xl border border-sidebar-border/70 p-5 transition-colors hover:bg-muted/50 dark:border-sidebar-border"
-                    >
-                        <Package className="mb-3 size-6" />
-                        <h2 className="font-medium group-hover:underline">
-                            Produk
-                        </h2>
-                        <p className="text-sm text-muted-foreground">
-                            Tambah, edit, dan atur stok serta harga produk.
-                        </p>
-                    </Link>
-                    <Link
-                        href={categoriesIndex(store)}
-                        className="group rounded-xl border border-sidebar-border/70 p-5 transition-colors hover:bg-muted/50 dark:border-sidebar-border"
-                    >
-                        <Tags className="mb-3 size-6" />
-                        <h2 className="font-medium group-hover:underline">
-                            Kategori
-                        </h2>
-                        <p className="text-sm text-muted-foreground">
-                            Kelompokkan produk agar mudah dicari pembeli.
-                        </p>
-                    </Link>
-                    <Link
-                        href={ordersIndex(store)}
-                        className="group rounded-xl border border-sidebar-border/70 p-5 transition-colors hover:bg-muted/50 dark:border-sidebar-border"
-                    >
-                        <ShoppingBag className="mb-3 size-6" />
-                        <h2 className="font-medium group-hover:underline">
-                            Pesanan
-                        </h2>
-                        <p className="text-sm text-muted-foreground">
-                            Lihat pesanan masuk, bukti transfer, dan perbarui
-                            status pengiriman.
-                        </p>
-                    </Link>
-                </div>
-
-                <section>
-                    <div className="mb-3 flex items-center justify-between">
-                        <h2 className="flex items-center gap-2 font-medium">
-                            <LayoutGrid className="size-4" /> Produk Terbaru
-                        </h2>
+                            <span className="flex items-baseline justify-between gap-3">
+                                <span className="text-base font-bold">
+                                    Pesanan
+                                </span>
+                                <span className="text-3xl font-bold tabular-nums">
+                                    {store.orders_count ?? 0}
+                                </span>
+                            </span>
+                            <span
+                                className={
+                                    newOrders > 0
+                                        ? 'mt-1 block text-sm font-bold text-primary'
+                                        : 'mt-1 block text-sm text-muted-foreground'
+                                }
+                            >
+                                {newOrders > 0
+                                    ? `${newOrders} pesanan baru menunggu diproses`
+                                    : 'Bukti transfer dan status pengiriman'}
+                            </span>
+                        </Link>
                         <Link
                             href={productsIndex(store)}
-                            className="text-sm text-muted-foreground hover:underline"
+                            className="p-5 transition-colors hover:bg-accent focus-visible:-outline-offset-2"
                         >
-                            Lihat semua
+                            <span className="flex items-baseline justify-between gap-3">
+                                <span className="text-base font-bold">
+                                    Produk
+                                </span>
+                                <span className="text-xl font-bold tabular-nums">
+                                    {store.products_count}
+                                </span>
+                            </span>
+                            <span className="mt-1 block text-sm text-muted-foreground">
+                                Atur foto, harga, dan stok
+                            </span>
                         </Link>
-                    </div>
-                    {recentProducts.length === 0 ? (
-                        <p className="rounded-xl border border-dashed border-sidebar-border/70 px-6 py-10 text-center text-sm text-muted-foreground dark:border-sidebar-border">
-                            Belum ada produk.{' '}
+                        <Link
+                            href={categoriesIndex(store)}
+                            className="p-5 transition-colors hover:bg-accent focus-visible:-outline-offset-2"
+                        >
+                            <span className="flex items-baseline justify-between gap-3">
+                                <span className="text-base font-bold">
+                                    Kategori
+                                </span>
+                                <span className="text-xl font-bold tabular-nums">
+                                    {store.categories_count}
+                                </span>
+                            </span>
+                            <span className="mt-1 block text-sm text-muted-foreground">
+                                Kelompokkan produk agar mudah dicari
+                            </span>
+                        </Link>
+                    </nav>
+
+                    <section>
+                        <div className="mb-3 flex items-center justify-between gap-4">
+                            <h2 className="text-lg font-bold">
+                                Produk terbaru
+                            </h2>
                             <Link
                                 href={productsIndex(store)}
-                                className="underline"
+                                className="text-sm font-semibold text-info underline-offset-4 hover:underline"
                             >
-                                Tambah produk pertama
+                                Lihat semua
                             </Link>
-                        </p>
-                    ) : (
-                        <ul className="divide-y rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
-                            {recentProducts.map((product) => (
-                                <li
-                                    key={product.id}
-                                    className="flex items-center justify-between px-5 py-3"
-                                >
-                                    <div>
-                                        <p className="font-medium">
-                                            {product.name}
+                        </div>
+                        {recentProducts.length === 0 ? (
+                            <EmptyState
+                                icon={Package}
+                                title="Belum ada produk"
+                                action={
+                                    <Button asChild>
+                                        <Link href={createProduct(store)}>
+                                            Tambah produk pertama
+                                        </Link>
+                                    </Button>
+                                }
+                            >
+                                Begitu produk ditambahkan, barangnya langsung
+                                tampil di etalase.
+                            </EmptyState>
+                        ) : (
+                            <ul className="divide-y rounded-lg border bg-card">
+                                {recentProducts.map((product) => (
+                                    <li
+                                        key={product.id}
+                                        className="flex items-center gap-4 px-4 py-3 md:px-5"
+                                    >
+                                        {product.image_url ? (
+                                            <img
+                                                src={product.image_url}
+                                                alt=""
+                                                className="size-12 shrink-0 rounded object-cover"
+                                            />
+                                        ) : (
+                                            <span className="flex size-12 shrink-0 items-center justify-center rounded bg-muted text-muted-foreground">
+                                                <Package className="size-5" />
+                                            </span>
+                                        )}
+                                        <div className="min-w-0 flex-1">
+                                            <p className="truncate font-semibold">
+                                                {product.name}
+                                            </p>
+                                            <p className="text-sm text-muted-foreground">
+                                                {product.category?.name ??
+                                                    'Tanpa kategori'}{' '}
+                                                · Stok {product.stock}
+                                                {!product.is_active &&
+                                                    ' · Nonaktif'}
+                                            </p>
+                                        </div>
+                                        <p className="font-bold whitespace-nowrap tabular-nums">
+                                            {formatRupiah(product.price)}
                                         </p>
-                                        <p className="text-sm text-muted-foreground">
-                                            {product.category?.name ??
-                                                'Tanpa kategori'}{' '}
-                                            · Stok {product.stock} ·{' '}
-                                            {product.is_active
-                                                ? 'Aktif'
-                                                : 'Nonaktif'}
-                                        </p>
-                                    </div>
-                                    <p className="font-medium">
-                                        {formatRupiah(product.price)}
-                                    </p>
-                                </li>
-                            ))}
-                        </ul>
-                    )}
-                </section>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </section>
+                </div>
             </div>
         </>
     );

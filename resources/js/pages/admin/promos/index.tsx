@@ -3,6 +3,10 @@ import { Plus, TicketPercent, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
+import { selectClass } from '@/lib/field-class';
+import { StatusPill } from '@/components/status-pill';
+import { Notice } from '@/components/notice';
+import { Pagination } from '@/components/pagination';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -93,28 +97,22 @@ export default function AdminPromosIndex({
     return (
         <>
             <Head title="Kode Promo" />
-            <div className="flex flex-col gap-6 p-4 md:p-6">
+            <div className="flex w-full max-w-7xl flex-col gap-6 p-4 md:p-8">
                 <Heading
                     title="Kode Promo"
                     description="Buat dan kelola kode promo langganan. Kode aktif dapat dipakai pemilik toko saat checkout."
                 />
 
                 {flash?.success && (
-                    <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-900 dark:bg-green-950 dark:text-green-300">
-                        {flash.success}
-                    </div>
+                    <Notice tone="success">{flash.success}</Notice>
                 )}
-                {flash?.error && (
-                    <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-300">
-                        {flash.error}
-                    </div>
-                )}
+                {flash?.error && <Notice tone="danger">{flash.error}</Notice>}
 
                 <form
                     onSubmit={submitCreate}
-                    className="rounded-xl border border-sidebar-border/70 p-5 dark:border-sidebar-border"
+                    className="rounded-lg border bg-card p-5"
                 >
-                    <h2 className="flex items-center gap-2 font-medium">
+                    <h2 className="flex items-center gap-2 text-base font-bold">
                         <Plus className="size-4" /> Buat Kode Promo Baru
                     </h2>
                     <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -151,7 +149,7 @@ export default function AdminPromosIndex({
                                 onChange={(event) =>
                                     setDiscountType(event.target.value)
                                 }
-                                className="h-9 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs"
+                                className={selectClass}
                             >
                                 {Object.entries(discountTypes).map(
                                     ([value, label]) => (
@@ -249,31 +247,31 @@ export default function AdminPromosIndex({
                 </form>
 
                 {promoCodes.data.length === 0 ? (
-                    <p className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-sidebar-border/70 px-6 py-12 text-center text-sm text-muted-foreground dark:border-sidebar-border">
+                    <p className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-input px-6 py-12 text-center text-sm text-muted-foreground">
                         <TicketPercent className="size-8" />
                         Belum ada kode promo.
                     </p>
                 ) : (
-                    <div className="overflow-x-auto rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
+                    <div className="overflow-x-auto rounded-lg border bg-card">
                         <table className="w-full text-sm">
                             <thead>
-                                <tr className="border-b border-sidebar-border/70 text-left text-muted-foreground dark:border-sidebar-border">
-                                    <th className="px-4 py-3 font-medium">
+                                <tr className="border-b bg-muted/60 text-left text-muted-foreground">
+                                    <th className="px-4 py-3 font-semibold">
                                         Kode
                                     </th>
-                                    <th className="px-4 py-3 font-medium">
+                                    <th className="px-4 py-3 font-semibold">
                                         Diskon
                                     </th>
-                                    <th className="px-4 py-3 font-medium">
+                                    <th className="px-4 py-3 font-semibold">
                                         Pemakaian
                                     </th>
-                                    <th className="px-4 py-3 font-medium">
+                                    <th className="px-4 py-3 font-semibold">
                                         Periode
                                     </th>
-                                    <th className="px-4 py-3 font-medium">
+                                    <th className="px-4 py-3 font-semibold">
                                         Status
                                     </th>
-                                    <th className="px-4 py-3 font-medium">
+                                    <th className="px-4 py-3 font-semibold">
                                         Aksi
                                     </th>
                                 </tr>
@@ -282,7 +280,7 @@ export default function AdminPromosIndex({
                                 {promoCodes.data.map((promo) => (
                                     <tr
                                         key={promo.id}
-                                        className="border-b border-sidebar-border/40 last:border-0 dark:border-sidebar-border/40"
+                                        className="border-b transition-colors last:border-0 hover:bg-muted/50"
                                     >
                                         <td className="px-4 py-3">
                                             <p className="font-mono font-semibold">
@@ -325,21 +323,21 @@ export default function AdminPromosIndex({
                                             </p>
                                         </td>
                                         <td className="px-4 py-3">
-                                            <span
-                                                className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+                                            <StatusPill
+                                                status={
                                                     promo.is_available
-                                                        ? 'bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300'
+                                                        ? 'active'
                                                         : promo.is_active
-                                                          ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
-                                                          : 'bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300'
-                                                }`}
+                                                          ? 'pending'
+                                                          : 'inactive'
+                                                }
                                             >
                                                 {promo.is_active
                                                     ? promo.is_available
                                                         ? 'Aktif'
                                                         : 'Tidak berlaku'
                                                     : 'Nonaktif'}
-                                            </span>
+                                            </StatusPill>
                                         </td>
                                         <td className="px-4 py-3">
                                             <div className="flex flex-wrap gap-2">
@@ -382,22 +380,7 @@ export default function AdminPromosIndex({
                 )}
 
                 {promoCodes.last_page > 1 && (
-                    <nav className="flex flex-wrap gap-2">
-                        {promoCodes.links.map((link, index) => (
-                            <Button
-                                key={index}
-                                type="button"
-                                size="sm"
-                                variant={link.active ? 'default' : 'outline'}
-                                disabled={!link.url}
-                                onClick={() =>
-                                    link.url && router.visit(link.url)
-                                }
-                            >
-                                {link.label.replace(/&[^;]+;/g, '')}
-                            </Button>
-                        ))}
-                    </nav>
+                    <Pagination links={promoCodes.links} />
                 )}
             </div>
         </>

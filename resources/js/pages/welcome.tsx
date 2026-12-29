@@ -1,24 +1,14 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import {
-    ArrowRight,
-    Check,
-    ChevronDown,
-    Copy,
-    Globe,
-    Lock,
-    Menu,
-    Moon,
-    Phone,
-    Search,
-    Store,
-    Sun,
-    X,
-} from 'lucide-react';
+import { Check, ChevronDown, Copy, Search } from 'lucide-react';
 import { useState } from 'react';
-import AppLogoIcon from '@/components/app-logo-icon';
+import type { JenisBarang } from '@/components/spanduk/barang';
+import { Barang } from '@/components/spanduk/barang';
+import { PublicFooter, PublicHeader } from '@/components/spanduk/public-header';
+import { Kain, NamaLukis } from '@/components/spanduk/spanduk';
 import { Button } from '@/components/ui/button';
-import { useAppearance } from '@/hooks/use-appearance';
-import { dashboard, login, pricing, register } from '@/routes';
+import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/utils';
+import { dashboard, login, register } from '@/routes';
 
 type DemoProduct = {
     id: string;
@@ -27,7 +17,7 @@ type DemoProduct = {
     price: string;
     stock: number;
     note: string;
-    swatch: string;
+    gambar: JenisBarang;
 };
 
 type DemoStore = {
@@ -55,7 +45,7 @@ const DEMO_STORES: DemoStore[] = [
                 price: 'Rp 75.000',
                 stock: 14,
                 note: 'Wangi daun pandan asli, tekstur empuk tanpa pengawet.',
-                swatch: 'bg-[#F8DFC1] text-[#5B2810] dark:bg-[#322417] dark:text-[#F5D9B8]',
+                gambar: 'bolu',
             },
             {
                 id: 'risol-mayo',
@@ -64,7 +54,7 @@ const DEMO_STORES: DemoStore[] = [
                 price: 'Rp 42.000',
                 stock: 22,
                 note: 'Kulit tipis gurih, isian padat cocok untuk suguhan keluarga.',
-                swatch: 'bg-[#D8E4F8] text-[#14326E] dark:bg-[#1A263D] dark:text-[#CFE0FF]',
+                gambar: 'risol',
             },
             {
                 id: 'brownies-fudge',
@@ -73,7 +63,7 @@ const DEMO_STORES: DemoStore[] = [
                 price: 'Rp 85.000',
                 stock: 9,
                 note: 'Cokelat pekat dengan taburan kacang almond panggang.',
-                swatch: 'bg-[#E2EBD9] text-[#1E4425] dark:bg-[#1C2D20] dark:text-[#D1E8D1]',
+                gambar: 'brownies',
             },
             {
                 id: 'paket-hampers',
@@ -82,7 +72,7 @@ const DEMO_STORES: DemoStore[] = [
                 price: 'Rp 195.000',
                 stock: 7,
                 note: 'Nastar, kastengel, dan putri salju dalam kotak pita siap kirim.',
-                swatch: 'bg-[#F5D5CE] text-[#5C1D13] dark:bg-[#351F1B] dark:text-[#F6CFC6]',
+                gambar: 'hampers',
             },
         ],
     },
@@ -101,7 +91,7 @@ const DEMO_STORES: DemoStore[] = [
                 price: 'Rp 95.000',
                 stock: 24,
                 note: 'Aroma buah berry dan cokelat hitam, sangrai medium.',
-                swatch: 'bg-[#F8DFC1] text-[#5B2810] dark:bg-[#322417] dark:text-[#F5D9B8]',
+                gambar: 'kopi-merah',
             },
             {
                 id: 'toraja-sapan',
@@ -110,7 +100,7 @@ const DEMO_STORES: DemoStore[] = [
                 price: 'Rp 88.000',
                 stock: 18,
                 note: 'Segar dengan sentuhan jeruk manis dan rempah lembut.',
-                swatch: 'bg-[#E2EBD9] text-[#1E4425] dark:bg-[#1C2D20] dark:text-[#D1E8D1]',
+                gambar: 'kopi-hijau',
             },
             {
                 id: 'drip-harian',
@@ -119,7 +109,7 @@ const DEMO_STORES: DemoStore[] = [
                 price: 'Rp 65.000',
                 stock: 40,
                 note: 'Tinggal tuang air panas, praktis dibawa kerja atau traveling.',
-                swatch: 'bg-[#D8E4F8] text-[#14326E] dark:bg-[#1A263D] dark:text-[#CFE0FF]',
+                gambar: 'drip',
             },
             {
                 id: 'paket-cicip',
@@ -128,7 +118,7 @@ const DEMO_STORES: DemoStore[] = [
                 price: 'Rp 185.000',
                 stock: 11,
                 note: '3 bungkus @100g: Gayo, Toraja, dan Flores Bajawa.',
-                swatch: 'bg-[#F5D5CE] text-[#5C1D13] dark:bg-[#351F1B] dark:text-[#F6CFC6]',
+                gambar: 'cicip',
             },
         ],
     },
@@ -147,7 +137,7 @@ const DEMO_STORES: DemoStore[] = [
                 price: 'Rp 285.000',
                 stock: 12,
                 note: 'Bahan katun linen adem dengan saku kanan-kiri.',
-                swatch: 'bg-[#D8E4F8] text-[#14326E] dark:bg-[#1A263D] dark:text-[#CFE0FF]',
+                gambar: 'outer',
             },
             {
                 id: 'kemeja-kawung',
@@ -156,7 +146,7 @@ const DEMO_STORES: DemoStore[] = [
                 price: 'Rp 240.000',
                 stock: 19,
                 note: 'Katun primisima halus, potongan rapi untuk kerja maupun santai.',
-                swatch: 'bg-[#F8DFC1] text-[#5B2810] dark:bg-[#322417] dark:text-[#F5D9B8]',
+                gambar: 'kemeja',
             },
             {
                 id: 'scarf-sutra',
@@ -165,7 +155,7 @@ const DEMO_STORES: DemoStore[] = [
                 price: 'Rp 175.000',
                 stock: 9,
                 note: 'Pewarna alami indigo dan soga, lembut di kulit.',
-                swatch: 'bg-[#F5D5CE] text-[#5C1D13] dark:bg-[#351F1B] dark:text-[#F6CFC6]',
+                gambar: 'selendang',
             },
             {
                 id: 'vest-truntum',
@@ -174,7 +164,7 @@ const DEMO_STORES: DemoStore[] = [
                 price: 'Rp 310.000',
                 stock: 6,
                 note: 'Stok terbatas hasil karya perajin kampung Laweyan.',
-                swatch: 'bg-[#E2EBD9] text-[#1E4425] dark:bg-[#1C2D20] dark:text-[#D1E8D1]',
+                gambar: 'vest',
             },
         ],
     },
@@ -182,27 +172,22 @@ const DEMO_STORES: DemoStore[] = [
 
 const BENEFITS = [
     {
-        label: 'STEMPEL LINK',
         title: 'Link toko sendiri, siap tempel di bio IG & WhatsApp',
         detail: 'Begitu toko dibuat, Anda langsung punya alamat khusus seperti dapur-kue-sari.toko.id. Tidak perlu lagi kirim foto dan daftar harga satu per satu di chat.',
     },
     {
-        label: 'TAG HARGA RAPI',
         title: 'Ubah harga, foto, dan stok kapan saja',
         detail: 'Stok baru datang atau ada produk yang habis? Perbarui dari dashboard dalam hitungan detik agar pembeli selalu melihat informasi terbaru.',
     },
     {
-        label: 'MULTI USAHA',
         title: 'Punya beberapa usaha? Urus semua dalam satu akun',
-        detail: 'Jualan kue rumahan sekaligus katering, atau punya dua brand berbeda—kelola semuanya dari satu dashboard dengan etalase yang tetap terpisah rapi.',
+        detail: 'Jualan kue rumahan sekaligus katering, atau punya dua brand berbeda? Kelola semuanya dari satu dashboard dengan etalase yang tetap terpisah rapi.',
     },
     {
-        label: 'NYAMAN DI HP',
         title: 'Pembeli gampang cari barang dari ponsel',
         detail: 'Tampilan ringan dan bersih saat dibuka dari link WA, Instagram, atau TikTok. Pelanggan tinggal klik kategori atau ketik nama barang.',
     },
     {
-        label: 'AKUN AMAN',
         title: 'Masuk cepat via Google, lengkap dengan 2FA & Passkey',
         detail: 'Login praktis memakai akun Google tanpa repot hafal banyak sandi, sekaligus tetap aman berkat dukungan autentikasi dua faktor dan Passkey.',
     },
@@ -210,17 +195,14 @@ const BENEFITS = [
 
 const STEPS = [
     {
-        stamp: 'DAFTAR',
         title: 'Buat akun pakai email atau Google',
         detail: 'Daftar dalam sekejap tanpa perlu paham coding, tanpa sewa hosting, dan tanpa pasang plugin tambahan.',
     },
     {
-        stamp: 'CAP TOKO',
         title: 'Tulis nama usaha & pilih alamat link',
         detail: 'Isi profil singkat, nomor kontak, lalu pilih subdomain pilihan Anda. Link etalase langsung aktif.',
     },
     {
-        stamp: 'BAGIKAN',
         title: 'Pajang produk & tempel link di bio',
         detail: 'Tambahkan foto, harga Rupiah, dan stok. Tinggal bagikan link toko Anda ke pelanggan di WA dan media sosial.',
     },
@@ -253,6 +235,26 @@ const FAQS = [
     },
 ];
 
+const SECTION_LINKS = [
+    { label: 'Contoh Lapak', href: '#coba-lapak' },
+    { label: 'Kenapa di Sini', href: '#kenapa' },
+    { label: 'Cara Mulai', href: '#cara-mulai' },
+    { label: 'Tanya Jawab', href: '#faq' },
+];
+
+const PANEL_COLORS = [
+    'bg-magenta text-white',
+    'bg-kain text-tinta',
+    'bg-hijau text-white',
+    'bg-biru text-white',
+];
+
+const FLAG_COLORS = [
+    'bg-kain text-tinta',
+    'bg-magenta text-white',
+    'bg-white text-tinta',
+];
+
 function toSubdomainSlug(value: string): string {
     const cleaned = value
         .toLowerCase()
@@ -270,11 +272,7 @@ export default function Welcome({
 }: {
     centralDomain?: string;
 }) {
-    const { auth, name } = usePage().props;
-    const { resolvedAppearance, updateAppearance } = useAppearance();
-    const brandName = name || 'TokoOnline';
-
-    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    const { auth } = usePage().props;
     const [selectedStoreIndex, setSelectedStoreIndex] = useState(0);
     const [customStoreName, setCustomStoreName] = useState(DEMO_STORES[0].name);
     const [activeCategory, setActiveCategory] = useState('Semua');
@@ -328,277 +326,79 @@ export default function Welcome({
         window.setTimeout(() => setCopiedLink(false), 1800);
     }
 
-    function toggleTheme() {
-        updateAppearance(resolvedAppearance === 'dark' ? 'light' : 'dark');
-    }
-
     return (
         <>
             <Head title="Buat Toko Online Sendiri untuk UMKM & Brand Lokal" />
 
-            <div className="min-h-screen bg-[#F5EFE2] text-[#1A1815] selection:bg-[#D13B24] selection:text-[#FFF9EE] dark:bg-[#141210] dark:text-[#F5EFE2] dark:selection:bg-[#E5533B] dark:selection:text-[#141210]">
-                {/* Header with Perforated Dashed Rule */}
-                <header className="sticky top-0 z-40 border-b-2 border-dashed border-[#1A1815]/20 bg-[#F5EFE2] dark:border-[#F5EFE2]/20 dark:bg-[#141210]">
-                    <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-                        <Link href="/" className="flex items-center gap-2.5">
-                            <span className="flex size-8 -rotate-3 items-center justify-center rounded-md bg-[#D13B24] text-[#FFF9EE] dark:bg-[#E5533B] dark:text-[#141210]">
-                                <AppLogoIcon className="size-4 fill-current" />
-                            </span>
-                            <span className="font-display text-base font-extrabold tracking-[-0.02em]">
-                                {brandName}
-                            </span>
-                        </Link>
-
-                        <nav className="hidden items-center gap-8 text-sm font-semibold text-[#544D44] md:flex dark:text-[#BDB5A9]">
-                            <a
-                                href="#coba-stempel"
-                                className="transition-colors hover:text-[#1A1815] dark:hover:text-[#F5EFE2]"
-                            >
-                                Coba Stempel
-                            </a>
-                            <a
-                                href="#kenapa"
-                                className="transition-colors hover:text-[#1A1815] dark:hover:text-[#F5EFE2]"
-                            >
-                                Kenapa di Sini
-                            </a>
-                            <a
-                                href="#cara-mulai"
-                                className="transition-colors hover:text-[#1A1815] dark:hover:text-[#F5EFE2]"
-                            >
-                                Cara Mulai
-                            </a>
-                            <a
-                                href="#faq"
-                                className="transition-colors hover:text-[#1A1815] dark:hover:text-[#F5EFE2]"
-                            >
-                                Tanya Jawab
-                            </a>
-                        </nav>
-
-                        <div className="hidden items-center gap-2 md:flex">
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                onClick={toggleTheme}
-                                aria-label={
-                                    resolvedAppearance === 'dark'
-                                        ? 'Aktifkan mode terang'
-                                        : 'Aktifkan mode gelap'
-                                }
-                                title={
-                                    resolvedAppearance === 'dark'
-                                        ? 'Mode Terang'
-                                        : 'Mode Gelap'
-                                }
-                                className="text-[#544D44] hover:bg-[#1A1815]/8 hover:text-[#1A1815] dark:text-[#BDB5A9] dark:hover:bg-[#F5EFE2]/10 dark:hover:text-[#F5EFE2]"
-                            >
-                                {resolvedAppearance === 'dark' ? (
-                                    <Sun className="size-4" />
-                                ) : (
-                                    <Moon className="size-4" />
-                                )}
-                            </Button>
-
-                            <Button
-                                asChild
-                                variant="ghost"
-                                className="hidden font-semibold text-[#1A1815] hover:bg-[#1A1815]/8 sm:inline-flex dark:text-[#F5EFE2] dark:hover:bg-[#F5EFE2]/10"
-                            >
-                                <Link href={pricing()} prefetch>
-                                    Harga
-                                </Link>
-                            </Button>
-
-                            {auth.user ? (
-                                <Button
-                                    asChild
-                                    className="rounded-lg bg-[#1B4FD8] px-4 font-bold text-[#FFF9EE] hover:bg-[#1540B0] dark:bg-[#3B6FF0] dark:text-[#FFF9EE] dark:hover:bg-[#5280F5]"
-                                >
-                                    <Link href={dashboard()} prefetch>
-                                        Buka Dashboard
-                                        <ArrowRight className="size-4" />
-                                    </Link>
-                                </Button>
-                            ) : (
-                                <>
-                                    <Button
-                                        asChild
-                                        variant="ghost"
-                                        className="font-semibold text-[#1A1815] hover:bg-[#1A1815]/8 dark:text-[#F5EFE2] dark:hover:bg-[#F5EFE2]/10"
-                                    >
-                                        <Link href={login()} prefetch>
-                                            Masuk
-                                        </Link>
-                                    </Button>
-                                    <Button
-                                        asChild
-                                        className="rounded-lg bg-[#1B4FD8] px-4 font-bold text-[#FFF9EE] hover:bg-[#1540B0] dark:bg-[#3B6FF0] dark:text-[#FFF9EE] dark:hover:bg-[#5280F5]"
-                                    >
-                                        <Link href={register()} prefetch>
-                                            Buat Toko Gratis
-                                            <ArrowRight className="size-4" />
-                                        </Link>
-                                    </Button>
-                                </>
-                            )}
-                        </div>
-
-                        <div className="flex items-center gap-1 md:hidden">
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                onClick={toggleTheme}
-                                aria-label={
-                                    resolvedAppearance === 'dark'
-                                        ? 'Aktifkan mode terang'
-                                        : 'Aktifkan mode gelap'
-                                }
-                                title={
-                                    resolvedAppearance === 'dark'
-                                        ? 'Mode Terang'
-                                        : 'Mode Gelap'
-                                }
-                            >
-                                {resolvedAppearance === 'dark' ? (
-                                    <Sun className="size-4" />
-                                ) : (
-                                    <Moon className="size-4" />
-                                )}
-                            </Button>
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                aria-label="Buka menu navigasi"
-                                onClick={() =>
-                                    setMobileMenuOpen((prev) => !prev)
-                                }
-                            >
-                                {mobileMenuOpen ? (
-                                    <X className="size-5" />
-                                ) : (
-                                    <Menu className="size-5" />
-                                )}
-                            </Button>
-                        </div>
-                    </div>
-
-                    {mobileMenuOpen && (
-                        <div className="border-t-2 border-dashed border-[#1A1815]/15 bg-[#F5EFE2] px-4 py-4 md:hidden dark:border-[#F5EFE2]/15 dark:bg-[#141210]">
-                            <div className="flex flex-col gap-2">
-                                <a
-                                    href="#coba-stempel"
-                                    onClick={() => setMobileMenuOpen(false)}
-                                    className="rounded-md px-2 py-2 text-sm font-semibold text-[#544D44] hover:bg-[#1A1815]/6 hover:text-[#1A1815] dark:text-[#BDB5A9] dark:hover:bg-[#F5EFE2]/8 dark:hover:text-[#F5EFE2]"
-                                >
-                                    Coba Stempel
-                                </a>
-                                <a
-                                    href="#kenapa"
-                                    onClick={() => setMobileMenuOpen(false)}
-                                    className="rounded-md px-2 py-2 text-sm font-semibold text-[#544D44] hover:bg-[#1A1815]/6 hover:text-[#1A1815] dark:text-[#BDB5A9] dark:hover:bg-[#F5EFE2]/8 dark:hover:text-[#F5EFE2]"
-                                >
-                                    Kenapa di Sini
-                                </a>
-                                <a
-                                    href="#cara-mulai"
-                                    onClick={() => setMobileMenuOpen(false)}
-                                    className="rounded-md px-2 py-2 text-sm font-semibold text-[#544D44] hover:bg-[#1A1815]/6 hover:text-[#1A1815] dark:text-[#BDB5A9] dark:hover:bg-[#F5EFE2]/8 dark:hover:text-[#F5EFE2]"
-                                >
-                                    Cara Mulai
-                                </a>
-                                <a
-                                    href="#faq"
-                                    onClick={() => setMobileMenuOpen(false)}
-                                    className="rounded-md px-2 py-2 text-sm font-semibold text-[#544D44] hover:bg-[#1A1815]/6 hover:text-[#1A1815] dark:text-[#BDB5A9] dark:hover:bg-[#F5EFE2]/8 dark:hover:text-[#F5EFE2]"
-                                >
-                                    Tanya Jawab
-                                </a>
-                                <div className="mt-2 flex flex-col gap-2 border-t-2 border-dashed border-[#1A1815]/15 pt-3 dark:border-[#F5EFE2]/15">
-                                    {auth.user ? (
-                                        <Button
-                                            asChild
-                                            className="w-full bg-[#1B4FD8] font-bold text-[#FFF9EE] hover:bg-[#1540B0]"
-                                        >
-                                            <Link href={dashboard()}>
-                                                Buka Dashboard
-                                            </Link>
-                                        </Button>
-                                    ) : (
-                                        <>
-                                            <Button
-                                                asChild
-                                                variant="outline"
-                                                className="w-full border-2 border-[#1A1815]/25 bg-transparent font-semibold dark:border-[#F5EFE2]/25"
-                                            >
-                                                <Link href={login()}>
-                                                    Masuk
-                                                </Link>
-                                            </Button>
-                                            <Button
-                                                asChild
-                                                className="w-full bg-[#1B4FD8] font-bold text-[#FFF9EE] hover:bg-[#1540B0]"
-                                            >
-                                                <Link href={register()}>
-                                                    Buat Toko Gratis
-                                                </Link>
-                                            </Button>
-                                        </>
-                                    )}
-                                </div>
-                            </div>
-                        </div>
-                    )}
-                </header>
+            <div className="min-h-screen bg-background">
+                <PublicHeader links={SECTION_LINKS} />
 
                 <main>
-                    {/* First Viewport: Stamp Headline + Label Input Bar + Perforated Storefront Sheet */}
-                    <section className="mx-auto max-w-6xl px-4 pt-12 pb-16 sm:px-6 md:pt-16 md:pb-24 lg:px-8">
-                        <div className="grid items-end gap-8 lg:grid-cols-12">
-                            <div className="lg:col-span-7">
-                                <h1 className="font-display text-4xl leading-[1.03] font-extrabold tracking-[-0.035em] text-balance sm:text-5xl lg:text-[3.85rem]">
-                                    Cap nama usaha Anda,{' '}
-                                    <span className="inline-block -rotate-1 rounded-md bg-[#D13B24] px-3 py-0.5 text-[#FFF9EE] dark:bg-[#E5533B] dark:text-[#141210]">
-                                        langsung jadi
-                                    </span>{' '}
-                                    etalase siap jual.
-                                </h1>
+                    <section aria-labelledby="judul-utama">
+                        <div className="mx-auto max-w-[90rem] px-4 pt-3 pb-6 sm:px-8 sm:pt-5 sm:pb-8">
+                            <h1
+                                id="judul-utama"
+                                className="text-3xl leading-[1.1] font-extrabold tracking-tight sm:text-4xl lg:text-5xl"
+                            >
+                                Pasang nama usaha Anda. Tokonya langsung buka.
+                            </h1>
+                        </div>
+
+                        <Kain>
+                            <div className="mx-auto grid max-w-[96rem] grid-cols-2 items-center gap-x-4 px-5 pt-8 pb-9 sm:px-10 lg:grid-cols-[11rem_minmax(0,1fr)_11rem] lg:gap-x-8 lg:py-14 xl:grid-cols-[14rem_minmax(0,1fr)_14rem]">
+                                <Barang
+                                    jenis={activeStore.products[0].gambar}
+                                    className="order-2 mx-auto mt-6 w-28 -rotate-6 sm:w-40 lg:order-1 lg:mt-0 lg:w-full"
+                                />
+                                <div className="order-1 col-span-2 -rotate-2 lg:order-2 lg:col-span-1">
+                                    <p
+                                        key={selectedStoreIndex}
+                                        aria-live="polite"
+                                        className="animate-lukis"
+                                    >
+                                        <NamaLukis>
+                                            {displayStoreName}
+                                        </NamaLukis>
+                                    </p>
+                                    <p className="mt-4 text-center text-lg font-extrabold text-biru sm:text-2xl">
+                                        {activeStore.categories
+                                            .slice(1)
+                                            .join(' · ')}
+                                    </p>
+                                </div>
+                                <Barang
+                                    jenis={activeStore.products[3].gambar}
+                                    className="order-3 mx-auto mt-6 w-28 rotate-6 sm:w-40 lg:mt-0 lg:w-full"
+                                />
                             </div>
+                        </Kain>
 
-                            <div className="flex flex-col gap-4 lg:col-span-5 lg:pb-1">
-                                <p className="max-w-md text-base leading-relaxed text-[#4A443C] dark:text-[#C5BEB2]">
-                                    Seperti label kemasan yang rapi: ketik nama
-                                    toko, dapatkan link subdomain sendiri, lalu
-                                    tempel di bio Instagram dan WhatsApp.
-                                </p>
-
-                                {/* Tactile Label Input Bar */}
-                                <div className="flex flex-col gap-2">
-                                    <div className="flex flex-col gap-2 rounded-xl border-2 border-[#1A1815] bg-[#FFFDF7] p-2 sm:flex-row sm:items-stretch dark:border-[#F5EFE2]/30 dark:bg-[#1C1916]">
-                                        <label className="flex min-w-0 flex-1 items-center gap-2 px-2.5 py-2">
-                                            <Globe className="size-4 shrink-0 text-[#1B4FD8] dark:text-[#6694FF]" />
-                                            <input
-                                                type="text"
-                                                value={customStoreName}
-                                                maxLength={32}
-                                                onChange={(e) =>
-                                                    setCustomStoreName(
-                                                        e.target.value,
-                                                    )
-                                                }
-                                                aria-label="Ketik nama usaha Anda untuk melihat pratinjau link toko"
-                                                placeholder="Tulis nama usaha Anda…"
-                                                className="w-full min-w-0 bg-transparent text-sm font-bold outline-none placeholder:font-normal placeholder:text-[#847C71] dark:placeholder:text-[#968E83]"
-                                            />
-                                        </label>
-
+                        <div className="bg-biru pt-3 pb-7 text-white sm:pb-8">
+                            <div className="mx-auto grid max-w-[90rem] gap-x-10 gap-y-5 px-4 sm:px-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-start">
+                                <div>
+                                    <label
+                                        htmlFor="nama-usaha"
+                                        className="text-base font-bold"
+                                    >
+                                        Tulis nama usaha Anda
+                                    </label>
+                                    <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+                                        <input
+                                            id="nama-usaha"
+                                            type="text"
+                                            value={customStoreName}
+                                            maxLength={32}
+                                            onChange={(e) =>
+                                                setCustomStoreName(
+                                                    e.target.value,
+                                                )
+                                            }
+                                            placeholder="mis. Warung Bu Tini"
+                                            className="h-14 w-full min-w-0 rounded-md bg-white sm:flex-1 px-4 text-lg font-bold text-tinta caret-magenta outline-none placeholder:font-normal placeholder:text-[#625c78] focus-visible:ring-4 focus-visible:ring-kain"
+                                        />
                                         <Button
                                             asChild
-                                            size="lg"
-                                            className="h-auto rounded-lg bg-[#D13B24] px-5 py-2.5 text-sm font-bold text-[#FFF9EE] hover:bg-[#B8301B] dark:bg-[#E5533B] dark:text-[#141210] dark:hover:bg-[#EF6852]"
+                                            className="h-14 bg-kain px-7 text-lg font-extrabold text-tinta hover:bg-white focus-visible:outline-white dark:hover:bg-white"
                                         >
                                             <Link
                                                 href={
@@ -610,228 +410,151 @@ export default function Welcome({
                                             >
                                                 {auth.user
                                                     ? 'Kelola Toko'
-                                                    : 'Klaim Link Toko'}
-                                                <ArrowRight className="size-4" />
+                                                    : 'Pakai nama ini'}
                                             </Link>
                                         </Button>
                                     </div>
-
-                                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#544D44] dark:text-[#B4ACA0]">
-                                        <span className="font-mono">
-                                            Alamat pratinjau:{' '}
-                                            <strong className="font-semibold text-[#1B4FD8] dark:text-[#7AA3FF]">
-                                                {previewUrl}
+                                    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-base">
+                                        <span className="min-w-0 break-all">
+                                            Alamat tokonya nanti{' '}
+                                            <strong className="font-bold text-kain">
+                                                {previewSlug}.{centralDomain}
                                             </strong>
                                         </span>
                                         <button
                                             type="button"
                                             onClick={handleCopyPreviewUrl}
-                                            className="inline-flex items-center gap-1 font-semibold text-[#D13B24] underline-offset-4 hover:underline dark:text-[#F0715B]"
+                                            className="inline-flex items-center gap-1.5 py-1 text-sm font-bold underline underline-offset-4 hover:no-underline focus-visible:outline-white"
                                         >
                                             {copiedLink ? (
-                                                <>
-                                                    <Check className="size-3.5" />
-                                                    Disalin
-                                                </>
+                                                <Check className="size-4" />
                                             ) : (
-                                                <>
-                                                    <Copy className="size-3.5" />
-                                                    Salin contoh link
-                                                </>
+                                                <Copy className="size-4" />
                                             )}
+                                            {copiedLink
+                                                ? 'Disalin'
+                                                : 'Salin contoh link'}
                                         </button>
                                     </div>
                                 </div>
+
+                                <fieldset>
+                                    <legend className="text-base font-bold">
+                                        Atau lihat contoh usaha
+                                    </legend>
+                                    <div className="mt-2 flex flex-wrap gap-2">
+                                        {DEMO_STORES.map((store, index) => (
+                                            <button
+                                                key={store.name}
+                                                type="button"
+                                                aria-pressed={
+                                                    selectedStoreIndex === index
+                                                }
+                                                onClick={() =>
+                                                    handleSelectStore(index)
+                                                }
+                                                className={cn(
+                                                    'h-11 rounded-md border-2 px-4 text-sm font-bold transition-colors focus-visible:outline-white',
+                                                    selectedStoreIndex === index
+                                                        ? 'border-white bg-white text-biru'
+                                                        : 'border-white/45 hover:border-white',
+                                                )}
+                                            >
+                                                {store.name}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </fieldset>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section
+                        id="coba-lapak"
+                        aria-labelledby="judul-lapak"
+                        className="scroll-mt-4"
+                    >
+                        <div className="mx-auto max-w-[90rem] px-4 pt-16 pb-8 sm:px-8 sm:pt-24">
+                            <h2
+                                id="judul-lapak"
+                                className="max-w-4xl font-display text-4xl leading-[1.05] font-extrabold text-balance sm:text-5xl lg:text-6xl"
+                            >
+                                Begini lapaknya dilihat pembeli
+                            </h2>
+                            <p className="mt-4 max-w-[62ch] text-lg text-muted-foreground">
+                                {activeStore.tagline} Pembeli tinggal pilih
+                                kategori atau ketik nama barang.
+                            </p>
+                            <div className="mt-8 flex flex-wrap items-center gap-3">
+                                <div className="relative w-full sm:w-72">
+                                    <Search className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-muted-foreground" />
+                                    <Input
+                                        type="search"
+                                        value={searchQuery}
+                                        onChange={(e) =>
+                                            setSearchQuery(e.target.value)
+                                        }
+                                        aria-label="Cari barang contoh"
+                                        placeholder="Cari barang"
+                                        className="h-12 pl-10 text-base md:text-base"
+                                    />
+                                </div>
+                                <div className="flex flex-wrap gap-2">
+                                    {activeStore.categories.map((category) => (
+                                        <Button
+                                            key={category}
+                                            type="button"
+                                            variant={
+                                                activeCategory === category
+                                                    ? 'default'
+                                                    : 'outline'
+                                            }
+                                            aria-pressed={
+                                                activeCategory === category
+                                            }
+                                            onClick={() =>
+                                                setActiveCategory(category)
+                                            }
+                                            className="h-12 px-5"
+                                        >
+                                            {category}
+                                        </Button>
+                                    ))}
+                                </div>
+                                <p className="text-sm text-muted-foreground lg:ml-auto">
+                                    Barang, harga, dan stok di sini cuma contoh.
+                                </p>
                             </div>
                         </div>
 
-                        {/* Packaging Label Sheet — Interactive Storefront */}
-                        <div
-                            id="coba-stempel"
-                            className="mt-10 scroll-mt-24 overflow-hidden rounded-2xl border-2 border-[#1A1815] bg-[#FFFDF7] dark:border-[#F5EFE2]/25 dark:bg-[#1C1916]"
-                        >
-                            {/* Cobalt Shipping-Label Strip */}
-                            <div className="flex flex-wrap items-center justify-between gap-3 bg-[#1B4FD8] px-4 py-3 text-[#FFF9EE] sm:px-6 dark:bg-[#173FA8]">
-                                <div className="flex min-w-0 items-center gap-2 font-mono text-xs">
-                                    <Lock className="size-3.5 shrink-0 text-[#FDE047]" />
-                                    <span className="truncate">
-                                        https://
-                                        <strong className="font-bold underline decoration-[#FDE047]/70 underline-offset-2">
-                                            {previewSlug}
-                                        </strong>
-                                        .{centralDomain}
-                                    </span>
-                                    <span className="hidden rounded bg-[#FFF9EE]/15 px-2 py-0.5 text-[10px] font-bold tracking-wide uppercase sm:inline-block">
-                                        Etalase Aktif
-                                    </span>
-                                </div>
-
-                                <div className="flex flex-wrap items-center gap-1.5">
-                                    <span className="mr-1 text-xs text-[#DBE6FF]">
-                                        Contoh usaha:
-                                    </span>
-                                    {DEMO_STORES.map((store, index) => (
-                                        <button
-                                            key={store.name}
-                                            type="button"
-                                            onClick={() =>
-                                                handleSelectStore(index)
-                                            }
-                                            className={`rounded-full px-3 py-1 text-xs font-bold transition-colors ${
-                                                selectedStoreIndex === index
-                                                    ? 'bg-[#FFF9EE] text-[#1B4FD8]'
-                                                    : 'border border-[#FFF9EE]/30 bg-transparent text-[#FFF9EE] hover:bg-[#FFF9EE]/15'
-                                            }`}
-                                        >
-                                            {store.name}
-                                        </button>
-                                    ))}
-                                </div>
+                        {filteredProducts.length === 0 ? (
+                            <div className="bg-muted px-4 py-20 text-center">
+                                <p className="text-xl font-bold">
+                                    Barangnya tidak ketemu
+                                </p>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    className="mt-4"
+                                    onClick={() => {
+                                        setSearchQuery('');
+                                        setActiveCategory('Semua');
+                                    }}
+                                >
+                                    Tampilkan semua barang
+                                </Button>
                             </div>
+                        ) : (
+                            <ul className="grid grid-cols-2 lg:grid-cols-4">
+                                {filteredProducts.map((product) => {
+                                    const isSelected =
+                                        selectedProductId === product.id;
 
-                            {/* Store Identity + Working Search & Category Pills */}
-                            <div className="border-b-2 border-dashed border-[#1A1815]/18 px-4 py-6 sm:px-6 dark:border-[#F5EFE2]/18">
-                                <div className="flex flex-wrap items-start justify-between gap-4">
-                                    <div className="flex items-start gap-3.5">
-                                        <span className="flex size-11 shrink-0 -rotate-2 items-center justify-center rounded-xl bg-[#D13B24] text-[#FFF9EE] dark:bg-[#E5533B] dark:text-[#141210]">
-                                            <Store className="size-5" />
-                                        </span>
-                                        <div>
-                                            <h2 className="font-display text-xl font-extrabold tracking-[-0.02em]">
-                                                {displayStoreName}
-                                            </h2>
-                                            <p className="mt-1 max-w-2xl text-sm text-[#4A443C] dark:text-[#C5BEB2]">
-                                                {activeStore.tagline}
-                                            </p>
-                                        </div>
-                                    </div>
-
-                                    <div className="flex items-center gap-4 text-xs font-semibold text-[#4A443C] dark:text-[#C5BEB2]">
-                                        <span className="inline-flex items-center gap-1.5">
-                                            <Phone className="size-3.5 text-[#D13B24] dark:text-[#F0715B]" />
-                                            {activeStore.phone}
-                                        </span>
-                                        <span>{activeStore.city}</span>
-                                    </div>
-                                </div>
-
-                                <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                                    <div className="relative w-full sm:max-w-xs">
-                                        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[#746D63] dark:text-[#9E968A]" />
-                                        <input
-                                            type="search"
-                                            value={searchQuery}
-                                            onChange={(e) =>
-                                                setSearchQuery(e.target.value)
-                                            }
-                                            placeholder={`Cari di ${displayStoreName}…`}
-                                            className="w-full rounded-lg border-2 border-[#1A1815]/15 bg-[#F5EFE2] py-2 pr-3 pl-9 text-sm font-medium outline-none focus:border-[#1B4FD8] dark:border-[#F5EFE2]/20 dark:bg-[#141210] dark:focus:border-[#6694FF]"
-                                        />
-                                    </div>
-
-                                    <div className="flex flex-wrap gap-1.5">
-                                        {activeStore.categories.map(
-                                            (category) => (
-                                                <button
-                                                    key={category}
-                                                    type="button"
-                                                    onClick={() =>
-                                                        setActiveCategory(
-                                                            category,
-                                                        )
-                                                    }
-                                                    className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors ${
-                                                        activeCategory ===
-                                                        category
-                                                            ? 'bg-[#1A1815] text-[#FFF9EE] dark:bg-[#F5EFE2] dark:text-[#141210]'
-                                                            : 'border border-[#1A1815]/20 text-[#4A443C] hover:border-[#1A1815] hover:text-[#1A1815] dark:border-[#F5EFE2]/20 dark:text-[#BDB5A9] dark:hover:border-[#F5EFE2] dark:hover:text-[#F5EFE2]'
-                                                    }`}
-                                                >
-                                                    {category}
-                                                </button>
-                                            ),
-                                        )}
-                                    </div>
-                                </div>
-                            </div>
-
-                            {/* Interactive Product Detail Strip */}
-                            {selectedProduct && (
-                                <div className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-dashed border-[#1A1815]/18 bg-[#F5EFE2] px-4 py-4 sm:px-6 dark:border-[#F5EFE2]/18 dark:bg-[#141210]">
-                                    <div className="min-w-0">
-                                        <p className="font-mono text-xs font-bold text-[#1B4FD8] uppercase dark:text-[#7AA3FF]">
-                                            Detail contoh ·{' '}
-                                            {selectedProduct.category} · Stok{' '}
-                                            {selectedProduct.stock}
-                                        </p>
-                                        <p className="mt-0.5 font-display text-base font-extrabold">
-                                            {selectedProduct.name} —{' '}
-                                            <span className="font-mono text-[#D13B24] tabular-nums dark:text-[#F0715B]">
-                                                {selectedProduct.price}
-                                            </span>
-                                        </p>
-                                        <p className="mt-0.5 text-xs text-[#4A443C] dark:text-[#C5BEB2]">
-                                            {selectedProduct.note}
-                                        </p>
-                                    </div>
-                                    <div className="flex items-center gap-2">
-                                        <Button
-                                            asChild
-                                            size="sm"
-                                            className="rounded-lg bg-[#D13B24] font-bold text-[#FFF9EE] hover:bg-[#B8301B] dark:bg-[#E5533B] dark:text-[#141210]"
-                                        >
-                                            <Link
-                                                href={
-                                                    auth.user
-                                                        ? dashboard()
-                                                        : claimRegisterRoute
-                                                }
-                                                prefetch
-                                            >
-                                                Buat Etalase Seperti Ini
-                                            </Link>
-                                        </Button>
-                                        <button
-                                            type="button"
-                                            onClick={() =>
-                                                setSelectedProductId(null)
-                                            }
-                                            aria-label="Tutup detail produk"
-                                            className="rounded-md p-1.5 text-[#544D44] hover:bg-[#1A1815]/8 dark:text-[#BDB5A9] dark:hover:bg-[#F5EFE2]/10"
-                                        >
-                                            <X className="size-4" />
-                                        </button>
-                                    </div>
-                                </div>
-                            )}
-
-                            {/* Perforated Price-Tag Product Grid */}
-                            {filteredProducts.length === 0 ? (
-                                <div className="px-6 py-14 text-center">
-                                    <p className="text-sm font-semibold">
-                                        Produk “{searchQuery}” tidak ditemukan
-                                        di contoh etalase ini.
-                                    </p>
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            setSearchQuery('');
-                                            setActiveCategory('Semua');
-                                        }}
-                                        className="mt-2 text-xs font-bold text-[#D13B24] underline underline-offset-4 dark:text-[#F0715B]"
-                                    >
-                                        Tampilkan semua produk
-                                    </button>
-                                </div>
-                            ) : (
-                                <div className="grid divide-y-2 divide-dashed divide-[#1A1815]/15 sm:grid-cols-2 sm:divide-x-2 sm:divide-y-0 lg:grid-cols-4 dark:divide-[#F5EFE2]/15">
-                                    {filteredProducts.map((product) => {
-                                        const isSelected =
-                                            selectedProductId === product.id;
-                                        return (
+                                    return (
+                                        <li key={product.id}>
                                             <button
-                                                key={product.id}
                                                 type="button"
+                                                aria-pressed={isSelected}
                                                 onClick={() =>
                                                     setSelectedProductId(
                                                         isSelected
@@ -839,303 +562,232 @@ export default function Welcome({
                                                             : product.id,
                                                     )
                                                 }
-                                                className={`flex flex-col justify-between gap-4 p-5 text-left transition-colors ${
-                                                    isSelected
-                                                        ? 'bg-[#F5EFE2] dark:bg-[#141210]'
-                                                        : 'hover:bg-[#F5EFE2]/60 dark:hover:bg-[#141210]/50'
-                                                }`}
+                                                className={cn(
+                                                    'group flex h-full w-full flex-col p-4 text-left focus-visible:-outline-offset-4 focus-visible:outline-current sm:p-7',
+                                                    PANEL_COLORS[
+                                                        activeStore.products.indexOf(
+                                                            product,
+                                                        ) % PANEL_COLORS.length
+                                                    ],
+                                                )}
                                             >
-                                                <div className="flex w-full flex-col gap-3">
-                                                    <div
-                                                        className={`flex aspect-[4/3] items-end justify-between rounded-xl p-3.5 ${product.swatch}`}
-                                                    >
-                                                        <span className="font-mono text-[11px] font-bold uppercase">
-                                                            {product.category}
-                                                        </span>
-                                                        <span className="font-mono text-[11px] font-semibold tabular-nums">
-                                                            Stok {product.stock}
-                                                        </span>
-                                                    </div>
-
-                                                    <div>
-                                                        <h3 className="font-display text-base font-extrabold tracking-[-0.015em]">
-                                                            {product.name}
-                                                        </h3>
-                                                        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#544D44] dark:text-[#B4ACA0]">
-                                                            {product.note}
-                                                        </p>
-                                                    </div>
-                                                </div>
-
-                                                <div className="flex w-full items-center justify-between border-t border-dashed border-[#1A1815]/20 pt-3 dark:border-[#F5EFE2]/20">
-                                                    <span className="font-mono text-sm font-bold text-[#D13B24] tabular-nums dark:text-[#F0715B]">
-                                                        {product.price}
-                                                    </span>
-                                                    <span className="text-xs font-bold text-[#1B4FD8] dark:text-[#7AA3FF]">
-                                                        {isSelected
-                                                            ? 'Sedang dilihat'
-                                                            : 'Lihat detail'}
-                                                    </span>
-                                                </div>
+                                                <Barang
+                                                    jenis={product.gambar}
+                                                    className="mx-auto my-5 w-full max-w-56 transition-transform duration-200 group-hover:-rotate-3 sm:my-8"
+                                                />
+                                                <span className="mt-auto text-base leading-snug font-bold sm:text-xl">
+                                                    {product.name}
+                                                </span>
+                                                <span className="mt-1 text-2xl font-extrabold tabular-nums sm:text-4xl">
+                                                    {product.price}
+                                                </span>
+                                                <span className="mt-2 text-sm font-semibold underline underline-offset-4">
+                                                    {isSelected
+                                                        ? 'Sedang dilihat'
+                                                        : 'Lihat detail'}
+                                                </span>
                                             </button>
-                                        );
-                                    })}
-                                </div>
-                            )}
-                        </div>
-                    </section>
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                        )}
 
-                    {/* Committed Cobalt Band: Practical UMKM Benefits */}
-                    <section
-                        id="kenapa"
-                        className="scroll-mt-16 bg-[#1B4FD8] py-20 text-[#FFF9EE] sm:py-28 dark:bg-[#14399E]"
-                    >
-                        <div className="mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
-                            <div className="flex flex-col gap-5 lg:sticky lg:top-28 lg:col-span-5 lg:self-start">
-                                <h2 className="font-display text-3xl leading-[1.08] font-extrabold tracking-[-0.03em] text-balance sm:text-4xl">
-                                    Semua yang dibutuhkan pemilik UMKM, tanpa
-                                    ribet urusan teknis.
-                                </h2>
-                                <p className="max-w-md text-base leading-relaxed text-[#D8E5FF]">
-                                    Fokus siapkan produk terbaik Anda—etalase,
-                                    link subdomain, kategori, dan keamanan akun
-                                    langsung siap dipakai dari hari pertama.
-                                </p>
-                                <div className="pt-2">
+                        {selectedProduct && (
+                            <div
+                                aria-live="polite"
+                                className="border-b bg-card"
+                            >
+                                <div className="mx-auto flex max-w-[90rem] flex-wrap items-center justify-between gap-4 px-4 py-5 sm:px-8">
+                                    <div className="min-w-0 flex-1 basis-72">
+                                        <p className="text-lg font-bold">
+                                            {selectedProduct.name},{' '}
+                                            {selectedProduct.price}
+                                        </p>
+                                        <p className="mt-0.5 text-muted-foreground">
+                                            {selectedProduct.note} Stok{' '}
+                                            {selectedProduct.stock}. Pesan ke{' '}
+                                            {displayStoreName},{' '}
+                                            {activeStore.city}.
+                                        </p>
+                                    </div>
                                     <Button
-                                        asChild
-                                        size="lg"
-                                        className="rounded-lg bg-[#FFF9EE] px-5 font-extrabold text-[#1B4FD8] hover:bg-[#F5EFE2]"
+                                        type="button"
+                                        variant="outline"
+                                        onClick={() =>
+                                            setSelectedProductId(null)
+                                        }
                                     >
-                                        <Link
-                                            href={
-                                                auth.user
-                                                    ? dashboard()
-                                                    : register()
-                                            }
-                                            prefetch
-                                        >
-                                            {auth.user
-                                                ? 'Buka Dashboard Saya'
-                                                : 'Daftar & Buat Toko Pertama'}
-                                            <ArrowRight className="size-4" />
-                                        </Link>
+                                        Tutup detail
                                     </Button>
                                 </div>
                             </div>
-
-                            <div className="divide-y-2 divide-dashed divide-[#FFF9EE]/20 border-y-2 border-dashed border-[#FFF9EE]/20 lg:col-span-7">
-                                {BENEFITS.map((item) => (
-                                    <div
-                                        key={item.title}
-                                        className="grid gap-2.5 py-6 sm:grid-cols-12 sm:gap-6"
-                                    >
-                                        <div className="sm:col-span-4">
-                                            <span className="inline-block rounded bg-[#FFF9EE]/15 px-2.5 py-1 font-mono text-[11px] font-bold tracking-wide text-[#FDE047]">
-                                                {item.label}
-                                            </span>
-                                        </div>
-                                        <div className="flex flex-col gap-2 sm:col-span-8">
-                                            <h3 className="font-display text-xl font-bold tracking-[-0.015em]">
-                                                {item.title}
-                                            </h3>
-                                            <p className="text-sm leading-relaxed text-[#E2ECFF]">
-                                                {item.detail}
-                                            </p>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
+                        )}
                     </section>
 
-                    {/* Perforated 3-Step Strip */}
+                    <section
+                        id="kenapa"
+                        className="mx-auto grid max-w-[90rem] scroll-mt-4 gap-x-16 gap-y-10 px-4 py-20 sm:px-8 sm:py-28 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]"
+                    >
+                        <div className="lg:sticky lg:top-10 lg:self-start">
+                            <h2 className="font-display text-4xl leading-[1.05] font-extrabold text-balance sm:text-5xl lg:text-6xl">
+                                Anda urus dagangan, tokonya kami siapkan
+                            </h2>
+                            <p className="mt-5 max-w-[48ch] text-lg text-muted-foreground">
+                                Etalase, link subdomain, kategori, dan keamanan
+                                akun siap dipakai dari hari pertama.
+                            </p>
+                            <Button asChild size="lg" className="mt-7">
+                                <Link
+                                    href={auth.user ? dashboard() : register()}
+                                    prefetch
+                                >
+                                    {auth.user
+                                        ? 'Buka Dashboard Saya'
+                                        : 'Daftar & Buat Toko Pertama'}
+                                </Link>
+                            </Button>
+                        </div>
+                        <ul className="divide-y-2 divide-foreground border-y-2 border-foreground">
+                            {BENEFITS.map((item) => (
+                                <li key={item.title} className="py-6 sm:py-7">
+                                    <h3 className="text-xl leading-snug font-extrabold sm:text-2xl">
+                                        {item.title}
+                                    </h3>
+                                    <p className="mt-2 max-w-[65ch] text-base leading-relaxed text-muted-foreground">
+                                        {item.detail}
+                                    </p>
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+
                     <section
                         id="cara-mulai"
-                        className="scroll-mt-16 border-b-2 border-dashed border-[#1A1815]/18 py-20 sm:py-28 dark:border-[#F5EFE2]/18"
+                        className="scroll-mt-4 bg-biru pt-16 pb-16 text-white sm:pt-24 sm:pb-20"
                     >
-                        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-                            <div className="max-w-2xl">
-                                <h2 className="font-display text-3xl leading-[1.08] font-extrabold tracking-[-0.03em] text-balance sm:text-4xl">
-                                    Tiga langkah santai sampai link toko Anda
-                                    siap dibagikan.
-                                </h2>
-                            </div>
-
-                            <div className="mt-12 grid divide-y-2 divide-dashed divide-[#1A1815]/18 border-y-2 border-dashed border-[#1A1815]/18 md:grid-cols-3 md:divide-x-2 md:divide-y-0 dark:divide-[#F5EFE2]/18 dark:border-[#F5EFE2]/18">
-                                {STEPS.map((step, index) => (
-                                    <div
-                                        key={step.title}
-                                        className={`flex flex-col gap-3 py-8 ${
-                                            index === 0
-                                                ? 'md:pr-8'
-                                                : index === 1
-                                                  ? 'md:px-8'
-                                                  : 'md:pl-8'
-                                        }`}
-                                    >
-                                        <span className="inline-flex w-fit -rotate-1 rounded border-2 border-[#D13B24] px-2.5 py-0.5 font-mono text-[11px] font-bold tracking-wider text-[#D13B24] dark:border-[#F0715B] dark:text-[#F0715B]">
-                                            {step.stamp}
-                                        </span>
-                                        <h3 className="font-display text-xl font-extrabold tracking-[-0.015em]">
-                                            {step.title}
-                                        </h3>
-                                        <p className="text-sm leading-relaxed text-[#4A443C] dark:text-[#C5BEB2]">
-                                            {step.detail}
-                                        </p>
-                                    </div>
-                                ))}
-                            </div>
+                        <div className="mx-auto max-w-[90rem] px-4 sm:px-8">
+                            <h2 className="max-w-3xl font-display text-4xl leading-[1.05] font-extrabold text-balance sm:text-5xl lg:text-6xl">
+                                Tiga langkah, link toko siap disebar
+                            </h2>
                         </div>
+                        <div className="mt-12 h-1.5 bg-white" aria-hidden />
+                        <ol className="mx-auto grid max-w-[90rem] gap-6 px-4 sm:px-8 md:grid-cols-3">
+                            {STEPS.map((step, index) => (
+                                <li
+                                    key={step.title}
+                                    className={cn(
+                                        'px-6 pt-8 pb-20 [clip-path:polygon(0_0,100%_0,100%_calc(100%-3rem),50%_100%,0_calc(100%-3rem))] sm:px-8 sm:pt-10 sm:pb-24',
+                                        FLAG_COLORS[index],
+                                    )}
+                                >
+                                    <h3 className="text-2xl leading-tight font-extrabold text-balance">
+                                        {step.title}
+                                    </h3>
+                                    <p className="mt-3 text-base leading-relaxed">
+                                        {step.detail}
+                                    </p>
+                                </li>
+                            ))}
+                        </ol>
                     </section>
 
-                    {/* Conversational FAQ */}
-                    <section id="faq" className="scroll-mt-16 py-20 sm:py-28">
-                        <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
-                            <div className="flex flex-col gap-3 lg:col-span-4">
-                                <h2 className="font-display text-3xl leading-[1.08] font-extrabold tracking-[-0.03em] sm:text-4xl">
-                                    Sering ditanyakan pemilik usaha
-                                </h2>
-                                <p className="text-sm leading-relaxed text-[#4A443C] dark:text-[#C5BEB2]">
-                                    Jawaban singkat dan jujur sebelum Anda
-                                    membuka etalase pertama.
-                                </p>
-                            </div>
+                    <section
+                        id="faq"
+                        className="mx-auto max-w-5xl scroll-mt-4 px-4 py-20 sm:px-8 sm:py-28"
+                    >
+                        <h2 className="font-display text-4xl leading-[1.05] font-extrabold sm:text-5xl lg:text-6xl">
+                            Yang sering ditanyakan
+                        </h2>
+                        <div className="mt-10 divide-y border-y">
+                            {FAQS.map((faq, index) => {
+                                const isOpen = openFaqIndex === index;
 
-                            <div className="divide-y-2 divide-dashed divide-[#1A1815]/18 border-y-2 border-dashed border-[#1A1815]/18 lg:col-span-8 dark:divide-[#F5EFE2]/18 dark:border-[#F5EFE2]/18">
-                                {FAQS.map((faq, index) => {
-                                    const isOpen = openFaqIndex === index;
-                                    return (
-                                        <div key={faq.question}>
+                                return (
+                                    <div key={faq.question}>
+                                        <h3>
                                             <button
                                                 type="button"
                                                 aria-expanded={isOpen}
+                                                aria-controls={`jawaban-${index}`}
                                                 onClick={() =>
                                                     setOpenFaqIndex(
                                                         isOpen ? null : index,
                                                     )
                                                 }
-                                                className="flex w-full items-center justify-between gap-4 py-5 text-left font-display text-base font-bold tracking-[-0.01em] transition-colors hover:text-[#D13B24] sm:text-lg dark:hover:text-[#F0715B]"
+                                                className="flex w-full items-center justify-between gap-6 py-5 text-left text-lg leading-snug font-bold transition-colors hover:text-primary sm:text-xl"
                                             >
-                                                <span>{faq.question}</span>
+                                                {faq.question}
                                                 <ChevronDown
-                                                    className={`size-4 shrink-0 text-[#544D44] transition-transform duration-200 dark:text-[#B4ACA0] ${
-                                                        isOpen
-                                                            ? 'rotate-180'
-                                                            : ''
-                                                    }`}
+                                                    aria-hidden
+                                                    className={cn(
+                                                        'size-5 shrink-0 transition-transform duration-200',
+                                                        isOpen && 'rotate-180',
+                                                    )}
                                                 />
                                             </button>
-                                            {isOpen && (
-                                                <p className="max-w-2xl pb-5 text-sm leading-relaxed text-[#4A443C] dark:text-[#C5BEB2]">
-                                                    {faq.answer}
-                                                </p>
-                                            )}
-                                        </div>
-                                    );
-                                })}
-                            </div>
+                                        </h3>
+                                        <p
+                                            id={`jawaban-${index}`}
+                                            hidden={!isOpen}
+                                            className="max-w-[68ch] pb-6 text-base leading-relaxed text-muted-foreground"
+                                        >
+                                            {faq.answer}
+                                        </p>
+                                    </div>
+                                );
+                            })}
                         </div>
                     </section>
 
-                    {/* Anchored Ink Closing Band + Minimal Dashed Footer */}
-                    <section className="bg-[#1A1815] text-[#FFF9EE] dark:bg-[#0D0C0A]">
-                        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 px-4 py-16 sm:px-6 md:flex-row md:items-end md:py-24 lg:px-8">
-                            <div className="max-w-2xl">
-                                <h2 className="font-display text-3xl leading-[1.06] font-extrabold tracking-[-0.03em] text-balance sm:text-5xl">
-                                    Siap cap nama toko Anda dan mulai berjualan?
+                    <section aria-labelledby="judul-penutup">
+                        <Kain>
+                            <div className="mx-auto max-w-5xl px-6 py-16 text-center sm:py-24">
+                                <h2
+                                    id="judul-penutup"
+                                    className="huruf-lukis text-5xl leading-[1.02] text-balance [overflow-wrap:anywhere] text-magenta sm:text-7xl lg:text-8xl"
+                                >
+                                    {displayStoreName} siap buka?
                                 </h2>
-                                <p className="mt-4 max-w-xl text-base text-[#CFC8BC]">
-                                    Daftar gratis sekarang, pilih alamat
-                                    subdomain toko Anda, dan langsung pajang
-                                    produk terbaik untuk pelanggan.
+                                <p className="mx-auto mt-6 max-w-[52ch] text-lg font-semibold">
+                                    Daftar, pilih alamat subdomain, lalu pajang
+                                    produk pertama Anda.
                                 </p>
-                            </div>
-
-                            <div className="flex flex-wrap items-center gap-3">
-                                {auth.user ? (
+                                <div className="mt-8 flex flex-wrap justify-center gap-3">
                                     <Button
                                         asChild
-                                        size="lg"
-                                        className="h-11 rounded-lg bg-[#D13B24] px-6 font-bold text-[#FFF9EE] hover:bg-[#E54D35]"
+                                        className="h-14 bg-magenta px-8 text-lg font-extrabold text-white hover:bg-magenta-deep focus-visible:outline-biru dark:hover:bg-magenta-deep"
                                     >
-                                        <Link href={dashboard()} prefetch>
-                                            Buka Dashboard
-                                            <ArrowRight className="size-4" />
+                                        <Link
+                                            href={
+                                                auth.user
+                                                    ? dashboard()
+                                                    : claimRegisterRoute
+                                            }
+                                            prefetch
+                                        >
+                                            {auth.user
+                                                ? 'Buka Dashboard'
+                                                : 'Buat Toko Gratis'}
                                         </Link>
                                     </Button>
-                                ) : (
-                                    <>
+                                    {!auth.user && (
                                         <Button
                                             asChild
-                                            size="lg"
-                                            className="h-11 rounded-lg bg-[#D13B24] px-6 font-bold text-[#FFF9EE] hover:bg-[#E54D35]"
-                                        >
-                                            <Link href={register()} prefetch>
-                                                Buat Toko Gratis
-                                                <ArrowRight className="size-4" />
-                                            </Link>
-                                        </Button>
-                                        <Button
-                                            asChild
-                                            size="lg"
-                                            variant="outline"
-                                            className="h-11 rounded-lg border-[#FFF9EE]/25 bg-transparent px-6 font-semibold text-[#FFF9EE] hover:bg-[#FFF9EE]/10 hover:text-[#FFF9EE]"
+                                            className="h-14 border-2 border-biru bg-transparent px-7 text-lg font-bold text-biru hover:bg-biru hover:text-white focus-visible:outline-biru dark:hover:bg-biru"
                                         >
                                             <Link href={login()} prefetch>
-                                                Sudah Punya Akun? Masuk
+                                                Sudah punya akun? Masuk
                                             </Link>
                                         </Button>
-                                    </>
-                                )}
-                            </div>
-                        </div>
-
-                        <footer className="border-t-2 border-dashed border-[#FFF9EE]/15">
-                            <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-4 py-8 text-xs text-[#B5AEA2] sm:flex-row sm:items-center sm:px-6 lg:px-8">
-                                <div className="flex items-center gap-2.5">
-                                    <span className="flex size-6 -rotate-3 items-center justify-center rounded bg-[#D13B24] text-[#FFF9EE]">
-                                        <AppLogoIcon className="size-3.5 fill-current" />
-                                    </span>
-                                    <span className="font-display text-sm font-bold text-[#FFF9EE]">
-                                        {brandName}
-                                    </span>
+                                    )}
                                 </div>
-
-                                <div className="flex flex-wrap items-center gap-6">
-                                    <a
-                                        href="#coba-stempel"
-                                        className="hover:text-[#FFF9EE]"
-                                    >
-                                        Coba Stempel
-                                    </a>
-                                    <a
-                                        href="#kenapa"
-                                        className="hover:text-[#FFF9EE]"
-                                    >
-                                        Kenapa di Sini
-                                    </a>
-                                    <a
-                                        href="#cara-mulai"
-                                        className="hover:text-[#FFF9EE]"
-                                    >
-                                        Cara Mulai
-                                    </a>
-                                    <a
-                                        href="#faq"
-                                        className="hover:text-[#FFF9EE]"
-                                    >
-                                        Tanya Jawab
-                                    </a>
-                                </div>
-
-                                <p>
-                                    © {new Date().getFullYear()} {brandName}.
-                                </p>
                             </div>
-                        </footer>
+                        </Kain>
                     </section>
                 </main>
+
+                <PublicFooter links={SECTION_LINKS} />
             </div>
         </>
     );

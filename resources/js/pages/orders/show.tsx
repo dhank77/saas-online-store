@@ -2,32 +2,15 @@ import { Form, Head, Link, usePage } from '@inertiajs/react';
 import { ArrowLeft, MessageCircle, PackageCheck, Upload } from 'lucide-react';
 import OrderController from '@/actions/App/Http/Controllers/OrderController';
 import InputError from '@/components/input-error';
+import { selectClass } from '@/lib/field-class';
+import { StatusPill } from '@/components/status-pill';
+import { Notice } from '@/components/notice';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { formatDateTime, formatRupiah } from '@/lib/format';
 import { dashboard } from '@/routes';
 import { index } from '@/routes/orders';
 import type { OrderDetail, StatusOption, Store } from '@/types';
-
-const selectClass =
-    'border-input focus-visible:border-ring focus-visible:ring-ring/50 flex h-9 w-full min-w-0 rounded-md border bg-transparent px-3 py-1 text-base shadow-xs outline-none focus-visible:ring-[3px] disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm';
-
-function statusClass(status: string): string {
-    switch (status) {
-        case 'new':
-            return 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300';
-        case 'processing':
-            return 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300';
-        case 'shipped':
-            return 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300';
-        case 'completed':
-            return 'bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300';
-        case 'cancelled':
-            return 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300';
-        default:
-            return 'bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300';
-    }
-}
 
 export default function OrderShow({
     store,
@@ -44,7 +27,7 @@ export default function OrderShow({
     return (
         <>
             <Head title={`Pesanan ${order.code}`} />
-            <div className="flex flex-col gap-6 p-4 md:p-6">
+            <div className="flex w-full max-w-7xl flex-col gap-6 p-4 md:p-8">
                 <div>
                     <Button asChild variant="ghost" size="sm">
                         <Link href={index({ store: store.slug })}>
@@ -55,9 +38,7 @@ export default function OrderShow({
                 </div>
 
                 {flash?.success && (
-                    <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-900 dark:bg-green-950 dark:text-green-300">
-                        {flash.success}
-                    </div>
+                    <Notice tone="success">{flash.success}</Notice>
                 )}
 
                 <div className="flex flex-wrap items-start justify-between gap-4">
@@ -73,21 +54,19 @@ export default function OrderShow({
                             {order.payment_method_label}
                         </p>
                     </div>
-                    <span
-                        className={`rounded-full px-3 py-1 text-sm font-medium ${statusClass(order.status)}`}
-                    >
+                    <StatusPill status={order.status}>
                         {order.status_label}
-                    </span>
+                    </StatusPill>
                 </div>
 
                 <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
                     <div className="space-y-6">
-                        <section className="rounded-xl border border-sidebar-border/70 p-5 dark:border-sidebar-border">
-                            <h2 className="flex items-center gap-2 font-medium">
+                        <section className="rounded-lg border bg-card p-5">
+                            <h2 className="flex items-center gap-2 text-base font-bold">
                                 <PackageCheck className="size-4" /> Produk
                                 pesanan
                             </h2>
-                            <ul className="mt-4 divide-y divide-sidebar-border/70 dark:divide-sidebar-border">
+                            <ul className="mt-4 divide-y">
                                 {order.items.map((item, index) => (
                                     <li
                                         key={index}
@@ -108,7 +87,7 @@ export default function OrderShow({
                                     </li>
                                 ))}
                             </ul>
-                            <dl className="mt-2 space-y-2 border-t border-sidebar-border/70 pt-4 text-sm dark:border-sidebar-border">
+                            <dl className="mt-2 space-y-2 border-t pt-4 text-sm">
                                 <div className="flex justify-between gap-3">
                                     <dt className="text-muted-foreground">
                                         Subtotal
@@ -125,15 +104,17 @@ export default function OrderShow({
                                     </dt>
                                     <dd>{formatRupiah(order.shipping_cost)}</dd>
                                 </div>
-                                <div className="flex justify-between gap-3 border-t border-sidebar-border/70 pt-2 text-base font-semibold dark:border-sidebar-border">
+                                <div className="flex justify-between gap-3 border-t pt-2 text-base font-semibold">
                                     <dt>Total</dt>
                                     <dd>{formatRupiah(order.total)}</dd>
                                 </div>
                             </dl>
                         </section>
 
-                        <section className="rounded-xl border border-sidebar-border/70 p-5 dark:border-sidebar-border">
-                            <h2 className="font-medium">Bukti transfer</h2>
+                        <section className="rounded-lg border bg-card p-5">
+                            <h2 className="text-base font-bold">
+                                Bukti transfer
+                            </h2>
                             {order.payment_method !== 'manual_transfer' ? (
                                 <p className="mt-2 text-sm text-muted-foreground">
                                     Pembeli memilih payment link; bukti transfer
@@ -150,7 +131,7 @@ export default function OrderShow({
                                         <img
                                             src={order.proof_url}
                                             alt={`Bukti transfer ${order.code}`}
-                                            className="max-h-96 rounded-lg border border-sidebar-border/70 object-contain dark:border-sidebar-border"
+                                            className="max-h-96 rounded-lg border bg-card object-contain"
                                         />
                                     </a>
                                     <Button
@@ -178,8 +159,10 @@ export default function OrderShow({
                     </div>
 
                     <aside className="space-y-6">
-                        <section className="rounded-xl border border-sidebar-border/70 p-5 text-sm dark:border-sidebar-border">
-                            <h2 className="font-medium">Data pembeli</h2>
+                        <section className="rounded-lg border bg-card p-5 text-sm">
+                            <h2 className="text-base font-bold">
+                                Data pembeli
+                            </h2>
                             <dl className="mt-3 space-y-3">
                                 <div>
                                     <dt className="text-muted-foreground">
@@ -229,8 +212,8 @@ export default function OrderShow({
                             </Button>
                         </section>
 
-                        <section className="rounded-xl border border-sidebar-border/70 p-5 dark:border-sidebar-border">
-                            <h2 className="font-medium">Ubah status</h2>
+                        <section className="rounded-lg border bg-card p-5">
+                            <h2 className="text-base font-bold">Ubah status</h2>
                             {nextStatuses.length === 0 ? (
                                 <p className="mt-2 text-sm text-muted-foreground">
                                     Status pesanan ini sudah final dan tidak

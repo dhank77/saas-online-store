@@ -1,6 +1,8 @@
 import { Head, Link } from '@inertiajs/react';
 import { ArrowLeft, ReceiptText } from 'lucide-react';
 import Heading from '@/components/heading';
+import { StatusPill } from '@/components/status-pill';
+import { Pagination } from '@/components/pagination';
 import { Button } from '@/components/ui/button';
 import { formatDateTime, formatRupiah } from '@/lib/format';
 import { dashboard } from '@/routes';
@@ -18,20 +20,6 @@ type BillingStore = {
     domain: string;
 };
 
-function paymentStatusClass(status: string): string {
-    switch (status) {
-        case 'paid':
-            return 'bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300';
-        case 'pending':
-            return 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300';
-        case 'failed':
-        case 'expired':
-            return 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300';
-        default:
-            return 'bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300';
-    }
-}
-
 export default function BillingPayments({
     store,
     subscription,
@@ -44,7 +32,7 @@ export default function BillingPayments({
     return (
         <>
             <Head title={`Riwayat Pembayaran ${store.name}`} />
-            <div className="flex flex-col gap-6 p-4 md:p-6">
+            <div className="flex w-full max-w-7xl flex-col gap-6 p-4 md:p-8">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <Heading
                         title="Riwayat Pembayaran"
@@ -59,32 +47,32 @@ export default function BillingPayments({
                 </div>
 
                 {payments.data.length === 0 ? (
-                    <p className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-sidebar-border/70 px-6 py-12 text-center text-sm text-muted-foreground dark:border-sidebar-border">
+                    <p className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-input px-6 py-12 text-center text-sm text-muted-foreground">
                         <ReceiptText className="size-8" />
                         Belum ada transaksi pembayaran untuk toko ini.
                     </p>
                 ) : (
                     <>
-                        <div className="overflow-x-auto rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
+                        <div className="overflow-x-auto rounded-lg border bg-card">
                             <table className="w-full text-sm">
                                 <thead>
-                                    <tr className="border-b border-sidebar-border/70 text-left text-muted-foreground dark:border-sidebar-border">
-                                        <th className="px-4 py-3 font-medium">
+                                    <tr className="border-b bg-muted/60 text-left text-muted-foreground">
+                                        <th className="px-4 py-3 font-semibold">
                                             Invoice
                                         </th>
-                                        <th className="px-4 py-3 font-medium">
+                                        <th className="px-4 py-3 font-semibold">
                                             Nominal
                                         </th>
-                                        <th className="px-4 py-3 font-medium">
+                                        <th className="px-4 py-3 font-semibold">
                                             Status
                                         </th>
-                                        <th className="px-4 py-3 font-medium">
+                                        <th className="px-4 py-3 font-semibold">
                                             Dibayar
                                         </th>
-                                        <th className="px-4 py-3 font-medium">
+                                        <th className="px-4 py-3 font-semibold">
                                             Periode
                                         </th>
-                                        <th className="px-4 py-3 font-medium">
+                                        <th className="px-4 py-3 font-semibold">
                                             Aksi
                                         </th>
                                     </tr>
@@ -93,7 +81,7 @@ export default function BillingPayments({
                                     {payments.data.map((payment) => (
                                         <tr
                                             key={payment.id}
-                                            className="border-b border-sidebar-border/40 last:border-0 dark:border-sidebar-border/40"
+                                            className="border-b transition-colors last:border-0 hover:bg-muted/50"
                                         >
                                             <td className="px-4 py-3 font-mono text-xs font-medium">
                                                 {payment.reference}
@@ -102,11 +90,11 @@ export default function BillingPayments({
                                                 {formatRupiah(payment.amount)}
                                             </td>
                                             <td className="px-4 py-3">
-                                                <span
-                                                    className={`rounded-full px-2 py-0.5 text-xs font-medium ${paymentStatusClass(payment.status)}`}
+                                                <StatusPill
+                                                    status={payment.status}
                                                 >
                                                     {payment.status_label}
-                                                </span>
+                                                </StatusPill>
                                             </td>
                                             <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
                                                 {formatDateTime(
@@ -149,35 +137,7 @@ export default function BillingPayments({
                         </div>
 
                         {payments.last_page > 1 && (
-                            <nav className="flex flex-wrap gap-2">
-                                {payments.links.map((link, i) => (
-                                    <Button
-                                        key={i}
-                                        asChild
-                                        size="sm"
-                                        variant={
-                                            link.active ? 'default' : 'outline'
-                                        }
-                                        disabled={!link.url}
-                                    >
-                                        {link.url ? (
-                                            <Link href={link.url}>
-                                                {link.label.replace(
-                                                    /&[^;]+;/g,
-                                                    '',
-                                                )}
-                                            </Link>
-                                        ) : (
-                                            <span>
-                                                {link.label.replace(
-                                                    /&[^;]+;/g,
-                                                    '',
-                                                )}
-                                            </span>
-                                        )}
-                                    </Button>
-                                ))}
-                            </nav>
+                            <Pagination links={payments.links} />
                         )}
                     </>
                 )}

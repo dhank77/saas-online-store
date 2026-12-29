@@ -1,29 +1,14 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { Eye, Image as ImageIcon, Search } from 'lucide-react';
 import Heading from '@/components/heading';
+import { StatusPill } from '@/components/status-pill';
+import { Pagination } from '@/components/pagination';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { formatDateTime, formatRupiah } from '@/lib/format';
 import { dashboard } from '@/routes';
 import { index, show } from '@/routes/orders';
 import type { OrderSummary, Paginated, StatusOption, Store } from '@/types';
-
-function statusClass(status: string): string {
-    switch (status) {
-        case 'new':
-            return 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300';
-        case 'processing':
-            return 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300';
-        case 'shipped':
-            return 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300';
-        case 'completed':
-            return 'bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300';
-        case 'cancelled':
-            return 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300';
-        default:
-            return 'bg-neutral-200 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300';
-    }
-}
 
 export default function OrdersIndex({
     store,
@@ -50,7 +35,7 @@ export default function OrdersIndex({
     return (
         <>
             <Head title={`Pesanan ${store.name}`} />
-            <div className="flex flex-col gap-6 p-4 md:p-6">
+            <div className="flex w-full max-w-7xl flex-col gap-6 p-4 md:p-8">
                 <Heading
                     title="Pesanan"
                     description={`Pesanan masuk untuk ${store.name} (${orders.total})`}
@@ -100,36 +85,36 @@ export default function OrdersIndex({
                 </div>
 
                 {orders.data.length === 0 ? (
-                    <p className="rounded-xl border border-dashed border-sidebar-border/70 px-6 py-12 text-center text-sm text-muted-foreground dark:border-sidebar-border">
+                    <p className="rounded-lg border border-dashed border-input px-6 py-12 text-center text-sm text-muted-foreground">
                         {filters.search || filters.status
                             ? 'Tidak ada pesanan yang cocok dengan filter ini.'
                             : 'Belum ada pesanan masuk. Pesanan dari etalase akan tampil di sini.'}
                     </p>
                 ) : (
                     <>
-                        <div className="overflow-x-auto rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
+                        <div className="overflow-x-auto rounded-lg border bg-card">
                             <table className="w-full text-sm">
                                 <thead>
-                                    <tr className="border-b border-sidebar-border/70 text-left text-muted-foreground dark:border-sidebar-border">
-                                        <th className="px-4 py-3 font-medium">
+                                    <tr className="border-b bg-muted/60 text-left text-muted-foreground">
+                                        <th className="px-4 py-3 font-semibold">
                                             Kode
                                         </th>
-                                        <th className="px-4 py-3 font-medium">
+                                        <th className="px-4 py-3 font-semibold">
                                             Pembeli
                                         </th>
-                                        <th className="px-4 py-3 font-medium">
+                                        <th className="px-4 py-3 font-semibold">
                                             Total
                                         </th>
-                                        <th className="px-4 py-3 font-medium">
+                                        <th className="px-4 py-3 font-semibold">
                                             Pembayaran
                                         </th>
-                                        <th className="px-4 py-3 font-medium">
+                                        <th className="px-4 py-3 font-semibold">
                                             Status
                                         </th>
-                                        <th className="px-4 py-3 font-medium">
+                                        <th className="px-4 py-3 font-semibold">
                                             Dibuat
                                         </th>
-                                        <th className="px-4 py-3 font-medium">
+                                        <th className="px-4 py-3 font-semibold">
                                             Aksi
                                         </th>
                                     </tr>
@@ -138,7 +123,7 @@ export default function OrdersIndex({
                                     {orders.data.map((order) => (
                                         <tr
                                             key={order.code}
-                                            className="border-b border-sidebar-border/40 last:border-0 dark:border-sidebar-border/40"
+                                            className="border-b transition-colors last:border-0 hover:bg-muted/50"
                                         >
                                             <td className="px-4 py-3 font-mono font-medium">
                                                 {order.code}
@@ -159,18 +144,18 @@ export default function OrdersIndex({
                                                     {order.payment_method_label}
                                                 </span>
                                                 {order.has_proof && (
-                                                    <span className="mt-1 inline-flex items-center gap-1 text-xs text-green-700 dark:text-green-400">
+                                                    <span className="mt-1 inline-flex items-center gap-1 text-xs text-success">
                                                         <ImageIcon className="size-3" />{' '}
                                                         Bukti ada
                                                     </span>
                                                 )}
                                             </td>
                                             <td className="px-4 py-3">
-                                                <span
-                                                    className={`rounded-full px-2 py-0.5 text-xs font-medium ${statusClass(order.status)}`}
+                                                <StatusPill
+                                                    status={order.status}
                                                 >
                                                     {order.status_label}
-                                                </span>
+                                                </StatusPill>
                                             </td>
                                             <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
                                                 {formatDateTime(
@@ -201,35 +186,7 @@ export default function OrdersIndex({
                         </div>
 
                         {orders.last_page > 1 && (
-                            <nav className="flex flex-wrap gap-2">
-                                {orders.links.map((link, i) => (
-                                    <Button
-                                        key={i}
-                                        asChild
-                                        size="sm"
-                                        variant={
-                                            link.active ? 'default' : 'outline'
-                                        }
-                                        disabled={!link.url}
-                                    >
-                                        {link.url ? (
-                                            <Link href={link.url}>
-                                                {link.label.replace(
-                                                    /&[^;]+;/g,
-                                                    '',
-                                                )}
-                                            </Link>
-                                        ) : (
-                                            <span>
-                                                {link.label.replace(
-                                                    /&[^;]+;/g,
-                                                    '',
-                                                )}
-                                            </span>
-                                        )}
-                                    </Button>
-                                ))}
-                            </nav>
+                            <Pagination links={orders.links} />
                         )}
                     </>
                 )}
