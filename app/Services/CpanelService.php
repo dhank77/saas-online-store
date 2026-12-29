@@ -4,7 +4,9 @@ namespace App\Services;
 
 use App\Exceptions\CpanelApiException;
 use App\Exceptions\CpanelTransportException;
+use App\Jobs\TriggerCpanelAutoSslJob;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
@@ -534,18 +536,59 @@ class CpanelService
     }
 
     /**
+     * Ensure `.well-known/pki-validation` and `.well-known/acme-challenge` exist
+     * inside `public/` with world-readable directory permissions so LiteSpeed/Apache
+     * can immediately serve cPanel AutoSSL HTTP-01 DCV challenge files.
+     */
+    public function ensureDcvDirectoriesExist(): void
+    {
+        if (app()->runningUnitTests()) {
+            return;
+        }
+
+        foreach (['.well-known', '.well-known/pki-validation', '.well-known/acme-challenge'] as $relativeDir) {
+            $path = public_path($relativeDir);
+
+            try {
+                if (! is_dir($path)) {
+                    File::makeDirectory($path, 0755, true, true);
+                }
+            } catch (Throwable) {
+                // Ignore read-only filesystem edge cases; AutoSSL will still attempt creation.
+            }
+        }
+    }
+
+    /**
      * Trigger cPanel AutoSSL check (`SSL::start_autossl_check`) so newly added
      * custom domains receive their free Let's Encrypt / Sectigo certificate immediately.
      */
-    public function startAutoSsl(): bool
+    public function startAutoSsl(bool $scheduleFollowUp = false, ?string $domain = null): bool
     {
+        $this->ensureDcvDirectoriesExist();
+
+        $triggered = false;
+
         try {
             $this->uapi('SSL', 'start_autossl_check');
-
-            return true;
+            $triggered = true;
         } catch (CpanelApiException) {
-            return false;
+            $triggered = false;
         }
+
+        // When a VirtualHost was just created, LiteSpeed/Apache reloads httpd.conf
+        // asynchronously over several seconds. Schedule a follow-up AutoSSL check
+        // so that if the immediate DCV probe hits LiteSpeed mid-reload (404),
+        // AutoSSL automatically re-runs once the new VirtualHost is active.
+        if ($scheduleFollowUp && $domain !== null && config('queue.default') !== 'sync') {
+            try {
+                TriggerCpanelAutoSslJob::dispatch($domain)->delay(now()->addSeconds(20));
+            } catch (Throwable $e) {
+                report($e);
+            }
+        }
+
+        return $triggered;
     }
 
     /**
@@ -602,7 +645,7 @@ class CpanelService
             }
 
             $sslActive = $this->hasActiveSsl($host);
-            $autoSslTriggered = ! $sslActive ? $this->startAutoSsl() : false;
+            $autoSslTriggered = ! $sslActive ? $this->startAutoSsl($created, $host) : false;
 
             return [
                 'registered' => true,
@@ -649,7 +692,7 @@ class CpanelService
         }
 
         $sslActive = $this->hasActiveSsl($host);
-        $autoSslTriggered = ! $sslActive ? $this->startAutoSsl() : false;
+        $autoSslTriggered = ! $sslActive ? $this->startAutoSsl($created, $host) : false;
 
         return [
             'registered' => $state['registered'],
